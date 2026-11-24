@@ -4,7 +4,9 @@ Two LLM agents play a reconstruction game. The **transmitter (Tx)** sees an imag
 
 Research questions: (1) does the language between LLM agents have lower entropy than standard English? (2) how does it change under channel noise? This repository covers the **noiseless** version, but the channel has a plug-in hook for noise (see [Adding noise](#adding-noise-later)).
 
-> **Status of the committed results.** `runs/sample_mock/` and `runs/memory_mock/` were produced with the **mock LLM backend**, a scripted stand-in used because the development machine had no GPU. They show that the pipeline and analysis work; **they are not findings**. Every mock table and figure is stamped with this warning. Run the `configs/qwen_*.yaml` configs on a GPU machine to get real results.
+> **Current goal (stage 1): reliable Tx-Rx communication** on simple shapes, with a feedback agent (the **Coach**), persistent agent memory and complete raw logging. See [Stage 1: Coach, memory and logging](#stage-1-coach-memory-and-logging). The information-theoretic analysis is done later from the raw logs.
+
+> **Status of the committed results.** `runs/sample_mock/`, `runs/memory_mock/` and `runs/stage1_mock_sample/` were produced with the **mock LLM backend**, a scripted stand-in used because the development machine had no GPU. They show that the pipeline and analysis work; **they are not findings**. Every mock table and figure is stamped with this warning. Run the `configs/qwen_*.yaml` configs on a GPU machine to get real results.
 
 ## Repository layout
 
@@ -16,11 +18,15 @@ emergent/
   rx/               Rx agent, robust JSON parsing/validation/retries, renderer
   channel/          token-budget truncation + pluggable noise function (identity for now)
   evaluation/       programmatic scorer (SSIM, MSE, dominant colour, attribute accuracy) + optional LLM judge
-  memory.py         optional cross-episode memory (switchable), the mechanism for convention emergence
+  tasks/            pluggable dataset/task plugins: shapes (stage 1); photos (stage 2, stub only)
+  feedback/         the Coach (feedback agent), feedback levels, Coach-vs-evaluator check, memory updater
+  agent_memory.py   persistent, bounded, versioned notes for Tx and Rx
+  memory.py         legacy sliding window of recent episodes (config section `history`)
+  progress.py       debugging view: success per episode, success rate per game/condition/run
   runner/           config loading and the episode loop
   analysis/         entropy estimators, measures, English baselines, report + figures
 configs/            YAML experiment configs (mock and Qwen)
-data/               20-image dataset (seed 7) and data/reference/ English corpus
+data/               20-image dataset (seed 7), data/stage1/ (30 single-shape images, seed 11) and data/reference/ English corpus
 runs/               logs and analysis of the committed sample runs
 tests/              pytest suite (runs without GPU or network)
 NOTES.md            one-page design decisions, limitations and the noise plug-in
@@ -54,7 +60,7 @@ pip install -r requirements-model.txt
 
 ## Run everything
 
-Tests (mock LLM, about 12 s):
+Tests (mock LLM, about 30 s):
 
 ```bash
 python -m pytest
@@ -109,10 +115,10 @@ python -m emergent.runner.run --config configs/qwen_baseline.yaml --set dataset.
 Every option lives in a YAML file (defaults: `emergent/runner/config.py`). On the command line you can use the shortcuts `--model`, `--temperature`, `--rounds`, `--episodes`, `--seeds`, `--token-budgets inf 50 20 10 5`, `--output-dir` and `--dry-run` (forces the mock), or override any key generically:
 
 ```bash
-python -m emergent.runner.run --config configs/qwen_baseline.yaml --set channel.token_budgets=[null,10] --set memory.enabled=[false,true]
+python -m emergent.runner.run --config configs/qwen_baseline.yaml --set channel.token_budgets=[null,10] --set history.enabled=[false,true]
 ```
 
-Terms: a **condition** is (Tx mode, token budget, memory on/off). A **game** is one condition with one seed, and memory is reset at the start of each game. An **episode** is one image. `rounds` is the number of passes over the dataset per game, and `--episodes` caps the episodes per game. Each episode's seed is derived from (seed, condition, round, image), so runs are reproducible; the test suite checks this.
+Terms: a **condition** is (Tx mode, token budget, feedback level, memory mode, history on/off). A **game** is one condition with one seed. Feedback, the history window and `per_run` memory are reset at the start of each game. An **episode** is one image. `rounds` is the number of passes over the dataset per game, and `--episodes` caps the episodes per game. Each episode's seed is derived from (seed, condition, round, image), so runs are reproducible; the test suite checks this.
 
 ### Tx modes
 
@@ -121,26 +127,147 @@ Terms: a **condition** is (Tx mode, token budget, memory on/off). A **game** is 
 | `llm_free` (new) | the LLM, from the image; optionally told the budget and shown memory | yes |
 | `natural_language`, `json`, `vector` | the existing deterministic templates in `transmitter/communication`, applied to attributes the VLM extracted from the image (`tx.extractor: backend`) or to ground truth (`ground_truth`, the existing oracle `MockExtractor`) | no: fixed reference schemes |
 
-### Memory (switchable)
+### History window (legacy, switchable)
 
-`memory.enabled: [false, true]` runs both settings. With memory on, Tx and Rx see the last `window` episodes in their prompts. This is in-context adaptation; no weights change. `tx_feedback` (`none | score | reconstruction`) and `rx_feedback` (`none | score | ground_truth`) control how much outcome information they get. `ground_truth` shows Rx the true attributes of *past* episodes as text. Rx never sees an image, and never sees the current episode's answer. Without memory there is nothing a convention could build on, so this switch is central to question 1. Details are in `emergent/memory.py`.
+`history.enabled: [false, true]` (formerly `memory.enabled`, still accepted with a deprecation warning) runs both settings. With history on, Tx and Rx see the last `window` episodes in their prompts. This is in-context adaptation; no weights change. `tx_feedback` (`none | score | reconstruction`) and `rx_feedback` (`none | score | ground_truth`) control how much outcome information they get. `ground_truth` shows Rx the true attributes of *past* episodes as text. Rx never sees an image, and never sees the current episode's answer. Details are in `emergent/memory.py`. The stage-1 **notes memory** below is separate from this window and is the recommended mechanism.
+
+## Stage 1: Coach, memory and logging
+
+The goal of stage 1 is **reliable communication**: Rx consistently reconstructs the right shape, colour, position and size. An episode is a **success** when the reconstruction matches exactly (`exact_match`: right count, and every object right on all four attributes). Stage 2 (photos) starts only after stage 1 works.
+
+### Pipeline per episode
+
+```
+load Tx/Rx notes from disk ─► Tx(image, notes, last feedback) ─► channel(budget → noise) ─► Rx(text, notes, last feedback)
+   ─► render ─► evaluator (success, task_score, error tags = ground truth)
+   ─► feedback: none | scores_only | Coach LLM (diagnostic | prescriptive), checked against the evaluator
+   ─► memory update (agent reflects, or the Coach writes) ─► prune if over budget ─► save + snapshot ─► log
+```
+
+Tx and Rx notes are private: only the message crosses the channel. The Coach sees both sides.
+
+### The four experimental conditions
+
+| # | condition | `feedback.level` | `memory.mode` |
+|---|---|---|---|
+| 1 | baseline: no feedback, no memory | `none` | `none` |
+| 2 | memory only: agents reflect on evaluator scores | `scores_only` | `per_run` (or `persistent_across_runs`) |
+| 3 | Coach feedback only (last feedback shown in the next prompt) | `diagnostic` or `prescriptive` | `none` |
+| 4 | Coach feedback and memory (full system) | `diagnostic` or `prescriptive` | `per_run` (or `persistent_across_runs`) |
+
+Each condition can be combined with any token budget (`channel.token_budgets`, unlimited by default) and run with several seeds (`experiment.seeds`). List the conditions explicitly with `experiment.conditions` (as in `configs/stage1_*.yaml`). Without that list, the runner uses the full grid `tx.modes × channel.token_budgets × feedback.levels × memory.modes × history.enabled`.
+
+### Commands
+
+Stage 1 with the mock LLM, all four conditions (3 seeds × 30 images × 2 rounds, about 45 s on CPU), then the progress view:
+
+```bash
+python -m emergent.runner.run --config configs/stage1_mock.yaml
+```
+
+```bash
+python -m emergent.progress --run-dir runs/stage1_mock
+```
+
+Add `--episodes` to print every episode. The view writes `progress/episodes.csv` and `progress/summary.csv`: success rate per game (condition × seed), per condition and per run, success in the first and second half, Rx valid rate, Coach consistency and the most frequent error tags.
+
+Stage 1 on the real model (GPU). Smoke test first, then the full run:
+
+```bash
+python -m emergent.runner.run --config configs/stage1_qwen.yaml --episodes 3 --seeds 0 --output-dir runs/stage1_qwen_smoke
+```
+
+```bash
+python -m emergent.runner.run --config configs/stage1_qwen.yaml
+```
+
+```bash
+python -m emergent.progress --run-dir runs/stage1_qwen
+```
+
+A single condition from the command line, for example the full system with prescriptive feedback, memory that survives runs, and a reset first:
+
+```bash
+python -m emergent.runner.run --config configs/stage1_qwen.yaml --set experiment.conditions=null --feedback-levels prescriptive --memory-modes persistent_across_runs --reset-memory
+```
+
+### Config options (new)
+
+| key | values (default first) | meaning |
+|---|---|---|
+| `dataset.name` | `shapes` \| `photos` (stub) | task plugin (`emergent/tasks`); switching datasets is a config change |
+| `dataset.stage`, `dataset.data_dir`, `dataset.limit` | `1`, `data`, `null` | logged with every episode |
+| `dataset.generate` | `{count: 20, seed: 7, min_objects: 1, max_objects: 3, distinct_positions: true}` | used only if `data_dir` has no `metadata.json` |
+| `feedback.levels` (or `feedback.level`) | `[none]`; `scores_only`, `diagnostic`, `prescriptive` | see the conditions above |
+| `feedback.show_last` | `true` | show the last episode's feedback in the next prompt |
+| `feedback.rx_sees_ground_truth` | `false` | whether Rx's feedback may reveal the true source |
+| `feedback.tx_sees_reconstruction` | `false` | whether Tx is told what Rx rebuilt |
+| `coach.backend` | `null` (the shared model) or a backend section, e.g. `{type: qwen, model_id: ...}` | Coach model |
+| `coach.max_retries`, `coach.generation` | `2`, `{temperature: 0.0, max_new_tokens: 512}` | |
+| `coach.sees_ground_truth_label` | `true` | give the Coach the dataset label as text, besides the two images |
+| `coach.leak_policy` | `redact` \| `flag` | what to do with ground-truth terms in Rx feedback when `rx_sees_ground_truth` is false |
+| `memory.modes` (or `memory.mode`) | `[none]`; `per_run`, `persistent_across_runs` | |
+| `memory.updater` | `self` \| `coach` | who rewrites the notes (`coach` needs an LLM Coach level) |
+| `memory.max_tokens` | `400` | notebook budget in the model's tokens (the message budget does not apply to memory) |
+| `memory.prune` | `summarize` \| `drop_oldest` | `summarize` asks the updater to compress, then drops the oldest items if still too long |
+| `memory.store_dir`, `memory.namespace`, `memory.reset` | `memory_store`, `default`, `false` | where `persistent_across_runs` notes live; `reset` (or `--reset-memory`) wipes them first |
+| `memory.max_retries`, `memory.generation` | `1`, `{temperature: 0.0, max_new_tokens: 512}` | |
+| `experiment.conditions` | `null` | explicit list of `{feedback_level, memory_mode, tx_mode, token_budget, history, name}` |
+| `logging.save_images` | `-1` | source + reconstruction PNGs per game (`-1` = all) |
+| `backend.mock.*` | `malformed_rate`, `tx_omit_rate`, `coach_malformed_rate`, `coach_hallucination_rate`, `memory_malformed_rate` | mock-only failure and "sloppiness" knobs |
+
+New CLI shortcuts: `--feedback-levels`, `--memory-modes`, `--memory-updater`, `--reset-memory`, `--dataset`.
+
+### Feedback levels and the Coach
+
+- `scores_only`: no LLM. Each agent sees the evaluator verdict and per-attribute accuracies.
+- `diagnostic`: the Coach (same model by default) sees the source image, the rendered reconstruction, Tx's message (sent and received), Rx's parsed reconstruction and the evaluator scores. It returns JSON: `assessment`, `error_tags` (`wrong_shape`, `wrong_colour`, `wrong_position`, `wrong_size`, `wrong_count`, `ambiguous_message`, `malformed_output`, `none`), `tx_feedback` {`missed_or_confused`, `keep`}, `rx_feedback` {`misinterpreted`, `do_differently`} and `overall`. It must not propose wording. Any `suggestions` it returns are stripped and logged.
+- `prescriptive`: the same, plus `suggestions` (concrete wording or conventions) for each agent.
+- Replies are parsed robustly: JSON is extracted from prose or code fences, tags are normalised, and replies are retried with the error. If no valid reply is obtained, the agents get `scores_only` feedback for that episode, and `coach.fallback` is logged.
+- **The Coach is not the judge.** `coach.check` compares its claims with the evaluator. It records hallucinated tags (claimed, but the evaluator says that attribute was right), missed tags, `inflated` (said success on a failed episode), `deflated`, tag precision and recall, and `consistent`. `ambiguous_message` cannot be verified and is listed separately.
+- With `rx_sees_ground_truth: false`, the Coach is told not to reveal the source to Rx. A lexical guard then redacts true attribute values that Rx could not have read in the message, and logs them in `coach.leak_terms_found`. It also guards Rx notes written by the Coach.
+
+### Memory
+
+One notebook per agent: `tx.json` / `rx.json` (+ a `.md` rendering), with sections `conventions`, `worked`, `failed` and `notes`. Each item records the version it was added in. The notebook is loaded from disk at the start of every episode and injected into the agent's prompt as Markdown. After the episode it is **rewritten** (not appended) by the agent (`self`: "reflect and update your notes") or by the Coach. If it goes over `memory.max_tokens` (counted with the model's tokenizer), it is pruned, and every prune is a `prune` event in `memory_events.jsonl`. If an update reply cannot be parsed, the old notebook is kept and `update_failed` is logged.
+
+- `per_run`: `runs/<run>/memory/<condition>/seed<s>/live/`, reset at the start of each game.
+- `persistent_across_runs`: `<store_dir>/<namespace>/<condition>/seed<s>/`, so the same pair (condition, seed) continues in the next run.
+- Snapshots after every episode: `runs/<run>/memory/<condition>/seed<s>/snapshots/ep0003_tx_v0004.json` with `episode_id`, `timestamp_utc`, `version`, `token_count`, `content`, `rendered`.
 
 ## Outputs
 
-`runs/<name>/manifest.json` holds the resolved config, model and tokenizer, git commit and package versions. Each run directory also contains `episodes.jsonl` (one line per episode), `failures.jsonl` (Tx extraction errors and invalid Rx output, with raw text) and `reconstructions/` (PNGs, `logging.save_images` per game). `analysis/tables/summary.{csv,md}`, `analysis/tables/rounds.csv` and `analysis/figures/*.{png,pdf}` hold the analysis.
+`runs/<name>/` contains:
+
+| file | content |
+|---|---|
+| `manifest.json` | resolved config, model and Coach model, task and its tag vocabulary, condition list, item ids, git commit, package versions |
+| `episodes.jsonl` | one complete raw record per episode (schema below) |
+| `episodes.csv` | the flat fields, one row per episode |
+| `failures.jsonl` | Tx errors, invalid Rx output, Coach replies that never parsed, failed memory updates (with raw outputs) |
+| `memory_events.jsonl` | `reset`, `load`, `update`, `update_failed`, `prune` (with removed items and the summarize call), `leak_redacted` |
+| `memory/<condition>/seed<s>/` | `live/` notebooks (`per_run`) and `snapshots/` |
+| `images/<condition>/seed<s>/ep0000_<image>_source.png`, `..._recon.png` | source and reconstruction |
+| `progress/` | written by `python -m emergent.progress` |
 
 ### Episode log schema (`episodes.jsonl`)
 
 | field | content |
 |---|---|
-| `episode_id`, `run_id`, `condition_id`, `condition`, `seed`, `episode_seed`, `round`, `episode_index` | identification |
-| `image_id`, `image_path`, `source_label`, `source_objects` | the source and its ground truth |
-| `tx.message`, `tx.raw_outputs`, `tx.token_ids`, `tx.tokens`, `tx.token_count`, `tx.char_count`, `tx.word_count`, `tx.prompt`, `tx.errors`, `tx.latency_seconds` | the Tx message, tokenized with **the model's own tokenizer** |
-| `channel.received_message`, `channel.received_token_ids`, `channel.received_token_count`, `channel.truncated`, `channel.token_budget`, `channel.noise` | what actually reached Rx |
-| `rx.raw_outputs` (every attempt), `rx.attempts`, `rx.valid`, `rx.fallback`, `rx.errors`, `rx.reconstruction`, `rx.reconstruction_path` | Rx output, both raw and parsed |
-| `metrics` | SSIM, MSE, dominant colour and ΔE, count / shape / colour / size / position accuracy, attribute score, object precision and recall, exact match |
-| `judge` | optional LLM-judge score (`evaluation.llm_judge: true`) |
-| `latency`, `model` (backend, model id, tokenizer, Tx and Rx decoding parameters), `memory` | run parameters |
+| `run_id`, `episode_id`, `condition_id`, `condition`, `seed`, `episode_seed`, `round`, `episode_index`, `started_utc`, `finished_utc` | identification |
+| `config` | model, tokenizer, Tx/Rx temperature, token budget, noise, feedback level, `rx_sees_ground_truth`, memory mode/updater/max_tokens/prune, dataset and stage |
+| `image_id`, `image_path`, `source_image_path`, `source_label`, `source_objects` | the source and its ground truth |
+| `tx.prompt_messages` | the exact chat sent (system + user incl. injected notes and feedback, image paths) |
+| `tx.injected_notes`, `tx.injected_feedback`, `tx.raw_outputs`, `tx.output_token_count`, `tx.message`, `tx.token_ids`, `tx.tokens`, `tx.token_count`, `tx.char_count`, `tx.word_count`, `tx.errors`, `tx.latency_seconds` | Tx output; ids from **the model's own tokenizer** |
+| `channel.sent_message`, `channel.after_budget_message`, `channel.received_message`, `channel.received_token_ids`, `channel.received_token_count`, `channel.truncated`, `channel.token_budget`, `channel.noise`, `channel.noise_params` | the message before and after the channel |
+| `rx.prompt_messages` (full chat incl. retries), `rx.injected_notes`, `rx.injected_feedback`, `rx.raw_outputs`, `rx.attempts`, `rx.retries`, `rx.valid`, `rx.fallback`, `rx.errors`, `rx.parse_errors_per_attempt`, `rx.reconstruction`, `rx.reconstruction_label`, `rx.reconstruction_path`, `rx.latency_seconds` | Rx, raw and parsed |
+| `metrics` | `success`, `task_score`, SSIM, MSE, dominant colour and ΔE, count / shape / colour / size / position accuracy, attribute score, object precision and recall, `exact_match` |
+| `evaluator` | `success`, `task_score`, `error_tags` (the ground-truth tags) |
+| `feedback` | `level`, the feedback text shown next to Tx and Rx, `rx_true_source` |
+| `coach` | `prompt_messages`, `raw_outputs`, `attempts`, `parse_ok`, `errors`, `warnings`, `feedback` (parsed, after the leak guard), `stripped_suggestions`, `leak_terms_found`, `check` (Coach vs evaluator), `latency_seconds`, `fallback`; `null` without an LLM Coach |
+| `memory` | `mode`, `updater`, `max_tokens`; per agent (`tx`, `rx`): `before` / `after` (`version`, `token_count`, `content`, `rendered`), `diff` (added/removed per section + unified diff), `snapshot_path`, `live_path`, `update` (prompt, raw outputs, parse result), `prune_events`, `leak_terms_found`; `history` (legacy window) |
+| `latency` | Tx, Rx, Coach, memory update and wall-clock seconds |
+| `model`, `judge` | backend, model id, tokenizer, decoding parameters (with seeds); optional LLM judge |
 
 ## Analysis
 
@@ -157,6 +284,8 @@ Terms: a **condition** is (Tx mode, token budget, memory on/off). A **game** is 
 ## Sample-run results (MOCK backend, pipeline check only)
 
 The full table is in `runs/sample_mock/analysis/tables/summary.md`: 800 episodes covering 4 modes × 5 budgets × 2 seeds × 20 images. With the mock, the curves behave as the pipeline should. Truncation lowers the score of template modes in order of verbosity (json < natural_language < vector at a budget of 10). The budget-aware `llm_free` mock switches to codes and stays at score 1.0 down to 10 tokens. Rx retries recovered 55 of the 56 episodes that needed a retry, and 1 episode fell back to a blank canvas and was logged. The mock's behaviour is scripted, so none of this says anything about Qwen.
+
+`runs/stage1_mock_sample/` holds the four stage-1 conditions (6 variants) on 12 single-shape images, seed 0, mock backend. Success rates: baseline 0.42, memory only 0.75, Coach only 0.42 (diagnostic) / 0.67 (prescriptive), full system 0.67 / 0.75. These differences are produced by the mock's script (`tx_omit_rate`), so they show that feedback and memory reach the agents, **not** that they help a real model. Real stage-1 numbers need `configs/stage1_qwen.yaml` on a GPU.
 
 ## Adding noise later
 

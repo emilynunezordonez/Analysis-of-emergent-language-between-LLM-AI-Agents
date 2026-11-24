@@ -14,7 +14,9 @@ def build_backend(cfg: Mapping[str, Any]) -> LLMBackend:
     """Create a backend from the ``backend`` config section (``type: mock | qwen``)."""
     kind = cfg.get("type", "mock")
     if kind == "mock":
-        return MockBackend(malformed_rate=float(cfg.get("mock", {}).get("malformed_rate", 0.0)))
+        mock = cfg.get("mock", {}) or {}
+        knobs = ("malformed_rate", "tx_omit_rate", "coach_malformed_rate", "coach_hallucination_rate", "memory_malformed_rate")
+        return MockBackend(**{k: float(mock[k]) for k in knobs if k in mock})
     if kind == "qwen":
         from .qwen import QwenBackend
 

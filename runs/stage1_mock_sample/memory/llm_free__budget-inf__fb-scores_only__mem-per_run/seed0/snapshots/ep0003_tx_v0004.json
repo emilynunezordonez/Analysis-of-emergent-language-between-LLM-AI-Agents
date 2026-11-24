@@ -1,0 +1,42 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0003",
+  "timestamp_utc": "2026-11-24T10:20:20.253530+00:00",
+  "version": 4,
+  "token_count": 87,
+  "content": {
+    "conventions": [
+      {
+        "text": "Always state the shape of every shape explicitly.",
+        "added_version": 3
+      },
+      {
+        "text": "Always state the size of every shape explicitly.",
+        "added_version": 3
+      }
+    ],
+    "worked": [
+      {
+        "text": "Listing every shape with size, colour, type and position worked.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Update 3: the shape was wrong.",
+        "added_version": 3
+      },
+      {
+        "text": "Update 3: the size was wrong.",
+        "added_version": 3
+      }
+    ],
+    "notes": [
+      {
+        "text": "Update 3: reconstruction was not exact.",
+        "added_version": 3
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Always state the shape of every shape explicitly.\n- Always state the size of every shape explicitly.\n\n## What worked\n- Listing every shape with size, colour, type and position worked.\n\n## What failed\n- Update 3: the shape was wrong.\n- Update 3: the size was wrong.\n\n## Other notes\n- Update 3: reconstruction was not exact."
+}

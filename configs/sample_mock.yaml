@@ -8,5 +8,5 @@ tx:
   extractor: backend
   generation: {temperature: 0.7, top_p: 0.9, max_new_tokens: 256}
 channel: {token_budgets: [null, 50, 20, 10, 5], noise: {name: identity}}
-memory: {enabled: [false]}
+history: {enabled: [false]}
 logging: {save_images: 2}

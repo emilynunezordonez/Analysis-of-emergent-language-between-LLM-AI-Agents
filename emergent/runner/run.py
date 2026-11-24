@@ -1,30 +1,37 @@
-"""Communication loop: for each condition x seed x round x image, Tx -> channel -> Rx -> render -> score -> log.
+"""Communication loop: for each condition x seed x round x item:
+Tx -> channel -> Rx -> render -> score -> (Coach) -> (memory update) -> log.
 
-A *condition* is (tx_mode, token_budget, memory on/off). A *game* is one
-condition with one seed; memory is reset at the start of every game. An
-*episode* is one image. Each episode gets a stable seed derived from
-(seed, condition, round, image), so any episode can be reproduced alone.
+A *condition* is (tx_mode, token_budget, feedback level, memory mode, history on/off).
+A *game* is one condition with one seed. Feedback, the history window and ``per_run``
+memory are reset at the start of every game. ``persistent_across_runs`` memory is kept
+in ``memory.store_dir`` and continues across runs. An *episode* is one item. Each
+episode gets a stable seed derived from (seed, condition, round, item), so any episode
+can be reproduced alone.
 
-Outputs in ``experiment.output_dir``:
+Outputs in ``experiment.output_dir`` (schema in the README):
 
-* ``manifest.json``: resolved config, model parameters, git commit, package versions
-* ``episodes.jsonl``: one JSON object per episode (see README, "Episode log schema")
-* ``failures.jsonl``: episodes with Tx extraction errors or invalid Rx output
-* ``reconstructions/``: rendered reconstructions (``logging.save_images`` per game)
+* ``manifest.json``: resolved config, model, task, git commit, package versions
+* ``episodes.jsonl``: one complete raw record per episode; ``episodes.csv``: the flat fields
+* ``failures.jsonl``: episodes with Tx errors, invalid Rx output, Coach or memory-update failures
+* ``memory_events.jsonl``: every memory load, reset, update, failed update, prune and leak redaction
+* ``memory/<condition>/seed<s>/``: per-run notebooks (``live/``) and per-episode snapshots (``snapshots/``)
+* ``images/<condition>/seed<s>/ep0000_<item>_source.png`` and ``..._recon.png``
 
 Usage::
 
-    python -m emergent.runner.run --config configs/dry_run.yaml
-    python -m emergent.runner.run --config configs/qwen_budget_ladder.yaml --seeds 0 1 2 --output-dir runs/ladder
+    python -m emergent.runner.run --config configs/stage1_mock.yaml
+    python -m emergent.runner.run --config configs/stage1_qwen.yaml --seeds 0 1 2 --output-dir runs/stage1
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import itertools
 import json
 import platform
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,23 +41,34 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 import numpy as np
 from PIL import Image
 
-from transmitter.dataset.generator import generate_dataset
-from transmitter.dataset.loader import load_dataset
-from transmitter.dataset.schema import ImageAttributes, ShapeObject
-
+from emergent.agent_memory import MEMORY_MODES, PRUNE_STRATEGIES, AgentContext, AgentMemory, diff_states
 from emergent.channel import Channel
-from emergent.evaluation import LLMJudge, ProgrammaticScorer
+from emergent.evaluation import LLMJudge
+from emergent.feedback import FEEDBACK_LEVELS, Coach, EpisodeFeedback, MemoryUpdater, guard_leaks, score_summary, scores_text
 from emergent.llm import GenerationConfig, LLMBackend, backend_info, build_backend
 from emergent.memory import EpisodeRecap, SharedMemory
-from emergent.rx import RxAgent, render
+from emergent.rx import RxAgent
+from emergent.tasks import Item, Task, build_task
 from emergent.tx import TX_MODES, build_tx
 
 from .config import load_config
+
+LLM_COACH_LEVELS = ("diagnostic", "prescriptive")
+CSV_FIELDS = [
+    "run_id", "episode_id", "condition_id", "dataset", "stage", "tx_mode", "token_budget", "feedback_level", "memory_mode", "memory_updater", "history",
+    "seed", "round", "episode_index", "image_id", "source_label",
+    "tx_message", "tx_token_count", "tx_char_count", "received_message", "received_token_count", "truncated",
+    "rx_valid", "rx_attempts", "rx_fallback", "reconstruction_label",
+    "success", "task_score", "shape_accuracy", "colour_accuracy", "position_accuracy", "size_accuracy", "count_correct", "ssim", "mse",
+    "evaluator_tags", "coach_tags", "coach_assessment", "coach_parse_ok", "coach_hallucinated_tags", "coach_missed_tags", "coach_inflated", "coach_consistent", "coach_leak_terms",
+    "tx_memory_version", "tx_memory_tokens", "tx_memory_pruned", "rx_memory_version", "rx_memory_tokens", "rx_memory_pruned",
+    "tx_latency", "rx_latency", "coach_latency", "memory_latency", "episode_wall_seconds",
+]
 
 
 def stable_seed(*parts: Any) -> int:
@@ -69,12 +87,9 @@ def seed_everything(seed: int) -> None:
         pass
 
 
-def condition_id(mode: str, budget: int | None, memory: bool) -> str:
-    return f"{mode}__budget-{'inf' if budget is None else budget}__mem-{'on' if memory else 'off'}"
-
-
-def source_label(attributes: ImageAttributes) -> str:
-    return " | ".join(f"{o.size} {o.colour} {o.shape} @ {o.position}" for o in attributes.objects)
+def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none") -> str:
+    cid = f"{mode}__budget-{'inf' if budget is None else budget}__fb-{feedback_level}__mem-{memory_mode}"
+    return cid + ("__hist-on" if history else "")
 
 
 def _git_commit() -> str | None:
@@ -98,45 +113,141 @@ def _generation(section: dict[str, Any], seed: int) -> GenerationConfig:
     return GenerationConfig(float(section.get("temperature", 0.0)), float(section.get("top_p", 1.0)), int(section.get("max_new_tokens", 256)), seed)
 
 
-def _relative(path: Path) -> str:
+def _relative(path: Path | None) -> str | None:
+    if path is None:
+        return None
     try:
         return str(path.resolve().relative_to(Path.cwd().resolve()))
     except ValueError:
         return str(path)
 
 
-def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None) -> Path:
-    """Run every configured condition and return the output directory."""
-    exp, data_cfg = cfg["experiment"], cfg["dataset"]
-    out_dir = Path(exp["output_dir"])
-    out_dir.mkdir(parents=True, exist_ok=True)
-    data_dir = Path(data_cfg["data_dir"])
-    if not (data_dir / "metadata.json").exists():
-        generate_dataset(data_dir, count=int(data_cfg["count"]), seed=int(data_cfg["seed"]))
-    dataset = load_dataset(data_dir)
-    if data_cfg.get("limit"):
-        dataset = dataset[: int(data_cfg["limit"])]
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def expand_conditions(cfg: dict[str, Any]) -> list[tuple[str, int | None, str, str, bool]]:
+    """(tx_mode, token_budget, feedback_level, memory_mode, history) for every condition.
+
+    Default: the full grid over ``tx.modes x channel.token_budgets x feedback.levels x memory.modes x history.enabled``.
+    ``experiment.conditions`` (a list of dicts with any of the keys ``tx_mode``, ``token_budget``, ``feedback_level``,
+    ``memory_mode``, ``history``) replaces the grid over the axes it names. Each entry is crossed with the
+    configured lists of the axes it leaves out.
+    """
+    axes = {"tx_mode": cfg["tx"]["modes"], "token_budget": cfg["channel"]["token_budgets"], "feedback_level": cfg["feedback"]["levels"],
+            "memory_mode": cfg["memory"]["modes"], "history": cfg["history"]["enabled"]}
+    explicit = cfg["experiment"].get("conditions")
+    if not explicit:
+        return [(m, b, lv, mm, bool(h)) for m, b, lv, mm, h in itertools.product(*axes.values())]
+    out = []
+    for entry in explicit:
+        unknown = set(entry) - set(axes) - {"name"}
+        if unknown:
+            raise ValueError(f"unknown keys in experiment.conditions entry: {sorted(unknown)}")
+        values = [[entry[k]] if k in entry else v for k, v in axes.items()]
+        out += [(m, b, lv, mm, bool(h)) for m, b, lv, mm, h in itertools.product(*values)]
+    return list(dict.fromkeys(out))
+
+
+def validate(cfg: dict[str, Any]) -> None:
+    conditions = expand_conditions(cfg)
+    cfg = {**cfg, "tx": {**cfg["tx"], "modes": sorted({c[0] for c in conditions})}, "feedback": {**cfg["feedback"], "levels": sorted({c[2] for c in conditions})},
+           "memory": {**cfg["memory"], "modes": sorted({c[3] for c in conditions})}}
     for mode in cfg["tx"]["modes"]:
         if mode not in TX_MODES:
             raise ValueError(f"unknown tx mode {mode!r}; choose from {TX_MODES}")
+    for level in cfg["feedback"]["levels"]:
+        if level not in FEEDBACK_LEVELS:
+            raise ValueError(f"unknown feedback level {level!r}; choose from {FEEDBACK_LEVELS}")
+    for mode in cfg["memory"]["modes"]:
+        if mode not in MEMORY_MODES:
+            raise ValueError(f"unknown memory mode {mode!r}; choose from {MEMORY_MODES}")
+    if cfg["memory"]["prune"] not in PRUNE_STRATEGIES:
+        raise ValueError(f"memory.prune must be one of {PRUNE_STRATEGIES}")
+    if cfg["memory"]["updater"] == "coach":
+        bad = sorted({lv for _, _, lv, mm, _ in conditions if mm != "none" and lv not in LLM_COACH_LEVELS})
+        if bad:
+            raise ValueError(f"memory.updater=coach needs an LLM Coach, i.e. feedback level diagnostic or prescriptive; got {bad}")
+    if cfg["dataset"].get("name", "shapes") != "shapes" and any(m != "llm_free" for m in cfg["tx"]["modes"]):
+        raise ValueError("the template Tx modes (natural_language, json, vector) only exist for the shapes dataset")
+
+
+def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mode: str, budget: int | None, level: str, memory_mode: str, history: bool) -> dict[str, Any]:
+    """The per-episode config fields that matter for analysis (the full config is in the manifest)."""
+    return {
+        "dataset": task.name, "stage": int(cfg["dataset"].get("stage", task.stage)), "data_dir": cfg["dataset"]["data_dir"],
+        "backend": info["backend"], "model_id": info["model_id"], "tokenizer": info["tokenizer"],
+        "tx_mode": mode, "tx_temperature": cfg["tx"]["generation"].get("temperature"), "rx_temperature": cfg["rx"]["generation"].get("temperature"),
+        "token_budget": budget, "inform_budget": cfg["tx"].get("inform_budget"), "noise": cfg["channel"]["noise"]["name"],
+        "feedback_level": level, "show_last_feedback": cfg["feedback"]["show_last"], "rx_sees_ground_truth": cfg["feedback"]["rx_sees_ground_truth"],
+        "tx_sees_reconstruction": cfg["feedback"]["tx_sees_reconstruction"],
+        "coach_model_id": (cfg["coach"].get("backend") or {}).get("model_id", info["model_id"]) if level in LLM_COACH_LEVELS else None,
+        "memory_mode": memory_mode, "memory_updater": cfg["memory"]["updater"] if memory_mode != "none" else None,
+        "memory_max_tokens": cfg["memory"]["max_tokens"] if memory_mode != "none" else None, "memory_prune": cfg["memory"]["prune"] if memory_mode != "none" else None,
+        "history": history,
+    }
+
+
+class RunLogs:
+    """Open log files for one run."""
+
+    def __init__(self, out_dir: Path) -> None:
+        self.episodes: TextIO = (out_dir / "episodes.jsonl").open("w", encoding="utf-8")
+        self.failures: TextIO = (out_dir / "failures.jsonl").open("w", encoding="utf-8")
+        self.memory_events: TextIO = (out_dir / "memory_events.jsonl").open("w", encoding="utf-8")
+        self._csv_file = (out_dir / "episodes.csv").open("w", encoding="utf-8", newline="")
+        self.csv = csv.DictWriter(self._csv_file, fieldnames=CSV_FIELDS, extrasaction="ignore")
+        self.csv.writeheader()
+
+    def event(self, **event: Any) -> None:
+        self.memory_events.write(json.dumps({"timestamp_utc": _now(), **event}, ensure_ascii=False, default=str) + "\n")
+
+    def flush(self) -> None:
+        for f in (self.episodes, self.failures, self.memory_events, self._csv_file):
+            f.flush()
+
+    def close(self) -> None:
+        for f in (self.episodes, self.failures, self.memory_events, self._csv_file):
+            f.close()
+
+
+def memory_location(cfg: dict[str, Any], out_dir: Path, cond: str, seed: int, memory_mode: str) -> Path:
+    if memory_mode == "persistent_across_runs":
+        return Path(cfg["memory"]["store_dir"]) / str(cfg["memory"]["namespace"]) / cond / f"seed{seed}"
+    return out_dir / "memory" / cond / f"seed{seed}" / "live"
+
+
+def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach_backend: LLMBackend | None = None) -> Path:
+    """Run every configured condition and return the output directory."""
+    validate(cfg)
+    exp = cfg["experiment"]
+    out_dir = Path(exp["output_dir"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    task = build_task(cfg["dataset"], cfg["rx"])
+    dataset = task.load(cfg["dataset"])
 
     backend = backend or build_backend(cfg["backend"])
-    info = backend_info(cfg["backend"], backend)
+    info = asdict(backend_info(cfg["backend"], backend))
+    needs_coach = any(c[2] in LLM_COACH_LEVELS for c in expand_conditions(cfg))
+    if needs_coach and coach_backend is None:
+        coach_cfg = cfg["coach"].get("backend")
+        coach_backend = build_backend({**cfg["backend"], **coach_cfg}) if coach_cfg else backend
     judge = None
     if cfg["evaluation"].get("llm_judge"):
         judge_model = cfg["evaluation"].get("judge_model_id")
-        judge_backend = build_backend({**cfg["backend"], "model_id": judge_model}) if judge_model else backend
-        judge = LLMJudge(judge_backend)
-    scorer = ProgrammaticScorer()
+        judge = LLMJudge(build_backend({**cfg["backend"], "model_id": judge_model}) if judge_model else backend)
     run_id = f"{exp['name']}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    conditions = expand_conditions(cfg)
     manifest = {
         "run_id": run_id,
-        "started_utc": datetime.now(timezone.utc).isoformat(),
+        "started_utc": _now(),
         "config": cfg,
-        "model": asdict(info),
-        "evaluator": scorer.name,
+        "model": info,
+        "coach_model": coach_backend.model_id if coach_backend is not None else None,
+        "task": {"name": task.name, "stage": int(cfg["dataset"].get("stage", task.stage)), "error_tags": list(task.error_tags_vocabulary), "verifiable_tags": list(task.verifiable_tags)},
         "judge": judge.name if judge else None,
-        "dataset": {"data_dir": _relative(data_dir), "n_images": len(dataset)},
+        "dataset": {"data_dir": _relative(Path(cfg["dataset"]["data_dir"])), "n_items": len(dataset), "item_ids": [i.item_id for i in dataset]},
+        "conditions": [condition_id(m, b, bool(h), lv, mm) for m, b, lv, mm, h in conditions],
         "git_commit": _git_commit(),
         "python": sys.version,
         "platform": platform.platform(),
@@ -144,94 +255,245 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None) -> Pa
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
-    save_images = int(cfg["logging"].get("save_images", 3))
-    tmp_dir = Path(tempfile.mkdtemp(prefix="rx-judge-"))
-    conditions = list(itertools.product(cfg["tx"]["modes"], cfg["channel"]["token_budgets"], cfg["memory"]["enabled"]))
+    save_images = int(cfg["logging"].get("save_images", -1))
+    tmp_dir = Path(tempfile.mkdtemp(prefix="emergent-"))
+    logs = RunLogs(out_dir)
     n_written = 0
-    with (out_dir / "episodes.jsonl").open("w", encoding="utf-8") as episodes_file, (out_dir / "failures.jsonl").open("w", encoding="utf-8") as failures_file:
-        for mode, budget, memory_on in conditions:
-            cond = condition_id(mode, budget, bool(memory_on))
-            tx = build_tx(mode, backend, cfg["tx"])
-            rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]))
+    try:
+        for mode, budget, level, memory_mode, history_on in conditions:
+            cond = condition_id(mode, budget, bool(history_on), level, memory_mode)
+            tx = build_tx(mode, backend, cfg["tx"], task.tx_system_prompt())
+            rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]), task=task)
             channel = Channel(backend.tokenizer, budget, cfg["channel"]["noise"]["name"], cfg["channel"]["noise"].get("params"))
+            fb_cfg, coach_cfg, mem_cfg = cfg["feedback"], cfg["coach"], cfg["memory"]
+            coach = None
+            if level in LLM_COACH_LEVELS:
+                coach = Coach(coach_backend, task, level, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]), sees_ground_truth_label=bool(coach_cfg["sees_ground_truth_label"]),
+                              max_retries=int(coach_cfg["max_retries"]), generation=_generation(coach_cfg["generation"], 0), leak_policy=coach_cfg["leak_policy"])
+            updater = None
+            if memory_mode != "none":
+                updater = MemoryUpdater(mem_cfg["updater"], backend, coach_backend, _generation(mem_cfg["generation"], 0), int(mem_cfg["max_retries"]),
+                                        bool(fb_cfg["rx_sees_ground_truth"]), mem_cfg["prune"])
+            summary = config_summary(cfg, task, info, mode=mode, budget=budget, level=level, memory_mode=memory_mode, history=bool(history_on))
             for seed in exp["seeds"]:
-                seed_everything(int(seed))
-                memory = SharedMemory(bool(memory_on), int(cfg["memory"]["window"]), cfg["memory"]["tx_feedback"], cfg["memory"]["rx_feedback"])
+                seed = int(seed)
+                seed_everything(seed)
+                history = SharedMemory(bool(history_on), int(cfg["history"]["window"]), cfg["history"]["tx_feedback"], cfg["history"]["rx_feedback"])
+                game_dir = out_dir / "memory" / cond / f"seed{seed}"
+                live_dir = memory_location(cfg, out_dir, cond, seed, memory_mode)
+                if memory_mode != "none":
+                    if memory_mode == "per_run" or mem_cfg.get("reset"):
+                        for agent in ("tx", "rx"):
+                            existed = (live_dir / f"{agent}.json").exists()
+                            for suffix in (".json", ".md"):
+                                (live_dir / f"{agent}{suffix}").unlink(missing_ok=True)
+                            logs.event(event="reset", run_id=run_id, condition_id=cond, seed=seed, agent=agent, path=_relative(live_dir / f"{agent}.json"), existed=existed, reason=memory_mode if memory_mode == "per_run" else "memory.reset")
+                    for agent in ("tx", "rx"):
+                        start_mem = AgentMemory.load(agent, live_dir / f"{agent}.json", backend.tokenizer, int(mem_cfg["max_tokens"]))
+                        logs.event(event="load", run_id=run_id, condition_id=cond, seed=seed, agent=agent, path=_relative(start_mem.path), version=start_mem.version, token_count=start_mem.token_count())
                 order_rng = random.Random(stable_seed(seed, cond, "order"))
+                last_feedback: EpisodeFeedback | None = None
                 episode_index = 0
                 for round_index in range(int(exp["rounds"])):
-                    images = list(dataset)
+                    items = list(dataset)
                     if exp.get("shuffle", True):
-                        order_rng.shuffle(images)
-                    for image_path, ground_truth in images:
+                        order_rng.shuffle(items)
+                    for item in items:
                         if exp.get("max_episodes") is not None and episode_index >= int(exp["max_episodes"]):
                             break
-                        record = run_episode(
-                            run_id=run_id, cond=cond, mode=mode, budget=budget, seed=int(seed), round_index=round_index, episode_index=episode_index,
-                            image_path=image_path, ground_truth=ground_truth, tx=tx, rx=rx, channel=channel, memory=memory, scorer=scorer, judge=judge,
-                            cfg=cfg, info=asdict(info), image_dir=out_dir / "reconstructions" / cond / f"seed{seed}" if episode_index < save_images or save_images < 0 else None, tmp_dir=tmp_dir,
+                        image_dir = out_dir / "images" / cond / f"seed{seed}" if (save_images < 0 or episode_index < save_images) else None
+                        record, last_feedback = run_episode(
+                            run_id=run_id, cond=cond, mode=mode, budget=budget, level=level, memory_mode=memory_mode, seed=seed, round_index=round_index, episode_index=episode_index,
+                            item=item, task=task, tx=tx, rx=rx, channel=channel, history=history, coach=coach, updater=updater, last_feedback=last_feedback, judge=judge,
+                            cfg=cfg, info=info, summary=summary, image_dir=image_dir, tmp_dir=tmp_dir, live_dir=live_dir, snapshot_dir=game_dir / "snapshots", logs=logs, tokenizer=backend.tokenizer,
                         )
-                        episodes_file.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
-                        if record["tx"]["errors"] or not record["rx"]["valid"]:
-                            failures_file.write(json.dumps({"episode_id": record["episode_id"], "tx_errors": record["tx"]["errors"], "rx_errors": record["rx"]["errors"], "rx_fallback": record["rx"]["fallback"], "rx_raw_outputs": record["rx"]["raw_outputs"]}, ensure_ascii=False) + "\n")
+                        logs.episodes.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+                        logs.csv.writerow(flatten(record))
+                        failure = failure_entry(record)
+                        if failure:
+                            logs.failures.write(json.dumps(failure, ensure_ascii=False, default=str) + "\n")
+                        logs.flush()
                         episode_index += 1
                         n_written += 1
-                episodes_file.flush()
             print(f"[{cond}] done ({n_written} episodes so far)", flush=True)
-    manifest["finished_utc"] = datetime.now(timezone.utc).isoformat()
+    finally:
+        logs.close()
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+    manifest["finished_utc"] = _now()
     manifest["n_episodes"] = n_written
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
     return out_dir
 
 
-def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, seed: int, round_index: int, episode_index: int, image_path: Path, ground_truth: ImageAttributes,
-                tx: Any, rx: RxAgent, channel: Channel, memory: SharedMemory, scorer: ProgrammaticScorer, judge: LLMJudge | None,
-                cfg: dict[str, Any], info: dict[str, Any], image_dir: Path | None, tmp_dir: Path) -> dict[str, Any]:
-    """One Tx -> channel -> Rx exchange. Rx only receives ``channel_out.received``."""
-    episode_seed = stable_seed(seed, cond, round_index, ground_truth.image_id)
-    tx_gen, rx_gen = _generation(cfg["tx"]["generation"], episode_seed), _generation(cfg["rx"]["generation"], episode_seed + 1)
-    memory_size = len(memory)
-    start = time.perf_counter()
-    tx_out = tx.transmit(image_path, ground_truth, token_budget=budget, memory=memory, generation=tx_gen)
-    channel_out = channel.transmit(tx_out.message, random.Random(episode_seed + 2))
-    rx_out = rx.receive(channel_out.received, memory=memory, generation=rx_gen)
-    total_latency = time.perf_counter() - start
+def _update_memory(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, feedback: EpisodeFeedback, level: str, episode_text: str, coach_view: str,
+                   item: Item, task: Task, reconstruction: Any, received: str, rx_sees_ground_truth: bool, leak_policy: str, seed: int,
+                   run_id: str, episode_id: str, cond: str, logs: RunLogs) -> dict[str, Any]:
+    """Reflect/update, guard Rx notes against leaks, prune if over budget. Returns the log entry for this agent."""
+    feedback_text = feedback.tx_text() if agent == "tx" else feedback.rx_text()
+    tags = feedback.tags() if level != "none" else []
+    success = bool(feedback.scores.get("success")) if level != "none" else None
+    result = updater.update(agent, memory, episode_text=episode_text, feedback_text=feedback_text, tags=tags, success=success,
+                            image_path=item.image_path, coach_view=coach_view, seed=seed)
+    entry: dict[str, Any] = {"update": result.as_log(), "leak_terms_found": [], "prune_events": []}
+    base = {"run_id": run_id, "condition_id": cond, "episode_id": episode_id, "agent": agent}
+    if result.parse_ok and result.sections is not None:
+        sections = result.sections
+        if agent == "rx" and not rx_sees_ground_truth and updater.updater == "coach":
+            terms = task.leak_terms(item, reconstruction, received)
+            sections, found = guard_leaks(sections, terms, leak_policy)
+            entry["leak_terms_found"] = found
+            if found:
+                logs.event(event="leak_redacted" if leak_policy == "redact" else "leak_flagged", **base, terms=found)
+        version_before = memory.version
+        memory.replace(sections)
+        logs.event(event="update", **base, updater=updater.updater, version_before=version_before, version_after=memory.version, token_count=memory.token_count())
+    else:
+        logs.event(event="update_failed", **base, updater=updater.updater, errors=result.errors, raw_outputs=result.raw_outputs, version=memory.version)
+    if memory.token_count() > memory.max_tokens:
+        entry["prune_events"] = prune(memory, updater, agent, seed, base, logs)
+    return entry
 
-    source_image = Image.open(image_path).convert("RGB")
-    reconstruction = render([ShapeObject(**o) for o in rx_out.objects], source_image.size)
-    source_objects = [o.to_dict() for o in ground_truth.objects]
-    metrics = scorer.score(source_image, reconstruction, source_objects, rx_out.objects)
+
+def prune(memory: AgentMemory, updater: MemoryUpdater, agent: str, seed: int, base: dict[str, Any], logs: RunLogs) -> list[dict[str, Any]]:
+    """Bring a notebook back under ``max_tokens``. Every step is logged as a ``prune`` event."""
+    events = []
+    if updater.prune_strategy == "summarize":
+        before = memory.state()
+        result = updater.summarize(agent, memory, seed=seed + 17)
+        if result.parse_ok and result.sections is not None:
+            memory.replace(result.sections)
+        event = {"event": "prune", "strategy": "summarize", **base, "tokens_before": before["token_count"], "tokens_after": memory.token_count(), "max_tokens": memory.max_tokens,
+                 "parse_ok": result.parse_ok, "summarize": result.as_log(), "removed": diff_states(before, memory.state())["removed"]}
+        events.append(event)
+        logs.event(**event)
+    if memory.token_count() > memory.max_tokens:
+        tokens_before = memory.token_count()
+        removed = memory.drop_oldest()
+        event = {"event": "prune", "strategy": "drop_oldest", **base, "tokens_before": tokens_before, "tokens_after": memory.token_count(), "max_tokens": memory.max_tokens, "removed_items": removed}
+        events.append(event)
+        logs.event(**event)
+    return events
+
+
+def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level: str, memory_mode: str, seed: int, round_index: int, episode_index: int,
+                item: Item, task: Task, tx: Any, rx: RxAgent, channel: Channel, history: SharedMemory, coach: Coach | None, updater: MemoryUpdater | None,
+                last_feedback: EpisodeFeedback | None, judge: LLMJudge | None, cfg: dict[str, Any], info: dict[str, Any], summary: dict[str, Any],
+                image_dir: Path | None, tmp_dir: Path, live_dir: Path, snapshot_dir: Path, logs: RunLogs, tokenizer: Any) -> tuple[dict[str, Any], EpisodeFeedback]:
+    """One Tx -> channel -> Rx exchange plus feedback and memory. Rx only receives ``channel_out.received``."""
+    started = _now()
+    episode_seed = stable_seed(seed, cond, round_index, item.item_id)
     episode_id = f"{cond}/seed{seed}/ep{episode_index:04d}"
-    reconstruction_path = None
+    stem = f"ep{episode_index:04d}"
+    tx_gen, rx_gen = _generation(cfg["tx"]["generation"], episode_seed), _generation(cfg["rx"]["generation"], episode_seed + 1)
+    fb_cfg, mem_cfg = cfg["feedback"], cfg["memory"]
+
+    # ---- memory: load from disk at the start of every episode ----
+    memories: dict[str, AgentMemory] = {}
+    before: dict[str, dict[str, Any]] = {}
+    if memory_mode != "none":
+        for agent in ("tx", "rx"):
+            memories[agent] = AgentMemory.load(agent, live_dir / f"{agent}.json", tokenizer, int(mem_cfg["max_tokens"]))
+            before[agent] = memories[agent].state()
+    show_last = bool(fb_cfg["show_last"]) and last_feedback is not None
+    tx_ctx = AgentContext(memories["tx"].render() or None if memories else None, last_feedback.tx_text() if show_last else None)
+    rx_ctx = AgentContext(memories["rx"].render() or None if memories else None, last_feedback.rx_text() if show_last else None)
+
+    # ---- the exchange ----
+    history_size = len(history)
+    start = time.perf_counter()
+    tx_out = tx.transmit(item.image_path, item.raw, token_budget=budget, memory=history, generation=tx_gen, context=tx_ctx)
+    channel_out = channel.transmit(tx_out.message, random.Random(episode_seed + 2))
+    rx_out = rx.receive(channel_out.received, memory=history, generation=rx_gen, context=rx_ctx)
+    exchange_seconds = time.perf_counter() - start
+
+    # ---- evaluation (ground truth) ----
+    source_image = Image.open(item.image_path).convert("RGB")
+    reconstruction = rx_out.objects
+    reconstruction_image = task.render(reconstruction, source_image.size)
+    metrics = task.score(source_image, reconstruction_image, item, reconstruction)
+    evaluator_tags = task.error_tags(item, reconstruction, metrics, rx_out.valid)
+    source_path = recon_path = None
     if image_dir is not None:
         image_dir.mkdir(parents=True, exist_ok=True)
-        reconstruction_path = image_dir / f"ep{episode_index:04d}_{ground_truth.image_id}.png"
-        reconstruction.save(reconstruction_path)
-    judge_result = None
-    if judge is not None:
-        judge_path = reconstruction_path or tmp_dir / "reconstruction.png"
-        if reconstruction_path is None:
-            reconstruction.save(judge_path)
-        judge_result = judge.score(image_path, judge_path, source_objects, rx_out.objects)
-    memory.add(EpisodeRecap(episode_index, tx_out.message, channel_out.received, rx_out.objects, source_objects, metrics["attribute_score"]))
+        source_path = image_dir / f"{stem}_{item.item_id}_source.png"
+        recon_path = image_dir / f"{stem}_{item.item_id}_recon.png"
+        shutil.copyfile(item.image_path, source_path)
+        reconstruction_image.save(recon_path)
+    recon_for_agents = recon_path or tmp_dir / "reconstruction.png"
+    if recon_path is None:
+        reconstruction_image.save(recon_for_agents)
+    judge_result = judge.score(item.image_path, recon_for_agents, item.target, reconstruction) if judge is not None else None
+    history.add(EpisodeRecap(episode_index, tx_out.message, channel_out.received, reconstruction, item.target, metrics["task_score"]))
 
-    tokenizer = channel.tokenizer
-    return {
+    # ---- feedback ----
+    feedback = EpisodeFeedback(episode_id, level, score_summary(metrics))
+    if level != "none":
+        if fb_cfg["rx_sees_ground_truth"]:
+            feedback.rx_true_source = task.describe_target(item)
+        if fb_cfg["tx_sees_reconstruction"]:
+            feedback.tx_reconstruction = task.describe_reconstruction(reconstruction)
+    coach_result = None
+    if coach is not None:
+        coach_result = coach.review(item=item, tx_message=tx_out.message, received_message=channel_out.received, reconstruction=reconstruction, rx_valid=rx_out.valid,
+                                    reconstruction_image=recon_for_agents, metrics=metrics, evaluator_tags=evaluator_tags, seed=episode_seed + 3)
+        feedback.coach = coach_result.feedback
+
+    # ---- memory update, prune, save, snapshot ----
+    memory_log: dict[str, Any] = {"mode": memory_mode}
+    memory_seconds = 0.0
+    if memory_mode != "none" and updater is not None:
+        memory_log.update(updater=updater.updater, max_tokens=int(mem_cfg["max_tokens"]), prune_strategy=mem_cfg["prune"], live_dir=_relative(live_dir))
+        def coach_view(agent: str) -> str:
+            """What the Coach updater is shown when writing this agent's notes (Rx: nothing beyond what Rx could know, unless rx_sees_ground_truth)."""
+            lines = [f"Receiver got: <<<{channel_out.received}>>>", f"Receiver reconstructed: {task.describe_reconstruction(reconstruction)}", scores_text(metrics)]
+            if agent == "tx" or fb_cfg["rx_sees_ground_truth"]:
+                lines = [f"Ground truth: {task.describe_target(item)}", f"Transmitter sent: <<<{tx_out.message}>>>", *lines]
+            return "\n".join(lines)
+
+        for agent in ("tx", "rx"):
+            if agent == "tx":
+                text = f"You sent: <<<{tx_out.message}>>>" + (f"\nThe channel cut it to: <<<{channel_out.received}>>>" if channel_out.received != tx_out.message else "")
+            else:
+                text = f"You received: <<<{channel_out.received}>>>\nYou answered: {task.describe_reconstruction(reconstruction)}" + ("" if rx_out.valid else " (your output was malformed)")
+            memory = memories[agent]
+            t0 = time.perf_counter()
+            entry = _update_memory(agent, memory=memory, updater=updater, feedback=feedback, level=level, episode_text=text, coach_view=coach_view(agent),
+                                   item=item, task=task, reconstruction=reconstruction, received=channel_out.received, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]),
+                                   leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs)
+            memory_seconds += time.perf_counter() - t0
+            memory.mark_updated(run_id, episode_id)
+            memory.save()
+            snapshot = memory.snapshot(snapshot_dir, episode_id, stem)
+            after = memory.state()
+            memory_log[agent] = {"before": before[agent], "after": after, "diff": diff_states(before[agent], after), "snapshot_path": _relative(snapshot), "live_path": _relative(memory.path), **entry}
+
+    total_seconds = time.perf_counter() - start
+    record = {
         "run_id": run_id,
         "episode_id": episode_id,
         "condition_id": cond,
-        "condition": {"tx_mode": mode, "token_budget": budget, "memory": memory.enabled, "noise": channel.noise},
+        "condition": {"tx_mode": mode, "token_budget": budget, "memory": memory_mode != "none" or history.enabled, "noise": channel.noise,
+                      "feedback_level": level, "memory_mode": memory_mode, "history": history.enabled},
+        "config": summary,
         "seed": seed,
         "episode_seed": episode_seed,
         "round": round_index,
         "episode_index": episode_index,
-        "image_id": ground_truth.image_id,
-        "image_path": _relative(image_path),
-        "source_label": source_label(ground_truth),
-        "source_objects": source_objects,
+        "started_utc": started,
+        "finished_utc": _now(),
+        "image_id": item.item_id,
+        "image_path": _relative(item.image_path),
+        "source_image_path": _relative(source_path),
+        "source_label": item.label,
+        "source_objects": item.target,
         "tx": {
             "mode": mode,
+            "prompt_messages": tx_out.prompt_messages,
+            "prompt": tx_out.prompt,
+            "injected_notes": tx_ctx.notes,
+            "injected_feedback": tx_ctx.feedback,
             "raw_outputs": tx_out.raw_outputs,
+            "output_token_count": tx_out.output_token_count,
             "message": tx_out.message,
             "token_ids": channel_out.sent_token_ids,
             "tokens": tokenizer.token_strings(channel_out.sent_token_ids),
@@ -240,13 +502,14 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, seed: 
             "word_count": len(tx_out.message.split()),
             "extracted_objects": tx_out.extracted_objects,
             "errors": tx_out.errors,
-            "prompt": tx_out.prompt,
             "latency_seconds": tx_out.latency_seconds,
         },
         "channel": {
             "token_budget": budget,
             "noise": channel.noise,
             "noise_params": channel.noise_params,
+            "sent_message": channel_out.sent,
+            "after_budget_message": channel_out.after_budget,
             "truncated": channel_out.truncated,
             "received_message": channel_out.received,
             "received_token_ids": channel_out.received_token_ids,
@@ -254,20 +517,76 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, seed: 
             "received_char_count": len(channel_out.received),
         },
         "rx": {
+            "prompt_messages": rx_out.prompt_messages,
+            "prompt": rx_out.prompt,
+            "injected_notes": rx_ctx.notes,
+            "injected_feedback": rx_ctx.feedback,
             "raw_outputs": rx_out.raw_outputs,
             "attempts": rx_out.attempts,
+            "retries": max(rx_out.attempts - 1, 0),
             "valid": rx_out.valid,
             "fallback": rx_out.fallback,
             "errors": rx_out.errors,
-            "reconstruction": rx_out.objects,
-            "reconstruction_path": _relative(reconstruction_path) if reconstruction_path else None,
+            "parse_errors_per_attempt": rx_out.parse_errors_per_attempt,
+            "reconstruction": reconstruction,
+            "reconstruction_label": task.describe_reconstruction(reconstruction),
+            "reconstruction_path": _relative(recon_path),
             "latency_seconds": rx_out.latency_seconds,
         },
         "metrics": metrics,
+        "evaluator": {"success": bool(metrics["success"]), "task_score": metrics["task_score"], "error_tags": evaluator_tags},
+        "feedback": {"level": level, "shown_next_to_tx": feedback.tx_text(), "shown_next_to_rx": feedback.rx_text(), "rx_true_source": feedback.rx_true_source},
+        "coach": coach_result.as_log() if coach_result else None,
         "judge": judge_result,
-        "latency": {"tx_seconds": tx_out.latency_seconds, "rx_seconds": rx_out.latency_seconds, "episode_wall_seconds": total_latency},
+        "memory": {**memory_log, "history": {**history.config(), "size_at_start": history_size}},
+        "latency": {"tx_seconds": tx_out.latency_seconds, "rx_seconds": rx_out.latency_seconds, "exchange_wall_seconds": exchange_seconds,
+                    "coach_seconds": coach_result.latency_seconds if coach_result else 0.0, "memory_update_wall_seconds": memory_seconds, "episode_wall_seconds": total_seconds},
         "model": {**info, "tx_generation": tx_gen.as_dict(), "rx_generation": rx_gen.as_dict()},
-        "memory": {**memory.config(), "size_at_start": memory_size},
+    }
+    return record, feedback
+
+
+def flatten(record: dict[str, Any]) -> dict[str, Any]:
+    """The flat CSV row for one episode record."""
+    m, coach = record["metrics"], record["coach"] or {}
+    check = coach.get("check") or {}
+    mem = record["memory"]
+    join = lambda values: ";".join(values) if values else ""
+    row = {
+        "run_id": record["run_id"], "episode_id": record["episode_id"], "condition_id": record["condition_id"],
+        "dataset": record["config"]["dataset"], "stage": record["config"]["stage"], "tx_mode": record["condition"]["tx_mode"], "token_budget": record["condition"]["token_budget"],
+        "feedback_level": record["condition"]["feedback_level"], "memory_mode": record["condition"]["memory_mode"], "memory_updater": record["config"]["memory_updater"], "history": record["condition"]["history"],
+        "seed": record["seed"], "round": record["round"], "episode_index": record["episode_index"], "image_id": record["image_id"], "source_label": record["source_label"],
+        "tx_message": record["tx"]["message"], "tx_token_count": record["tx"]["token_count"], "tx_char_count": record["tx"]["char_count"],
+        "received_message": record["channel"]["received_message"], "received_token_count": record["channel"]["received_token_count"], "truncated": record["channel"]["truncated"],
+        "rx_valid": record["rx"]["valid"], "rx_attempts": record["rx"]["attempts"], "rx_fallback": record["rx"]["fallback"], "reconstruction_label": record["rx"]["reconstruction_label"],
+        "success": record["evaluator"]["success"], "task_score": m.get("task_score"), "ssim": m.get("ssim"), "mse": m.get("mse"), "count_correct": m.get("count_correct"),
+        "evaluator_tags": join(record["evaluator"]["error_tags"]),
+        "coach_tags": join((coach.get("feedback") or {}).get("error_tags", [])), "coach_assessment": (coach.get("feedback") or {}).get("assessment"),
+        "coach_parse_ok": coach.get("parse_ok") if coach else None, "coach_hallucinated_tags": join(check.get("hallucinated_tags", [])), "coach_missed_tags": join(check.get("missed_tags", [])),
+        "coach_inflated": check.get("inflated"), "coach_consistent": check.get("consistent"), "coach_leak_terms": join(coach.get("leak_terms_found", [])),
+        "tx_latency": record["latency"]["tx_seconds"], "rx_latency": record["latency"]["rx_seconds"], "coach_latency": record["latency"]["coach_seconds"],
+        "memory_latency": record["latency"]["memory_update_wall_seconds"], "episode_wall_seconds": record["latency"]["episode_wall_seconds"],
+    }
+    for key in ("shape", "colour", "position", "size"):
+        row[f"{key}_accuracy"] = m.get(f"{key}_accuracy")
+    for agent in ("tx", "rx"):
+        if agent in mem:
+            row[f"{agent}_memory_version"] = mem[agent]["after"]["version"]
+            row[f"{agent}_memory_tokens"] = mem[agent]["after"]["token_count"]
+            row[f"{agent}_memory_pruned"] = bool(mem[agent]["prune_events"])
+    return row
+
+
+def failure_entry(record: dict[str, Any]) -> dict[str, Any] | None:
+    coach = record["coach"]
+    mem_failures = {a: record["memory"][a]["update"]["errors"] for a in ("tx", "rx") if a in record["memory"] and not record["memory"][a]["update"]["parse_ok"]}
+    if not (record["tx"]["errors"] or not record["rx"]["valid"] or (coach and not coach["parse_ok"]) or mem_failures):
+        return None
+    return {
+        "episode_id": record["episode_id"], "tx_errors": record["tx"]["errors"], "rx_errors": record["rx"]["errors"], "rx_fallback": record["rx"]["fallback"],
+        "rx_raw_outputs": record["rx"]["raw_outputs"], "coach_errors": coach["errors"] if coach and not coach["parse_ok"] else [],
+        "coach_raw_outputs": coach["raw_outputs"] if coach and not coach["parse_ok"] else [], "memory_update_errors": mem_failures,
     }
 
 
@@ -282,6 +601,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--episodes", type=int, help="max episodes per game (condition x seed)")
     parser.add_argument("--seeds", type=int, nargs="+")
     parser.add_argument("--token-budgets", nargs="+", help="e.g. inf 50 20 10 5")
+    parser.add_argument("--feedback-levels", nargs="+", choices=FEEDBACK_LEVELS)
+    parser.add_argument("--memory-modes", nargs="+", choices=MEMORY_MODES)
+    parser.add_argument("--memory-updater", choices=("self", "coach"))
+    parser.add_argument("--reset-memory", action="store_true", help="wipe persistent_across_runs memory before the run")
+    parser.add_argument("--dataset", help="dataset.name (task plugin)")
     parser.add_argument("--output-dir")
     return parser.parse_args(argv)
 
@@ -303,6 +627,16 @@ def config_from_args(args: argparse.Namespace) -> dict[str, Any]:
     if args.token_budgets:
         budgets = [None if b.lower() in ("inf", "none", "null") else int(b) for b in args.token_budgets]
         overrides.append(f"channel.token_budgets={json.dumps(budgets)}")
+    if args.feedback_levels:
+        overrides.append(f"feedback.levels={json.dumps(args.feedback_levels)}")
+    if args.memory_modes:
+        overrides.append(f"memory.modes={json.dumps(args.memory_modes)}")
+    if args.memory_updater:
+        overrides.append(f"memory.updater={args.memory_updater}")
+    if args.reset_memory:
+        overrides.append("memory.reset=true")
+    if args.dataset:
+        overrides.append(f"dataset.name={args.dataset}")
     if args.output_dir:
         overrides.append(f"experiment.output_dir={args.output_dir}")
     return load_config(args.config, overrides)
@@ -310,7 +644,8 @@ def config_from_args(args: argparse.Namespace) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> None:
     out_dir = run_experiment(config_from_args(parse_args(argv)))
-    print(f"Episodes written to {out_dir / 'episodes.jsonl'}")
+    print(f"Episodes written to {out_dir / 'episodes.jsonl'} and {out_dir / 'episodes.csv'}")
+    print(f"Progress: python -m emergent.progress --run-dir {out_dir}")
 
 
 if __name__ == "__main__":

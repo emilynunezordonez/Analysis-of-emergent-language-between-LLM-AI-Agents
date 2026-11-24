@@ -1,0 +1,133 @@
+"""Memory updates: the agent reflects on the episode and rewrites its own notes, or the Coach writes them.
+
+``memory.updater``:
+
+* ``self``: Tx (or Rx) is asked, in its own role and on the shared model, to rewrite its
+  notebook from the episode and the feedback it was given. Tx also sees its source
+  image again, as it did during the episode. Rx sees only its own input/output and its
+  (leak-guarded) feedback.
+* ``coach``: the Coach rewrites each agent's notebook. It is told what the agent can
+  know. Rx notes still pass the leak guard when ``rx_sees_ground_truth`` is false.
+
+Replies are parsed with ``agent_memory.parse_memory_json``. On a parse failure the old
+notebook is kept unchanged and the failure is logged. Nothing ever crashes.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Sequence
+
+from emergent.agent_memory import SECTIONS, AgentMemory, parse_memory_json
+from emergent.llm.base import ChatMessage, GenerationConfig, LLMBackend
+from emergent.rx.parsing import extract_json_object
+
+from .coach import chat_to_log
+
+_ROLE = {
+    "tx": "You are the TRANSMITTER in a cooperative reconstruction game: you see a source image and write a text message; your partner, the RECEIVER, only reads your message and must reconstruct the image.",
+    "rx": "You are the RECEIVER in a cooperative reconstruction game: you never see the image; you read the TRANSMITTER's text message and must reconstruct the image from it.",
+}
+_COACH_ROLE = "You are the COACH of a cooperative reconstruction game between a TRANSMITTER (sees an image, writes a message) and a RECEIVER (reads only the message, reconstructs the image)."
+_FORMAT = "Reply with ONLY one JSON object and nothing else: " + json.dumps({s: ["..."] for s in SECTIONS})
+_RULES = (
+    "Rewrite the WHOLE notebook. Keep it compact (at most {max_tokens} tokens in total). Keep conventions that worked, fix or remove ones that failed, "
+    "merge duplicates, and write short general rules rather than copying whole messages or transcripts. "
+    "\"conventions\" = agreed codes, vocabulary and message format; \"worked\"/\"failed\" = short lessons; \"notes\" = anything else."
+)
+_RX_NO_TRUTH = "The RECEIVER must not learn the true image content from these notes: do not write true shape types, colours, positions, sizes or object names that the receiver did not read in the message."
+
+
+@dataclass
+class UpdateResult:
+    kind: str  # "update" or "summarize"
+    updater: str
+    prompt_messages: list[dict[str, Any]]
+    raw_outputs: list[str]
+    parse_ok: bool
+    errors: list[str] = field(default_factory=list)
+    sections: dict[str, list[str]] | None = None
+    latency_seconds: float = 0.0
+
+    def as_log(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+class MemoryUpdater:
+    def __init__(self, updater: str, agent_backend: LLMBackend, coach_backend: LLMBackend | None, generation: GenerationConfig, max_retries: int = 1,
+                 rx_sees_ground_truth: bool = False, prune_strategy: str = "summarize") -> None:
+        if updater not in ("self", "coach"):
+            raise ValueError("memory.updater must be 'self' or 'coach'")
+        if updater == "coach" and coach_backend is None:
+            raise ValueError("memory.updater=coach needs a Coach backend")
+        self.updater = updater
+        self.backend = coach_backend if updater == "coach" else agent_backend
+        self.generation = generation
+        self.max_retries = max_retries
+        self.rx_sees_ground_truth = rx_sees_ground_truth
+        self.prune_strategy = prune_strategy  # summarize (then drop_oldest if still too long) | drop_oldest
+
+    def _system(self, agent: str) -> str:
+        if self.updater == "self":
+            return _ROLE[agent] + " You keep a private notebook that is shown to you at the start of every episode; your partner never sees it."
+        who = "TRANSMITTER" if agent == "tx" else "RECEIVER"
+        extra = "" if agent == "tx" or self.rx_sees_ground_truth else " " + _RX_NO_TRUTH
+        return _COACH_ROLE + f" You maintain the private notebook of the {who}, shown to it at the start of every episode." + extra
+
+    def _run(self, kind: str, agent: str, user: str, images: Sequence[Path], hints: dict[str, Any], seed: int | None) -> UpdateResult:
+        chat = [ChatMessage("system", self._system(agent)), ChatMessage("user", user, tuple(images))]
+        raws, errors, latency = [], [], 0.0
+        task = "memory_update" if kind == "update" else "memory_summarize"
+        for attempt in range(self.max_retries + 1):
+            g = self.generation
+            config = GenerationConfig(g.temperature, g.top_p, g.max_new_tokens, None if seed is None else seed + 104729 * attempt)
+            start = time.perf_counter()
+            try:
+                result = self.backend.generate(chat, config, task=task, hints={**hints, "agent": agent, "updater": self.updater, "attempt": attempt})
+            except Exception as error:  # noqa: BLE001
+                errors.append(f"attempt {attempt}: backend error {type(error).__name__}: {error}")
+                latency += time.perf_counter() - start
+                continue
+            latency += result.latency_seconds
+            raws.append(result.text)
+            block = extract_json_object(result.text)
+            try:
+                data = json.loads(block) if block else None
+            except json.JSONDecodeError as error:
+                data, problems = None, [f"invalid JSON: {error.msg}"]
+            else:
+                problems = [] if data is not None else ["no complete JSON object found"]
+            sections = None
+            if data is not None:
+                sections, problems = parse_memory_json(data)
+            if sections is not None:
+                if problems:
+                    errors.extend(f"attempt {attempt}: {p}" for p in problems)
+                return UpdateResult(kind, self.updater, chat_to_log(chat), raws, True, errors, sections, latency)
+            errors.append(f"attempt {attempt}: " + "; ".join(problems))
+            chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was invalid: " + "; ".join(problems) + ". " + _FORMAT)]
+        return UpdateResult(kind, self.updater, chat_to_log(chat), raws, False, errors, None, latency)
+
+    def update(self, agent: str, memory: AgentMemory, *, episode_text: str, feedback_text: str | None, tags: list[str], success: bool | None,
+               image_path: Path | None, coach_view: str | None = None, seed: int | None = None) -> UpdateResult:
+        """``episode_text``: what the agent itself saw and did. ``coach_view``: the full episode, for the Coach updater only."""
+        parts = ["Current notebook (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False)]
+        parts.append(("What happened in this episode:\n" + coach_view) if self.updater == "coach" and coach_view else ("What you did in this episode:\n" + episode_text))
+        parts.append("Feedback:\n" + feedback_text if feedback_text else "No feedback was given for this episode.")
+        parts.append(_RULES.format(max_tokens=memory.max_tokens))
+        parts.append(_FORMAT)
+        images = [image_path] if image_path is not None and (agent == "tx" or self.updater == "coach") else []
+        hints = {"current": memory.plain(), "tags": tags, "success": success, "episode_label": memory.version + 1}
+        return self._run("update", agent, "\n\n".join(parts), images, hints, seed)
+
+    def summarize(self, agent: str, memory: AgentMemory, seed: int | None = None) -> UpdateResult:
+        user = "\n\n".join([
+            f"This notebook is {memory.token_count()} tokens long; the limit is {memory.max_tokens}. Compress it to well under the limit: "
+            "merge duplicates, generalise repeated lessons into one rule, drop stale or minor items, and keep every convention that is still in use.",
+            "Notebook (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False),
+            _FORMAT,
+        ])
+        return self._run("summarize", agent, user, [], {"current": memory.plain(), "max_tokens": memory.max_tokens}, seed)

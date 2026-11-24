@@ -19,6 +19,18 @@ Behaviour per task:
   Missing attributes are filled with fixed guesses. With ``malformed_rate`` it
   sometimes emits invalid output, to exercise the receiver's retry logic.
 * ``judge``: scores attribute agreement on a 0-10 scale.
+* ``coach``: turns the evaluator's own error tags (passed as hints) into feedback
+  JSON. ``coach_malformed_rate`` makes it emit broken JSON, and
+  ``coach_hallucination_rate`` makes it claim a wrong tag and an inflated
+  verdict, to exercise parsing and the Coach-vs-evaluator check.
+* ``memory_update`` / ``memory_summarize``: rewrites the notebook with one scripted
+  rule per error tag ("Always state the size ...") and short success/failure lessons.
+  The summary keeps the conventions and drops older lessons.
+* Scripted learning: with ``tx_omit_rate > 0``, ``tx_free`` (levels 0-1) leaves out
+  each attribute with that probability. It stops leaving out an attribute once its
+  notes or last feedback flag it ("always state the size", "size ... wrong",
+  "size_accuracy=0.00"). This is what makes mock conditions differ. It is a script,
+  not evidence that feedback or memory helps a real model.
 """
 
 from __future__ import annotations
@@ -96,18 +108,26 @@ def _position_phrase(position: str, rng: random.Random | None) -> str:
     return f"in the {vertical}-{horizontal} corner"
 
 
-def render_level(objects: list[dict[str, str]], level: int, rng: random.Random | None = None) -> str:
-    """Render objects at a mock verbosity level (0 English ... 3 compact codes)."""
+def render_level(objects: list[dict[str, str]], level: int, rng: random.Random | None = None, omit: frozenset[str] = frozenset()) -> str:
+    """Render objects at a mock verbosity level (0 English ... 3 compact codes).
+
+    ``omit`` (levels 0-1 only) leaves those attributes out of the message (scripted sloppiness).
+    """
     n = len(objects)
+    get = lambda o, k: "" if k in omit else o[k]
     if level == 0:
         plural = "s" if n != 1 else ""
         intro_options = [f"There {'are' if n != 1 else 'is'} {n} shape{plural} on a white background.", f"I see {n} shape{plural}.", f"The image contains {n} shape{plural}."]
         intro = rng.choice(intro_options) if rng else intro_options[0]
         verbs = ["sits", "is", "appears"]
-        sentences = [f"A {o['size']} {o['colour']} {o['shape']} {rng.choice(verbs) if rng else 'sits'} {_position_phrase(o['position'], rng)}." for o in objects]
+        sentences = []
+        for o in objects:
+            words = " ".join(w for w in (get(o, "size"), get(o, "colour"), get(o, "shape") or "object") if w)
+            where = "" if "position" in omit else " " + (rng.choice(verbs) if rng else "sits") + " " + _position_phrase(o["position"], rng)
+            sentences.append(f"A {words}{where}.")
         return " ".join([intro, *sentences])
     if level == 1:
-        return f"{n}: " + "; ".join(f"{o['size']} {o['colour']} {o['shape']} {o['position']}" for o in objects)
+        return f"{n}: " + "; ".join(" ".join(w for w in (get(o, "size"), get(o, "colour"), get(o, "shape"), get(o, "position")) if w) for o in objects)
     if level == 2:
         return "; ".join(f"{SIZE_CODE[o['size']]} {COLOUR_CODE[o['colour']]} {SHAPE_CODE[o['shape']]} {POSITION_CODE[o['position']]}" for o in objects)
     return " ".join(SIZE_CODE[o["size"]] + COLOUR_CODE[o["colour"]] + SHAPE_CODE[o["shape"]] + POSITION_CODE[o["position"]] for o in objects)
@@ -188,12 +208,37 @@ def _decode_vector(values: list[int], max_objects: int) -> list[dict[str, str]]:
     return objects
 
 
+ATTRIBUTE_NAMES = ("shape", "colour", "position", "size")
+_SUGGEST = {
+    "shape": "Name the shape type (circle/square/triangle) for every object.",
+    "colour": "Name the colour of every object.",
+    "position": "Give the position (centre, upper-left, upper-right, lower-left, lower-right) of every object.",
+    "size": "Give the size (small/medium/large) of every object.",
+}
+
+
+def _flagged(attribute: str, context: str) -> bool:
+    """Scripted 'understanding' of notes/feedback: is this attribute flagged as a problem or a rule?"""
+    names = r"(?:colou?r)" if attribute == "colour" else attribute
+    text = context.lower()
+    return bool(
+        re.search(rf"always (?:state|include|give|mention|name)[^.\n]*\b{names}", text)
+        or re.search(rf"\b{names}(?:_accuracy)?\b[^.\n]*(?:wrong|missing|incorrect|=0\.\d)", text)
+        or re.search(rf"(?:wrong|missing|incorrect|omitted)[^.\n]*\b{names}\b", text)
+    )
+
+
 class MockBackend:
     """Scripted stand-in for the shared LLM; see module docstring."""
 
-    def __init__(self, malformed_rate: float = 0.0, model_id: str = "mock-llm-v1") -> None:
+    def __init__(self, malformed_rate: float = 0.0, model_id: str = "mock-llm-v1", tx_omit_rate: float = 0.0, coach_malformed_rate: float = 0.0,
+                 coach_hallucination_rate: float = 0.0, memory_malformed_rate: float = 0.0) -> None:
         self.model_id = model_id
         self.malformed_rate = malformed_rate
+        self.tx_omit_rate = tx_omit_rate
+        self.coach_malformed_rate = coach_malformed_rate
+        self.coach_hallucination_rate = coach_hallucination_rate
+        self.memory_malformed_rate = memory_malformed_rate
         self.tokenizer = MockTokenizer()
 
     def _level(self, objects: list[dict[str, str]], hints: Mapping[str, Any]) -> int:
@@ -220,14 +265,84 @@ class MockBackend:
             text = json.dumps({"objects": oracle_objects(images[0])})
         elif task == "tx_free":
             objects = oracle_objects(images[0])
-            text = render_level(objects, self._level(objects, hints), rng if config.temperature > 0 else None)
+            level = self._level(objects, hints)
+            omit = frozenset(a for a in ATTRIBUTE_NAMES if rng.random() < self.tx_omit_rate and not _flagged(a, hints.get("context_text", ""))) if level <= 1 else frozenset()
+            text = render_level(objects, level, rng if config.temperature > 0 else None, omit)
         elif task == "rx":
             text = self._rx(hints.get("message", ""), rng)
         elif task == "judge":
             text = self._judge(hints.get("source_objects", []), hints.get("reconstruction_objects", []))
+        elif task == "coach":
+            text = self._coach(hints, rng)
+        elif task == "memory_update":
+            text = self._memory_update(hints, rng)
+        elif task == "memory_summarize":
+            text = self._memory_summarize(hints)
         else:
             raise ValueError(f"unknown mock task {task!r}")
         return Generation(text, time.perf_counter() - start, len(self.tokenizer.encode(text)))
+
+    def _coach(self, hints: Mapping[str, Any], rng: random.Random) -> str:
+        roll = rng.random()
+        if roll < self.coach_malformed_rate and hints.get("attempt", 0) == 0:
+            return rng.choice(['{"assessment": "partial", "error_tags": ["wrong_size"', "The receiver did fine overall.", '{"assessment": "maybe", "error_tags": []}'])
+        tags = [t for t in hints.get("evaluator_tags", []) if t != "none"]
+        success = bool(hints.get("success"))
+        assessment = "success" if success else ("failure" if len(tags) >= 3 or "malformed_output" in tags else "partial")
+        if rng.random() < self.coach_hallucination_rate:
+            wrong = [t for t in ("wrong_shape", "wrong_colour", "wrong_position", "wrong_size") if t not in tags]
+            if wrong:
+                tags.append(rng.choice(wrong))
+            assessment = "success"
+        attrs = [t[len("wrong_"):] for t in tags if t.startswith("wrong_") and t[len("wrong_"):] in ATTRIBUTE_NAMES]
+        prescriptive = hints.get("level") == "prescriptive"
+        if attrs:
+            tx_missed = "The " + " and ".join(attrs) + " of some object was missing or wrong in what the receiver understood."
+            rx_mis = "Your " + " and ".join(attrs) + " did not match; check whether the message stated it and follow the message literally."
+        elif "wrong_count" in tags:
+            tx_missed, rx_mis = "The number of objects was not clear.", "You produced a different number of objects than the message described."
+        else:
+            tx_missed, rx_mis = "Nothing important was missing.", "Nothing was misread."
+        if hints.get("rx_sees_ground_truth") and not success:
+            rx_mis += " The true image was: " + "; ".join(" ".join(o[k] for k in ("size", "colour", "shape", "position")) for o in hints.get("target", []))
+        feedback = {
+            "assessment": assessment,
+            "error_tags": tags or ["none"],
+            "tx_feedback": {"missed_or_confused": tx_missed, "keep": "Keep listing every object separately.", "suggestions": [_SUGGEST[a] for a in attrs] if prescriptive else []},
+            "rx_feedback": {"misinterpreted": rx_mis, "do_differently": "Only guess attributes the message really leaves out.", "suggestions": ["Read every attribute word literally." ] if prescriptive and attrs else []},
+            "overall": "Correct reconstruction." if success else "The reconstruction was not exact.",
+        }
+        text = json.dumps(feedback)
+        return f"```json\n{text}\n```" if roll > 0.8 else text
+
+
+    def _memory_update(self, hints: Mapping[str, Any], rng: random.Random) -> str:
+        if rng.random() < self.memory_malformed_rate and hints.get("attempt", 0) == 0:
+            return "I will remember to do better next time."
+        current = {k: list(v) for k, v in hints.get("current", {}).items()}
+        for key in ("conventions", "worked", "failed", "notes"):
+            current.setdefault(key, [])
+        agent = hints.get("agent", "tx")
+        label = hints.get("episode_label", 0)
+        for tag in hints.get("tags", []):
+            attribute = tag[len("wrong_"):] if tag.startswith("wrong_") else None
+            if attribute in ATTRIBUTE_NAMES:
+                rule = f"Always state the {attribute} of every shape explicitly." if agent == "tx" else f"Always take the {attribute} of every shape literally from the message; do not guess it."
+                if rule not in current["conventions"]:
+                    current["conventions"].append(rule)
+                current["failed"].append(f"Update {label}: the {attribute} was wrong.")
+        if hints.get("success"):
+            lesson = "Listing every shape with size, colour, type and position worked." if agent == "tx" else "Reading every attribute word literally worked."
+            if lesson not in current["worked"]:
+                current["worked"].append(lesson)
+        elif hints.get("success") is False:
+            current["notes"].append(f"Update {label}: reconstruction was not exact.")
+        return json.dumps(current)
+
+
+    def _memory_summarize(self, hints: Mapping[str, Any]) -> str:
+        current = hints.get("current", {})
+        return json.dumps({"conventions": list(current.get("conventions", [])), "worked": list(current.get("worked", []))[-1:], "failed": list(current.get("failed", []))[-2:], "notes": []})
 
     def _rx(self, message: str, rng: random.Random) -> str:
         payload = json.dumps({"objects": mock_decode(message)})
@@ -248,3 +363,4 @@ class MockBackend:
         matched = sum(max((sum(s[k] == r[k] for k in keys) for r in reconstruction), default=0) for s in source)
         score = 10 * matched / (4 * max(len(source), len(reconstruction), 1))
         return json.dumps({"score": round(score, 1), "reason": "mock attribute agreement"})
+

@@ -21,6 +21,7 @@ from transmitter.communication import json_format, natural_language, vector_form
 from transmitter.dataset.schema import ImageAttributes
 from transmitter.model.adapter import MockExtractor
 
+from emergent.agent_memory import AgentContext
 from emergent.llm.base import ChatMessage, GenerationConfig, LLMBackend
 from emergent.memory import SharedMemory
 from emergent.rx.parsing import extract_json_object
@@ -48,12 +49,14 @@ class TxOutput:
     extracted_objects: list[dict[str, str]] | None = None
     errors: list[str] = field(default_factory=list)
     prompt: str | None = None
+    prompt_messages: list[dict[str, Any]] = field(default_factory=list)  # the exact chat(s) sent, incl. injected memory
+    output_token_count: int | None = None
 
 
 class TxAgent(Protocol):
     mode: str
 
-    def transmit(self, image_path: Path, ground_truth: ImageAttributes, *, token_budget: int | None, memory: SharedMemory, generation: GenerationConfig) -> TxOutput: ...
+    def transmit(self, image_path: Path, ground_truth: ImageAttributes, *, token_budget: int | None, memory: SharedMemory, generation: GenerationConfig, context: AgentContext | None = None) -> TxOutput: ...
 
 
 class TemplateTx:
@@ -76,9 +79,10 @@ class TemplateTx:
             return attributes, [], [], seconds
         prompt = _EXTRACTION_PROMPT.read_text(encoding="utf-8")
         raws, errors, total = [], [], 0.0
+        self._last_chat = [ChatMessage("user", prompt, (image_path,))]
         for attempt in range(self.max_retries + 1):
             config = GenerationConfig(generation.temperature, generation.top_p, generation.max_new_tokens, None if generation.seed is None else generation.seed + attempt)
-            result = self.backend.generate([ChatMessage("user", prompt, (image_path,))], config, task="tx_extract")
+            result = self.backend.generate(self._last_chat, config, task="tx_extract")
             raws.append(result.text)
             total += result.latency_seconds
             try:
@@ -89,12 +93,14 @@ class TemplateTx:
                 errors.append(f"attempt {attempt}: {type(error).__name__}: {error}")
         return None, raws, errors, total
 
-    def transmit(self, image_path: Path, ground_truth: ImageAttributes, *, token_budget: int | None, memory: SharedMemory, generation: GenerationConfig) -> TxOutput:
-        del token_budget, memory  # fixed templates cannot adapt; the channel enforces the budget
+    def transmit(self, image_path: Path, ground_truth: ImageAttributes, *, token_budget: int | None, memory: SharedMemory, generation: GenerationConfig, context: AgentContext | None = None) -> TxOutput:
+        del token_budget, memory, context  # fixed templates cannot adapt; the channel enforces the budget
+        self._last_chat: list[ChatMessage] = []
         attributes, raws, errors, seconds = self._extract(image_path, ground_truth, generation)
+        chat = _chat_log(self._last_chat)
         if attributes is None:
-            return TxOutput(self.mode, "", raws, seconds, None, errors + ["extraction failed; empty message sent"])
-        return TxOutput(self.mode, _ENCODERS[self.mode](attributes), raws, seconds, [o.to_dict() for o in attributes.objects], errors)
+            return TxOutput(self.mode, "", raws, seconds, None, errors + ["extraction failed; empty message sent"], None, chat)
+        return TxOutput(self.mode, _ENCODERS[self.mode](attributes), raws, seconds, [o.to_dict() for o in attributes.objects], errors, None, chat)
 
 
 class LLMFreeTx:
@@ -102,13 +108,13 @@ class LLMFreeTx:
 
     mode = "llm_free"
 
-    def __init__(self, backend: LLMBackend, inform_budget: bool = True, system_prompt_path: Path = _FREE_SYSTEM_PROMPT) -> None:
+    def __init__(self, backend: LLMBackend, inform_budget: bool = True, system_prompt_path: Path = _FREE_SYSTEM_PROMPT, system_prompt: str | None = None) -> None:
         self.backend = backend
         self.inform_budget = inform_budget
-        self.system_prompt = system_prompt_path.read_text(encoding="utf-8")
+        self.system_prompt = system_prompt if system_prompt is not None else system_prompt_path.read_text(encoding="utf-8")
 
-    def build_user_prompt(self, token_budget: int | None, memory: SharedMemory) -> str:
-        parts = ["Write your message for the receiver."]
+    def build_user_prompt(self, token_budget: int | None, memory: SharedMemory, context: AgentContext | None = None) -> str:
+        parts = [*(context.tx_block() if context else []), "Write your message for the receiver."]
         if token_budget is not None and self.inform_budget:
             parts.append(f"The channel only carries the first {token_budget} tokens of your message; anything after that is cut off.")
         history = memory.tx_view()
@@ -116,16 +122,21 @@ class LLMFreeTx:
             parts.append("Recent episodes with the same partner (you may reuse or shorten conventions that worked):\n" + history)
         return "\n\n".join(parts)
 
-    def transmit(self, image_path: Path, ground_truth: ImageAttributes, *, token_budget: int | None, memory: SharedMemory, generation: GenerationConfig) -> TxOutput:
+    def transmit(self, image_path: Path, ground_truth: Any, *, token_budget: int | None, memory: SharedMemory, generation: GenerationConfig, context: AgentContext | None = None) -> TxOutput:
         del ground_truth  # never used: the real model only sees the image
-        user_prompt = self.build_user_prompt(token_budget, memory)
-        hints: dict[str, Any] = {"token_budget": token_budget if self.inform_budget else None, "history_len": memory.total_added if memory.enabled else 0}
-        result = self.backend.generate([ChatMessage("system", self.system_prompt), ChatMessage("user", user_prompt, (image_path,))], generation, task="tx_free", hints=hints)
-        return TxOutput(self.mode, result.text.strip(), [result.text], result.latency_seconds, None, [], user_prompt)
+        user_prompt = self.build_user_prompt(token_budget, memory, context)
+        hints: dict[str, Any] = {"token_budget": token_budget if self.inform_budget else None, "history_len": memory.total_added if memory.enabled else 0, "context_text": context.text() if context else ""}
+        chat = [ChatMessage("system", self.system_prompt), ChatMessage("user", user_prompt, (image_path,))]
+        result = self.backend.generate(chat, generation, task="tx_free", hints=hints)
+        return TxOutput(self.mode, result.text.strip(), [result.text], result.latency_seconds, None, [], user_prompt, _chat_log(chat), result.output_token_count)
 
 
-def build_tx(mode: str, backend: LLMBackend, cfg: dict[str, Any]) -> TxAgent:
-    """Create the Tx agent for one mode from the ``tx`` config section."""
+def _chat_log(messages: list[ChatMessage]) -> list[dict[str, Any]]:
+    return [{"role": m.role, "content": m.content, "images": [str(p) for p in m.images]} for m in messages]
+
+
+def build_tx(mode: str, backend: LLMBackend, cfg: dict[str, Any], system_prompt: str | None = None) -> TxAgent:
+    """Create the Tx agent for one mode from the ``tx`` config section. ``system_prompt`` comes from the task plugin."""
     if mode == "llm_free":
-        return LLMFreeTx(backend, inform_budget=bool(cfg.get("inform_budget", True)))
+        return LLMFreeTx(backend, inform_budget=bool(cfg.get("inform_budget", True)), system_prompt=system_prompt)
     return TemplateTx(mode, backend, extractor=cfg.get("extractor", "backend"), max_retries=int(cfg.get("max_retries", 2)))

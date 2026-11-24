@@ -18,7 +18,7 @@ from transmitter.dataset.schema import COLOURS, POSITIONS, SHAPES, SIZES, ShapeO
 ALLOWED: dict[str, tuple[str, ...]] = {"shape": SHAPES, "colour": COLOURS, "position": POSITIONS, "size": SIZES}
 _KEY_SYNONYMS = {"color": "colour", "type": "shape", "location": "position", "pos": "position"}
 _VALUE_SYNONYMS = {
-    "center": "centre", "middle": "centre", "centre": "centre",
+    "center": "centre", "middle": "centre", "centre": "centre", "centered": "centre", "centred": "centre",
     "top-left": "upper-left", "top-right": "upper-right", "bottom-left": "lower-left", "bottom-right": "lower-right",
     "left-upper": "upper-left", "right-upper": "upper-right", "left-lower": "lower-left", "right-lower": "lower-right",
     "big": "large",

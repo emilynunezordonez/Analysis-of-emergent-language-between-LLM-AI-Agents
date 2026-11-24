@@ -19,3 +19,25 @@
 
 ## How the noise channel plugs in
 Register `fn(text, tokenizer, rng, **params) -> str` with `@register_noise("name")` and set `channel.noise: {name, params}` in the YAML. Nothing else changes. Budget truncation is applied before noise, the `rng` is seeded per episode, and both the sent and received messages (and their token ids) are logged, so analysis can be run on either. A **latency constraint** fits the same pattern: put a timeout into `GenerationConfig` / `max_new_tokens` and log timeouts as Rx failures through the existing fallback path.
+
+# Design note: stage 1 (Coach, persistent memory, full logging)
+
+## Decisions
+- **Task plugins** (`emergent/tasks`). Everything domain-specific sits behind one interface: loading, prompts, reconstruction parser, renderer, success scoring, evaluator error tags, target/reconstruction descriptions and leak terms. The runner, Coach, memory and logger never mention shapes. Stage 2 is a new plugin plus `dataset.name: photos`. The stub documents the planned design and fails loudly.
+- **Stage-1 dataset** `data/stage1`: 30 images, one shape each, distinct positions, so no occlusion. The generator can be scaled with `max_objects` once single shapes are reliable.
+- **Success = exact match.** This is strict on purpose ("right shape, colour, position and size"). `task_score` (attribute agreement) shows partial progress.
+- **The evaluator is the ground truth for the Coach.** The evaluator's own tags (`wrong_size`, ...) are logged next to the Coach's tags, with hallucinated/missed tags and inflated verdicts, so unreliable feedback can be measured.
+- **Feedback reaches agents in two ways.** (a) The last episode's feedback is shown in the next prompt (`feedback.show_last`); this is all that condition 3 has. (b) It is distilled into the notes (conditions 2 and 4). The notes are rewritten, not appended, and bounded in tokens.
+- **Private notes.** Each agent's notebook is shown only to that agent. The only Tx→Rx path is the message, except through the Coach, which sees both sides.
+- **Failures never stop a run.** Malformed Coach or memory replies are retried with the error. Then the agents fall back to `scores_only` feedback, or keep their old notes, and the event is logged.
+
+## Limitations (stage 1)
+- **No real-model run here.** This container has no GPU and huggingface.co is blocked. All results committed in this stage come from the scripted mock, whose "learning" (`tx_omit_rate` plus a regex on its notes) is a script. The real Qwen path for the Coach and the memory updater reuses the existing backend, which ran once (`runs/qwen_smoke`, about 280 s per call on that machine). The new prompts have not been tried on Qwen. A 3B model may often produce invalid Coach or notes JSON; the logs show how often (`coach.parse_ok`, `update_failed` events).
+- **Cost.** An episode is 2 calls without feedback. With the full system it is up to 5 (Tx, Rx, Coach, 2 memory updates), plus retries and summarize calls.
+- **The leak guard is lexical.** A paraphrase ("the colour of the sky") gets through. Per-attribute scores also tell Rx *which* attribute was wrong, though not the true value.
+- `last_feedback` is not persisted across runs, only the notes are. `memory.updater` is a run-level setting, not a per-condition one.
+
+## Open questions
+- **Whose language is it?** At `prescriptive`, and with `memory.updater: coach`, the Coach can write the convention and hand the same convention to both agents. The pair then shares a code without negotiating it through the channel, and "emergence" is really dictation. To separate the two, compare `diagnostic` with `prescriptive`, and `self` with `coach` updaters. Track how often Coach `suggestions` reappear verbatim in later Tx messages or notes; everything needed is logged. Even at `diagnostic`, the Coach's phrasing may prime vocabulary.
+- **Memory growth vs context.** The notes are capped (`max_tokens`), but the prompt also holds the last feedback and, with `history`, recent episodes. On a 3B model, long prompts may hurt instruction-following more than the notes help. The prune log and the notes' token counts let you check this against the success rate. Summarization can also silently drop a convention the partner still relies on, so check the `removed` lists in the prune events.
+- **Degenerate or "lying" conventions.** The agents are optimised against an evaluator they never see directly. Tx and Rx could converge on codes that score well but are brittle (positional codes that break under truncation). The Coach could inflate success or invent errors, which `coach.check` measures. Self-reflection could record wrong lessons ("size doesn't matter") that persist across runs with `persistent_across_runs`. With `rx_sees_ground_truth: true`, Rx can learn the dataset's priors instead of reading the message. Use `--reset-memory` and fresh namespaces to recover, and compare against the baseline condition.

@@ -1,0 +1,8 @@
+{
+  "generator": "emergent.tasks.shapes",
+  "count": 30,
+  "seed": 11,
+  "min_objects": 1,
+  "max_objects": 1,
+  "distinct_positions": true
+}

@@ -237,7 +237,7 @@ def test_dry_run_end_to_end(tmp_path):
     generate_dataset(tmp_path / "data", count=3, seed=7)
     cfg = load_config(None, [
         f"dataset.data_dir={tmp_path / 'data'}", f"experiment.output_dir={tmp_path / 'run'}", "experiment.rounds=2",
-        "tx.modes=[llm_free, vector]", "channel.token_budgets=[null, 5]", "memory.enabled=[false, true]",
+        "tx.modes=[llm_free, vector]", "channel.token_budgets=[null, 5]", "history.enabled=[false, true]",
         "backend.mock.malformed_rate=0.3", "evaluation.llm_judge=true", "analysis.bootstrap=20",
     ])
     out_dir = run_experiment(cfg, MockBackend(malformed_rate=0.3))
@@ -248,7 +248,7 @@ def test_dry_run_end_to_end(tmp_path):
         assert key in first
     assert first["tx"]["token_count"] == len(first["tx"]["token_ids"]) and first["tx"]["char_count"] == len(first["tx"]["message"])
     assert all(e["channel"]["received_token_count"] <= 5 for e in episodes if e["condition"]["token_budget"] == 5)
-    assert any(e["memory"]["size_at_start"] > 0 for e in episodes if e["condition"]["memory"])
+    assert any(e["memory"]["history"]["size_at_start"] > 0 for e in episodes if e["condition"]["history"])
     manifest = json.loads((out_dir / "manifest.json").read_text())
     assert manifest["n_episodes"] == len(episodes) and manifest["model"]["backend"] == "mock"
 
@@ -262,7 +262,7 @@ def test_dry_run_end_to_end(tmp_path):
 
     report_main(["--run-dir", str(out_dir), "--bootstrap", "20"])
     summary = (out_dir / "analysis" / "tables" / "summary.csv").read_text()
-    assert "baseline:template_english" in summary and "llm_free__budget-5__mem-on" in summary
+    assert "baseline:template_english" in summary and "llm_free__budget-5__fb-none__mem-none__hist-on" in summary
     assert (out_dir / "analysis" / "figures" / "entropy_unigram.png").exists()
     assert (out_dir / "analysis" / "tables" / "rounds.csv").exists()
     assert not math.isnan(float(summary.splitlines()[1].split(",")[summary.splitlines()[0].split(",").index("H_token_mm")]))
