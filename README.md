@@ -171,7 +171,7 @@ python -m emergent.progress --run-dir runs/stage1_mock
 
 Add `--episodes` to print every episode. The view writes `progress/episodes.csv` and `progress/summary.csv`: success rate per game (condition × seed), per condition and per run, success in the first and second half, Rx valid rate, Coach consistency and the most frequent error tags.
 
-Stage 1 on the real model (GPU). Smoke test first, then the full run:
+Stage 1 on the real model (GPU). Without a local NVIDIA GPU, use Google Colab: open [`notebooks/stage1_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage1_colab.ipynb) (T4 GPU, `float16`, results saved to Google Drive). Locally: smoke test first, then the full run:
 
 ```bash
 python -m emergent.runner.run --config configs/stage1_qwen.yaml --episodes 3 --seeds 0 --output-dir runs/stage1_qwen_smoke

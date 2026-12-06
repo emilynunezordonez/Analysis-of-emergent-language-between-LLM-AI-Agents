@@ -52,7 +52,8 @@ class QwenBackend:
         self._process_vision_info = process_vision_info
         self.model_id = model_id
         self._processor = AutoProcessor.from_pretrained(model_id)
-        self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, torch_dtype=torch_dtype, device_map=device_map)
+        dtype = torch_dtype if torch_dtype == "auto" else getattr(torch, torch_dtype)  # e.g. "float16" on GPUs without bfloat16 (T4)
+        self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, torch_dtype=dtype, device_map=device_map)
         self._model.eval()
         self.tokenizer = HFTokenizer(self._processor.tokenizer, model_id)
         self.device = str(self._model.device)
