@@ -1,0 +1,2 @@
+level,condition_id,seed,n_episodes,success_rate,success_first_half,success_second_half,success_last_10,mean_task_score,rx_valid_rate,coach_consistency_rate,coach_inflated,coach_hallucinated_tags,top_error_tags
+run,ALL,all,0,,,,,,,,,,

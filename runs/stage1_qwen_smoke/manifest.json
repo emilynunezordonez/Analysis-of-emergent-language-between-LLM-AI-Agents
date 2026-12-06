@@ -1,0 +1,241 @@
+{
+  "run_id": "stage1-qwen-20261206T212104Z",
+  "started_utc": "2026-12-06T21:21:04.938956+00:00",
+  "config": {
+    "experiment": {
+      "name": "stage1-qwen",
+      "output_dir": "runs/stage1_qwen_smoke",
+      "seeds": [
+        0
+      ],
+      "rounds": 1,
+      "shuffle": true,
+      "max_episodes": 3,
+      "conditions": [
+        {
+          "name": "1 baseline",
+          "feedback_level": "none",
+          "memory_mode": "none"
+        },
+        {
+          "name": "2 memory only",
+          "feedback_level": "scores_only",
+          "memory_mode": "per_run"
+        },
+        {
+          "name": "3 coach only",
+          "feedback_level": "diagnostic",
+          "memory_mode": "none"
+        },
+        {
+          "name": "4 full",
+          "feedback_level": "diagnostic",
+          "memory_mode": "per_run"
+        }
+      ]
+    },
+    "dataset": {
+      "name": "shapes",
+      "stage": 1,
+      "data_dir": "data/stage1",
+      "limit": null,
+      "generate": {
+        "count": 30,
+        "seed": 11,
+        "min_objects": 1,
+        "max_objects": 1,
+        "distinct_positions": true
+      }
+    },
+    "backend": {
+      "type": "qwen",
+      "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "device_map": "auto",
+      "torch_dtype": "auto",
+      "mock": {
+        "malformed_rate": 0.0
+      }
+    },
+    "tx": {
+      "modes": [
+        "llm_free"
+      ],
+      "extractor": "backend",
+      "inform_budget": true,
+      "max_retries": 2,
+      "generation": {
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "max_new_tokens": 256
+      }
+    },
+    "channel": {
+      "token_budgets": [
+        null
+      ],
+      "noise": {
+        "name": "identity",
+        "params": {}
+      }
+    },
+    "rx": {
+      "max_retries": 2,
+      "max_objects": 10,
+      "generation": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_new_tokens": 256
+      }
+    },
+    "feedback": {
+      "levels": [
+        "none"
+      ],
+      "show_last": true,
+      "rx_sees_ground_truth": false,
+      "tx_sees_reconstruction": false
+    },
+    "coach": {
+      "backend": null,
+      "max_retries": 2,
+      "sees_ground_truth_label": true,
+      "leak_policy": "redact",
+      "generation": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_new_tokens": 512
+      }
+    },
+    "memory": {
+      "modes": [
+        "none"
+      ],
+      "updater": "self",
+      "max_tokens": 400,
+      "prune": "summarize",
+      "store_dir": "memory_store",
+      "namespace": "default",
+      "reset": false,
+      "max_retries": 1,
+      "generation": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_new_tokens": 512
+      }
+    },
+    "history": {
+      "enabled": [
+        false
+      ],
+      "window": 5,
+      "tx_feedback": "score",
+      "rx_feedback": "ground_truth"
+    },
+    "evaluation": {
+      "llm_judge": false,
+      "judge_model_id": null
+    },
+    "logging": {
+      "save_images": -1
+    },
+    "analysis": {
+      "reference_corpus": "data/reference/carroll-alice.txt",
+      "bootstrap": 1000,
+      "baseline_messages": 200
+    }
+  },
+  "model": {
+    "backend": "qwen",
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "tokenizer": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "tokenizer_vocab_size": 151665,
+    "extra": {
+      "device_map": "auto",
+      "torch_dtype": "auto",
+      "mock": {
+        "malformed_rate": 0.0
+      }
+    }
+  },
+  "coach_model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "task": {
+    "name": "shapes",
+    "stage": 1,
+    "error_tags": [
+      "wrong_shape",
+      "wrong_colour",
+      "wrong_position",
+      "wrong_size",
+      "wrong_count",
+      "ambiguous_message",
+      "malformed_output",
+      "none"
+    ],
+    "verifiable_tags": [
+      "wrong_shape",
+      "wrong_colour",
+      "wrong_position",
+      "wrong_size",
+      "wrong_count",
+      "malformed_output"
+    ]
+  },
+  "judge": null,
+  "dataset": {
+    "data_dir": "data\\stage1",
+    "n_items": 30,
+    "item_ids": [
+      "image_000",
+      "image_001",
+      "image_002",
+      "image_003",
+      "image_004",
+      "image_005",
+      "image_006",
+      "image_007",
+      "image_008",
+      "image_009",
+      "image_010",
+      "image_011",
+      "image_012",
+      "image_013",
+      "image_014",
+      "image_015",
+      "image_016",
+      "image_017",
+      "image_018",
+      "image_019",
+      "image_020",
+      "image_021",
+      "image_022",
+      "image_023",
+      "image_024",
+      "image_025",
+      "image_026",
+      "image_027",
+      "image_028",
+      "image_029"
+    ]
+  },
+  "conditions": [
+    "llm_free__budget-inf__fb-none__mem-none",
+    "llm_free__budget-inf__fb-scores_only__mem-per_run",
+    "llm_free__budget-inf__fb-diagnostic__mem-none",
+    "llm_free__budget-inf__fb-diagnostic__mem-per_run"
+  ],
+  "git_commit": "bba14cf2cd9ac4afc4f3a9da5023ab15b3b47381",
+  "python": "3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:38:07) [MSC v.1941 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.5.4",
+    "pillow": "13.0.0",
+    "scikit-image": "0.26.0",
+    "scipy": "1.18.1",
+    "pyyaml": "6.0.3",
+    "matplotlib": "3.11.2",
+    "torch": "2.6.0+cu124",
+    "transformers": "4.51.3",
+    "qwen-vl-utils": "0.0.10",
+    "accelerate": "1.6.0"
+  }
+}

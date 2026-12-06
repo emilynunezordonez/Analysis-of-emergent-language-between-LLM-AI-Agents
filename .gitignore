@@ -3,7 +3,4 @@ __pycache__/
 .venv/
 *.egg-info/
 .pytest_cache/
-runs/dry_run/
-runs/stage1_mock/
-runs/stage1_qwen*/
 memory_store/
