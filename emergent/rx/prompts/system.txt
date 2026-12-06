@@ -8,6 +8,7 @@ The image is a 256x256 white canvas with one or more shapes. Each shape has:
 - size: small | medium | large
 
 The message may use any wording, abbreviations or codes, and it may be cut off before the end. Use your best guess for anything that is missing.
+Use only the values listed above. If the message uses another word (for example a synonym or a similar shape), choose the closest listed value.
 
 Reply with ONLY one JSON object and nothing else, in exactly this format:
 {"objects": [{"shape": "...", "colour": "...", "position": "...", "size": "..."}]}

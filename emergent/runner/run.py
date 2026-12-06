@@ -216,6 +216,7 @@ class RunLogs:
 
     def event(self, **event: Any) -> None:
         self.memory_events.write(json.dumps({"timestamp_utc": _now(), **event}, ensure_ascii=False, default=str) + "\n")
+        self.memory_events.flush()  # written at once, so an interrupted run keeps them
 
     def flush(self) -> None:
         for f in (self.episodes, self.failures, self.memory_events, self._csv_file):

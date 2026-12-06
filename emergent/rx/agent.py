@@ -100,7 +100,7 @@ class RxAgent:
             if outcome.valid:
                 return RxOutput(raws, outcome.value, True, attempt + 1, errors, None, latency, user_prompt, log(), per_attempt)
             errors.append(f"attempt {attempt}: " + "; ".join(outcome.errors))
-            chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was invalid: " + "; ".join(outcome.errors) + ". Reply again with ONLY the JSON object in the required format.")]
+            chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was invalid: " + "; ".join(outcome.errors) + ". Every value must be exactly one of the allowed values: if the message uses a word that is not allowed, choose the closest allowed value. Reply again with ONLY the JSON object in the required format.")]
         best = max(parsed, key=lambda p: p.size, default=None)
         if best is not None and best.size:
             return RxOutput(raws, best.value, False, len(raws), errors, "partial", latency, user_prompt, log(), per_attempt)
