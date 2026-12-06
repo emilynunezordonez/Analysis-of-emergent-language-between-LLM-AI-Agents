@@ -34,7 +34,7 @@ NOTES.md            one-page design decisions, limitations and the noise plug-in
 
 ## Install
 
-Python 3.10+ (tested on 3.13).
+Python 3.10 to 3.13 (tests pass on 3.10, 3.11, 3.12 and 3.13). `requirements.txt` lists minimum versions, so pip picks versions that match your Python. `requirements-lock-py313.txt` has the exact versions of the Python 3.13 test machine.
 
 ```bash
 python -m venv .venv
