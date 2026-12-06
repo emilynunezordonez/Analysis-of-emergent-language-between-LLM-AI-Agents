@@ -196,17 +196,19 @@ class AgentContext:
     def tx_block(self) -> list[str]:
         parts = []
         if self.notes:
-            parts.append("Your private notes from earlier episodes (the receiver never sees them):\n" + self.notes)
+            parts.append("Your private notes from earlier episodes (general lessons from OTHER images; the receiver never sees them):\n" + self.notes)
         if self.feedback:
-            parts.append("Feedback on your previous message:\n" + self.feedback)
+            parts.append("Feedback on your previous message (it was about a DIFFERENT image; use it only as a lesson on how to describe):\n" + self.feedback)
+        if parts:
+            parts.append("Now look carefully at the image you are shown in THIS episode and describe what you actually see in it.")
         return parts
 
     def rx_block(self) -> list[str]:
         parts = []
         if self.notes:
-            parts.append("Your private notes from earlier episodes (the transmitter never sees them):\n" + self.notes)
+            parts.append("Your private notes from earlier episodes (general lessons from OTHER messages; the transmitter never sees them):\n" + self.notes)
         if self.feedback:
-            parts.append("Feedback on your previous reconstruction:\n" + self.feedback)
+            parts.append("Feedback on your previous reconstruction (it was about a DIFFERENT message; use it only as a lesson on how to read messages):\n" + self.feedback)
         return parts
 
     def text(self) -> str:

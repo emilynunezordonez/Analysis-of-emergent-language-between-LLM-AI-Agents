@@ -21,6 +21,7 @@ is lexical, so a paraphrase can slip through; it is logged either way.
 
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import time
@@ -136,6 +137,13 @@ def parse_feedback(text: str, vocabulary: Sequence[str], level: str) -> Feedback
         if not isinstance(raw, dict):
             errors.append(f"{agent} must be an object with keys {', '.join(fields)}, suggestions")
             raw = {}
+        raw = dict(raw)
+        for name in fields:  # tolerate near-miss keys such as "missed_or_confusing"
+            if name not in raw:
+                close = difflib.get_close_matches(name, [k for k in raw if isinstance(k, str) and k not in fields], n=1, cutoff=0.75)
+                if close:
+                    raw[name] = raw.pop(close[0])
+                    warnings.append(f"{agent}.{close[0]} read as {name}")
         entry = {name: _text(raw.get(name)) for name in fields}
         for name in fields:
             if name not in raw:

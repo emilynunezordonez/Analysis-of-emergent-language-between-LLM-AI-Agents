@@ -219,8 +219,14 @@ class RunLogs:
         self.memory_events.flush()  # written at once, so an interrupted run keeps them
 
     def flush(self) -> None:
+        """Close and reopen in append mode: synced mounts (Google Drive on Colab) only upload closed files."""
         for f in (self.episodes, self.failures, self.memory_events, self._csv_file):
-            f.flush()
+            f.close()
+        self.episodes = Path(self.episodes.name).open("a", encoding="utf-8")
+        self.failures = Path(self.failures.name).open("a", encoding="utf-8")
+        self.memory_events = Path(self.memory_events.name).open("a", encoding="utf-8")
+        self._csv_file = Path(self._csv_file.name).open("a", encoding="utf-8", newline="")
+        self.csv = csv.DictWriter(self._csv_file, fieldnames=CSV_FIELDS, extrasaction="ignore")
 
     def close(self) -> None:
         for f in (self.episodes, self.failures, self.memory_events, self._csv_file):

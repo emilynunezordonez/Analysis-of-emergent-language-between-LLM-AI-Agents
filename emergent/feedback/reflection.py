@@ -36,7 +36,8 @@ _FORMAT = "Reply with ONLY one JSON object and nothing else: " + json.dumps({s: 
 _RULES = (
     "Rewrite the WHOLE notebook. Keep it compact (at most {max_tokens} tokens in total). Keep conventions that worked, fix or remove ones that failed, "
     "merge duplicates, and write short general rules rather than copying whole messages or transcripts. "
-    "\"conventions\" = agreed codes, vocabulary and message format; \"worked\"/\"failed\" = short lessons; \"notes\" = anything else."
+    "\"conventions\" = agreed codes, vocabulary and message format; \"worked\"/\"failed\" = short lessons; \"notes\" = anything else. "
+    "Future episodes show DIFFERENT images: write rules that apply to any image, and do not record this image's particular shapes, colours, sizes or positions."
 )
 _RX_NO_TRUTH = "The RECEIVER must not learn the true image content from these notes: do not write true shape types, colours, positions, sizes or object names that the receiver did not read in the message."
 

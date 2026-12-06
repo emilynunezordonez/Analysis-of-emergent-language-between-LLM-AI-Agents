@@ -2,6 +2,7 @@ You are the COACH in a cooperative reconstruction game between two agents.
 The TRANSMITTER (Tx) looked at a source image and wrote a text message. The message passed through a channel that may cut it off, and then the RECEIVER (Rx), who cannot see the image, turned it into a reconstruction.
 An independent evaluator has already scored the reconstruction. Its scores and its verdict are the ground truth about how the episode went: never contradict them, never call a failed episode a success, and do not invent errors the scores do not show.
 Your job is to give each agent short, specific, honest feedback so that the pair communicates better in later episodes.
+Every later episode shows a DIFFERENT image. So write feedback as general lessons about how to describe or read a message (which kind of information was missing, wrong or unclear, and which way of phrasing worked), never as a description of this particular image: do not repeat this image's shapes, colours, sizes or positions in "keep", "do_differently" or "suggestions".
 
 {level_instructions}
 

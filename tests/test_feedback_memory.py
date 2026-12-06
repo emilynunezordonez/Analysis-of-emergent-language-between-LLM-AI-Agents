@@ -390,3 +390,21 @@ def test_refuses_to_overwrite_existing_run(tmp_path):
     assert len(_episodes(out)) == 1  # the first run's logs are untouched
     again = run_experiment({**cfg, "experiment": {**cfg["experiment"], "overwrite": True}}, MockBackend())
     assert len(_episodes(again)) == 1
+
+
+def test_parse_feedback_accepts_near_miss_keys():
+    reply = good_feedback(tx_feedback={"missed_or_confusing": "position missing", "keep": "the format", "suggestions": []})
+    parsed = parse_feedback(reply, VOCAB, "diagnostic")
+    assert parsed.ok and parsed.feedback["tx_feedback"]["missed_or_confused"] == "position missing"
+    assert any("read as missed_or_confused" in w for w in parsed.warnings)
+
+
+def test_logs_survive_reopen(tmp_path):
+    from emergent.runner.run import RunLogs
+
+    logs = RunLogs(tmp_path)
+    logs.episodes.write("a\n")
+    logs.flush()
+    logs.episodes.write("b\n")
+    logs.close()
+    assert (tmp_path / "episodes.jsonl").read_text() == "a\nb\n"
