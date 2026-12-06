@@ -1,0 +1,34 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed0/ep0004",
+  "timestamp_utc": "2026-11-24T10:19:44.701286+00:00",
+  "version": 5,
+  "token_count": 70,
+  "content": {
+    "conventions": [
+      {
+        "text": "Always take the shape of every shape literally from the message; do not guess it.",
+        "added_version": 4
+      }
+    ],
+    "worked": [
+      {
+        "text": "Reading every attribute word literally worked.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Update 4: the shape was wrong.",
+        "added_version": 4
+      }
+    ],
+    "notes": [
+      {
+        "text": "Update 4: reconstruction was not exact.",
+        "added_version": 4
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Always take the shape of every shape literally from the message; do not guess it.\n\n## What worked\n- Reading every attribute word literally worked.\n\n## What failed\n- Update 4: the shape was wrong.\n\n## Other notes\n- Update 4: reconstruction was not exact."
+}

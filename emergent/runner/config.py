@@ -18,7 +18,7 @@ from typing import Any
 import yaml
 
 DEFAULTS: dict[str, Any] = {
-    "experiment": {"name": "experiment", "output_dir": "runs/experiment", "seeds": [0], "rounds": 1, "shuffle": True, "max_episodes": None},
+    "experiment": {"name": "experiment", "output_dir": "runs/experiment", "seeds": [0], "rounds": 1, "shuffle": True, "max_episodes": None, "overwrite": False},
     # dataset.name selects the task plugin (emergent/tasks); generate: used only if data_dir has no metadata.json
     "dataset": {"name": "shapes", "stage": 1, "data_dir": "data", "limit": None,
                 "generate": {"count": 20, "seed": 7, "min_objects": 1, "max_objects": 3, "distinct_positions": True}},

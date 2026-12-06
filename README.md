@@ -79,11 +79,11 @@ python -m emergent.analysis.report --run-dir runs/dry_run
 Reproduce the committed sample runs (mock LLM):
 
 ```bash
-python -m emergent.runner.run --config configs/sample_mock.yaml && python -m emergent.analysis.report --run-dir runs/sample_mock
+python -m emergent.runner.run --config configs/sample_mock.yaml --overwrite && python -m emergent.analysis.report --run-dir runs/sample_mock
 ```
 
 ```bash
-python -m emergent.runner.run --config configs/memory_mock.yaml && python -m emergent.analysis.report --run-dir runs/memory_mock
+python -m emergent.runner.run --config configs/memory_mock.yaml --overwrite && python -m emergent.analysis.report --run-dir runs/memory_mock
 ```
 
 Real experiments (Qwen2.5-VL-3B-Instruct; Tx and Rx share one loaded model):
@@ -216,7 +216,9 @@ python -m emergent.runner.run --config configs/stage1_qwen.yaml --set experiment
 | `logging.save_images` | `-1` | source + reconstruction PNGs per game (`-1` = all) |
 | `backend.mock.*` | `malformed_rate`, `tx_omit_rate`, `coach_malformed_rate`, `coach_hallucination_rate`, `memory_malformed_rate` | mock-only failure and "sloppiness" knobs |
 
-New CLI shortcuts: `--feedback-levels`, `--memory-modes`, `--memory-updater`, `--reset-memory`, `--dataset`.
+New CLI shortcuts: `--feedback-levels`, `--memory-modes`, `--memory-updater`, `--reset-memory`, `--dataset`, `--overwrite`.
+
+The runner **refuses to write into an output directory that already holds a run** (a non-empty `episodes.jsonl`). Use a new `--output-dir`, or add `--overwrite` to replace the old run, including its images and memory. It prints one line per episode (success, task score, seconds for Tx, Rx, Coach and memory) and records the hardware (CUDA, GPU name, model device) in `manifest.json`.
 
 ### Feedback levels and the Coach
 

@@ -55,6 +55,7 @@ class QwenBackend:
         self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, torch_dtype=torch_dtype, device_map=device_map)
         self._model.eval()
         self.tokenizer = HFTokenizer(self._processor.tokenizer, model_id)
+        self.device = str(self._model.device)
 
     @staticmethod
     def _to_chat(messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:

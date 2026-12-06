@@ -380,3 +380,13 @@ def test_failures_logged_when_coach_never_parses(tmp_path):
     episodes = _episodes(out)
     assert all(e["coach"]["fallback"] == "scores_only" for e in episodes)
     assert all("Evaluator scores" in e["tx"]["injected_feedback"] for e in episodes[1:])  # agents still get the scores
+
+
+def test_refuses_to_overwrite_existing_run(tmp_path):
+    cfg = _cfg(tmp_path, "experiment.rounds=1", "experiment.max_episodes=1")
+    out = run_experiment(cfg, MockBackend())
+    with pytest.raises(FileExistsError):
+        run_experiment(cfg, MockBackend())
+    assert len(_episodes(out)) == 1  # the first run's logs are untouched
+    again = run_experiment({**cfg, "experiment": {**cfg["experiment"], "overwrite": True}}, MockBackend())
+    assert len(_episodes(again)) == 1

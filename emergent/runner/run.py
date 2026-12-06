@@ -99,6 +99,21 @@ def _git_commit() -> str | None:
         return None
 
 
+def _hardware(backend: Any) -> dict[str, Any]:
+    """Where the model actually runs (to explain speed): CUDA availability, GPU name, model device."""
+    out: dict[str, Any] = {"model_device": str(getattr(backend, "device", None))}
+    try:
+        import torch
+
+        out["cuda_available"] = torch.cuda.is_available()
+        if out["cuda_available"]:
+            out["gpu"] = torch.cuda.get_device_name(0)
+            out["gpu_memory_gb"] = round(torch.cuda.get_device_properties(0).total_memory / 1e9, 1)
+    except ImportError:
+        out["cuda_available"] = None
+    return out
+
+
 def _versions() -> dict[str, str]:
     versions = {}
     for package in ("numpy", "pillow", "scikit-image", "scipy", "pyyaml", "matplotlib", "torch", "transformers", "qwen-vl-utils", "accelerate"):
@@ -222,6 +237,12 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
     validate(cfg)
     exp = cfg["experiment"]
     out_dir = Path(exp["output_dir"])
+    previous = out_dir / "episodes.jsonl"
+    if previous.exists() and previous.stat().st_size > 0 and not exp.get("overwrite"):
+        raise FileExistsError(f"{out_dir} already holds a run ({previous} is not empty). Use another --output-dir, or --overwrite to replace it.")
+    if exp.get("overwrite") and out_dir.exists():
+        for name in ("images", "memory", "progress"):  # stale files from the previous run must not mix with the new logs
+            shutil.rmtree(out_dir / name, ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     task = build_task(cfg["dataset"], cfg["rx"])
     dataset = task.load(cfg["dataset"])
@@ -252,11 +273,17 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         "python": sys.version,
         "platform": platform.platform(),
         "packages": _versions(),
+        "hardware": _hardware(backend),
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
     save_images = int(cfg["logging"].get("save_images", -1))
     tmp_dir = Path(tempfile.mkdtemp(prefix="emergent-"))
+    per_game = int(exp["rounds"]) * len(dataset)
+    if exp.get("max_episodes") is not None:
+        per_game = min(per_game, int(exp["max_episodes"]))
+    n_total = len(conditions) * len(exp["seeds"]) * per_game
+    print(f"{n_total} episodes to run ({len(conditions)} conditions x {len(exp['seeds'])} seeds x {per_game}); hardware: {manifest['hardware']}", flush=True)
     logs = RunLogs(out_dir)
     n_written = 0
     try:
@@ -315,6 +342,10 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                         logs.flush()
                         episode_index += 1
                         n_written += 1
+                        lat = record["latency"]
+                        print(f"[{n_written}/{n_total}] {cond} seed{seed} ep{record['episode_index']:04d} {item.item_id}: success={record['evaluator']['success']} "
+                              f"task_score={record['evaluator']['task_score']:.2f} | tx {lat['tx_seconds']:.0f}s rx {lat['rx_seconds']:.0f}s coach {lat['coach_seconds']:.0f}s "
+                              f"memory {lat['memory_update_wall_seconds']:.0f}s total {lat['episode_wall_seconds']:.0f}s", flush=True)
             print(f"[{cond}] done ({n_written} episodes so far)", flush=True)
     finally:
         logs.close()
@@ -607,6 +638,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--reset-memory", action="store_true", help="wipe persistent_across_runs memory before the run")
     parser.add_argument("--dataset", help="dataset.name (task plugin)")
     parser.add_argument("--output-dir")
+    parser.add_argument("--overwrite", action="store_true", help="replace an existing run in --output-dir (default: refuse)")
     return parser.parse_args(argv)
 
 
@@ -637,13 +669,18 @@ def config_from_args(args: argparse.Namespace) -> dict[str, Any]:
         overrides.append("memory.reset=true")
     if args.dataset:
         overrides.append(f"dataset.name={args.dataset}")
+    if args.overwrite:
+        overrides.append("experiment.overwrite=true")
     if args.output_dir:
         overrides.append(f"experiment.output_dir={args.output_dir}")
     return load_config(args.config, overrides)
 
 
 def main(argv: list[str] | None = None) -> None:
-    out_dir = run_experiment(config_from_args(parse_args(argv)))
+    try:
+        out_dir = run_experiment(config_from_args(parse_args(argv)))
+    except FileExistsError as error:
+        raise SystemExit(f"error: {error}") from None
     print(f"Episodes written to {out_dir / 'episodes.jsonl'} and {out_dir / 'episodes.csv'}")
     print(f"Progress: python -m emergent.progress --run-dir {out_dir}")
 

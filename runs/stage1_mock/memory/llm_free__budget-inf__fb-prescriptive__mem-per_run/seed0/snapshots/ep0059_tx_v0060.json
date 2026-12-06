@@ -1,0 +1,78 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed0/ep0059",
+  "timestamp_utc": "2026-11-24T10:19:47.186174+00:00",
+  "version": 60,
+  "token_count": 176,
+  "content": {
+    "conventions": [
+      {
+        "text": "Always state the shape of every shape explicitly.",
+        "added_version": 4
+      },
+      {
+        "text": "Always state the position of every shape explicitly.",
+        "added_version": 6
+      },
+      {
+        "text": "Always state the colour of every shape explicitly.",
+        "added_version": 15
+      },
+      {
+        "text": "Always state the size of every shape explicitly.",
+        "added_version": 18
+      }
+    ],
+    "worked": [
+      {
+        "text": "Listing every shape with size, colour, type and position worked.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Update 4: the shape was wrong.",
+        "added_version": 4
+      },
+      {
+        "text": "Update 6: the position was wrong.",
+        "added_version": 6
+      },
+      {
+        "text": "Update 15: the colour was wrong.",
+        "added_version": 15
+      },
+      {
+        "text": "Update 18: the size was wrong.",
+        "added_version": 18
+      },
+      {
+        "text": "Update 33: the shape was wrong.",
+        "added_version": 33
+      },
+      {
+        "text": "Update 41: the size was wrong.",
+        "added_version": 41
+      }
+    ],
+    "notes": [
+      {
+        "text": "Update 4: reconstruction was not exact.",
+        "added_version": 4
+      },
+      {
+        "text": "Update 6: reconstruction was not exact.",
+        "added_version": 6
+      },
+      {
+        "text": "Update 15: reconstruction was not exact.",
+        "added_version": 15
+      },
+      {
+        "text": "Update 18: reconstruction was not exact.",
+        "added_version": 18
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Always state the shape of every shape explicitly.\n- Always state the position of every shape explicitly.\n- Always state the colour of every shape explicitly.\n- Always state the size of every shape explicitly.\n\n## What worked\n- Listing every shape with size, colour, type and position worked.\n\n## What failed\n- Update 4: the shape was wrong.\n- Update 6: the position was wrong.\n- Update 15: the colour was wrong.\n- Update 18: the size was wrong.\n- Update 33: the shape was wrong.\n- Update 41: the size was wrong.\n\n## Other notes\n- Update 4: reconstruction was not exact.\n- Update 6: reconstruction was not exact.\n- Update 15: reconstruction was not exact.\n- Update 18: reconstruction was not exact."
+}

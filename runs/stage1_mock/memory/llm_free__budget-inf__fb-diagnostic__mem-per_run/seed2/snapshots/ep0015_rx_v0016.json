@@ -1,0 +1,70 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0015",
+  "timestamp_utc": "2026-11-24T10:19:42.557971+00:00",
+  "version": 16,
+  "token_count": 182,
+  "content": {
+    "conventions": [
+      {
+        "text": "Always take the shape of every shape literally from the message; do not guess it.",
+        "added_version": 3
+      },
+      {
+        "text": "Always take the position of every shape literally from the message; do not guess it.",
+        "added_version": 7
+      },
+      {
+        "text": "Always take the size of every shape literally from the message; do not guess it.",
+        "added_version": 11
+      },
+      {
+        "text": "Always take the colour of every shape literally from the message; do not guess it.",
+        "added_version": 13
+      }
+    ],
+    "worked": [
+      {
+        "text": "Reading every attribute word literally worked.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Update 3: the shape was wrong.",
+        "added_version": 3
+      },
+      {
+        "text": "Update 7: the position was wrong.",
+        "added_version": 7
+      },
+      {
+        "text": "Update 11: the size was wrong.",
+        "added_version": 11
+      },
+      {
+        "text": "Update 13: the colour was wrong.",
+        "added_version": 13
+      }
+    ],
+    "notes": [
+      {
+        "text": "Update 3: reconstruction was not exact.",
+        "added_version": 3
+      },
+      {
+        "text": "Update 7: reconstruction was not exact.",
+        "added_version": 7
+      },
+      {
+        "text": "Update 11: reconstruction was not exact.",
+        "added_version": 11
+      },
+      {
+        "text": "Update 13: reconstruction was not exact.",
+        "added_version": 13
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Always take the shape of every shape literally from the message; do not guess it.\n- Always take the position of every shape literally from the message; do not guess it.\n- Always take the size of every shape literally from the message; do not guess it.\n- Always take the colour of every shape literally from the message; do not guess it.\n\n## What worked\n- Reading every attribute word literally worked.\n\n## What failed\n- Update 3: the shape was wrong.\n- Update 7: the position was wrong.\n- Update 11: the size was wrong.\n- Update 13: the colour was wrong.\n\n## Other notes\n- Update 3: reconstruction was not exact.\n- Update 7: reconstruction was not exact.\n- Update 11: reconstruction was not exact.\n- Update 13: reconstruction was not exact."
+}

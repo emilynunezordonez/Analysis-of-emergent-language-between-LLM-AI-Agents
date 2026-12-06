@@ -1,0 +1,384 @@
+{
+  "agent": "tx",
+  "version": 60,
+  "updated_utc": "2026-11-24T10:19:52.333779+00:00",
+  "last_episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0059",
+  "token_count": 186,
+  "max_tokens": 300,
+  "sections": {
+    "conventions": [
+      {
+        "text": "Always state the size of every shape explicitly.",
+        "added_version": 3
+      },
+      {
+        "text": "Always state the position of every shape explicitly.",
+        "added_version": 7
+      },
+      {
+        "text": "Always state the colour of every shape explicitly.",
+        "added_version": 15
+      },
+      {
+        "text": "Always state the shape of every shape explicitly.",
+        "added_version": 41
+      }
+    ],
+    "worked": [
+      {
+        "text": "Listing every shape with size, colour, type and position worked.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Update 3: the size was wrong.",
+        "added_version": 3
+      },
+      {
+        "text": "Update 7: the position was wrong.",
+        "added_version": 7
+      },
+      {
+        "text": "Update 15: the colour was wrong.",
+        "added_version": 15
+      },
+      {
+        "text": "Update 41: the shape was wrong.",
+        "added_version": 41
+      },
+      {
+        "text": "Update 42: the position was wrong.",
+        "added_version": 42
+      },
+      {
+        "text": "Update 44: the position was wrong.",
+        "added_version": 44
+      },
+      {
+        "text": "Update 45: the size was wrong.",
+        "added_version": 45
+      },
+      {
+        "text": "Update 58: the shape was wrong.",
+        "added_version": 58
+      }
+    ],
+    "notes": [
+      {
+        "text": "Update 3: reconstruction was not exact.",
+        "added_version": 3
+      },
+      {
+        "text": "Update 7: reconstruction was not exact.",
+        "added_version": 7
+      },
+      {
+        "text": "Update 15: reconstruction was not exact.",
+        "added_version": 15
+      }
+    ]
+  },
+  "history": [
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0000",
+      "version": 1
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0001",
+      "version": 2
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0002",
+      "version": 3
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0003",
+      "version": 4
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0004",
+      "version": 5
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0005",
+      "version": 6
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0006",
+      "version": 7
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0007",
+      "version": 8
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0008",
+      "version": 9
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0009",
+      "version": 10
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0010",
+      "version": 11
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0011",
+      "version": 12
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0012",
+      "version": 13
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0013",
+      "version": 14
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0014",
+      "version": 15
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0015",
+      "version": 16
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0016",
+      "version": 17
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0017",
+      "version": 18
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0018",
+      "version": 19
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0019",
+      "version": 20
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0020",
+      "version": 21
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0021",
+      "version": 22
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0022",
+      "version": 23
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0023",
+      "version": 24
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0024",
+      "version": 25
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0025",
+      "version": 26
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0026",
+      "version": 27
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0027",
+      "version": 28
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0028",
+      "version": 29
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0029",
+      "version": 30
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0030",
+      "version": 31
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0031",
+      "version": 32
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0032",
+      "version": 33
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0033",
+      "version": 34
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0034",
+      "version": 35
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0035",
+      "version": 36
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0036",
+      "version": 37
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0037",
+      "version": 38
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0038",
+      "version": 39
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0039",
+      "version": 40
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0040",
+      "version": 41
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0041",
+      "version": 42
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0042",
+      "version": 43
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0043",
+      "version": 44
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0044",
+      "version": 45
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0045",
+      "version": 46
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0046",
+      "version": 47
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0047",
+      "version": 48
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0048",
+      "version": 49
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0049",
+      "version": 50
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0050",
+      "version": 51
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0051",
+      "version": 52
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0052",
+      "version": 53
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0053",
+      "version": 54
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0054",
+      "version": 55
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0055",
+      "version": 56
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0056",
+      "version": 57
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0057",
+      "version": 58
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0058",
+      "version": 59
+    },
+    {
+      "run_id": "stage1-mock-20261124T101908Z",
+      "episode_id": "llm_free__budget-inf__fb-prescriptive__mem-per_run/seed2/ep0059",
+      "version": 60
+    }
+  ]
+}
