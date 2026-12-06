@@ -1,6 +1,6 @@
 {
-  "run_id": "stage1-qwen-20261206T212104Z",
-  "started_utc": "2026-12-06T21:21:04.938956+00:00",
+  "run_id": "stage1-qwen-20261206T215110Z",
+  "started_utc": "2026-12-06T21:51:10.445007+00:00",
   "config": {
     "experiment": {
       "name": "stage1-qwen",
@@ -11,6 +11,7 @@
       "rounds": 1,
       "shuffle": true,
       "max_episodes": 3,
+      "overwrite": true,
       "conditions": [
         {
           "name": "1 baseline",
@@ -223,7 +224,7 @@
     "llm_free__budget-inf__fb-diagnostic__mem-none",
     "llm_free__budget-inf__fb-diagnostic__mem-per_run"
   ],
-  "git_commit": "bba14cf2cd9ac4afc4f3a9da5023ab15b3b47381",
+  "git_commit": "5d6752a4c3925c87aaf8ecbbcc903eea8f58914f",
   "python": "3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:38:07) [MSC v.1941 64 bit (AMD64)]",
   "platform": "Windows-11-10.0.26300-SP0",
   "packages": {
@@ -237,5 +238,9 @@
     "transformers": "4.51.3",
     "qwen-vl-utils": "0.0.10",
     "accelerate": "1.6.0"
+  },
+  "hardware": {
+    "model_device": "cpu",
+    "cuda_available": false
   }
 }
