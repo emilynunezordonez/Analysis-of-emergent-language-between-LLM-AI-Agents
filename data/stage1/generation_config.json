@@ -4,5 +4,10 @@
   "seed": 11,
   "min_objects": 1,
   "max_objects": 1,
-  "distinct_positions": true
+  "distinct_positions": true,
+  "size_radii": {
+    "small": 14,
+    "medium": 32,
+    "large": 60
+  }
 }

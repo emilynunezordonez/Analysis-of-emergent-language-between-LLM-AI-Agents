@@ -16,12 +16,13 @@ from __future__ import annotations
 
 import json
 import random
+import warnings
 from pathlib import Path
 from typing import Any, Mapping
 
 from PIL import Image, ImageDraw
 
-from transmitter.dataset.generator import _draw_object
+from transmitter.dataset.generator import _POSITION_CENTRES, _SIZE_RADIUS, _draw_object
 from transmitter.dataset.loader import load_dataset
 from transmitter.dataset.schema import COLOURS, POSITIONS, SHAPES, SIZES, ImageAttributes, ShapeObject
 
@@ -46,8 +47,28 @@ _VARIANTS = {
 }
 
 
-def generate_shapes(output_dir: str | Path, count: int = 20, seed: int = 7, min_objects: int = 1, max_objects: int = 3, distinct_positions: bool = True) -> list[ImageAttributes]:
-    """Generate ``count`` PNGs + ``metadata.json``. Deterministic for a given seed."""
+def check_size_radii(radii: Mapping[str, int] | None) -> dict[str, int]:
+    """Validate ``{small, medium, large}`` half-widths: strictly increasing and inside the canvas at every position."""
+    radii = dict(_SIZE_RADIUS if radii is None else radii)
+    if set(radii) != set(SIZES):
+        raise ValueError(f"size_radii needs exactly the keys {', '.join(SIZES)}")
+    values = [int(radii[s]) for s in SIZES]
+    if not 0 < values[0] < values[1] < values[2]:
+        raise ValueError(f"size_radii must be positive and increase small < medium < large, got {radii}")
+    edge = min(min(x, y, 256 - x, 256 - y) for x, y in _POSITION_CENTRES.values())
+    if values[2] > edge:
+        raise ValueError(f"size_radii large={values[2]} would be cut off at the corners (max {edge})")
+    return {s: int(radii[s]) for s in SIZES}
+
+
+def generate_shapes(output_dir: str | Path, count: int = 20, seed: int = 7, min_objects: int = 1, max_objects: int = 3, distinct_positions: bool = True, size_radii: Mapping[str, int] | None = None) -> list[ImageAttributes]:
+    """Generate ``count`` PNGs + ``metadata.json``. Deterministic for a given seed.
+
+    ``size_radii`` (half-widths in px on the 256 px canvas) is saved in ``generation_config.json``
+    so reconstructions are rendered at the same sizes. Changing it does not change which
+    shapes, colours, positions and sizes are drawn for a given seed.
+    """
+    radii = check_size_radii(size_radii)
     if not 1 <= min_objects <= max_objects:
         raise ValueError("need 1 <= min_objects <= max_objects")
     if distinct_positions and max_objects > len(POSITIONS):
@@ -64,17 +85,24 @@ def generate_shapes(output_dir: str | Path, count: int = 20, seed: int = 7, min_
         image = Image.new("RGB", (256, 256), "white")
         draw = ImageDraw.Draw(image)
         for obj in objects:
-            _draw_object(draw, obj)
+            _draw_object(draw, obj, radii)
         image.save(root / "images" / f"{attributes.image_id}.png")
         records.append(attributes)
     (root / "metadata.json").write_text(json.dumps([r.to_dict() for r in records], indent=2), encoding="utf-8")
-    params = {"generator": "emergent.tasks.shapes", "count": count, "seed": seed, "min_objects": min_objects, "max_objects": max_objects, "distinct_positions": distinct_positions}
+    params = {"generator": "emergent.tasks.shapes", "count": count, "seed": seed, "min_objects": min_objects, "max_objects": max_objects, "distinct_positions": distinct_positions, "size_radii": radii}
     (root / "generation_config.json").write_text(json.dumps(params, indent=2), encoding="utf-8")
     return records
 
 
 def objects_label(objects: list[dict[str, str]]) -> str:
     return " | ".join(f"{o['size']} {o['colour']} {o['shape']} @ {o['position']}" for o in objects) or "(nothing)"
+
+
+def load_size_radii(data_dir: str | Path) -> dict[str, int]:
+    """The radii a dataset was drawn with (the original defaults if it does not record them)."""
+    path = Path(data_dir) / "generation_config.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return check_size_radii(data.get("size_radii"))
 
 
 class ShapesTask:
@@ -88,12 +116,18 @@ class ShapesTask:
     def __init__(self, max_objects: int = 10) -> None:
         self.max_objects = max_objects
         self.scorer = ProgrammaticScorer()
+        self.size_radii: dict[str, int] | None = None  # read from the dataset's generation_config.json
 
     def load(self, cfg: Mapping[str, Any]) -> list[Item]:
         data_dir = Path(cfg["data_dir"])
         if not (data_dir / "metadata.json").exists():
             gen = dict(cfg.get("generate") or {})
             generate_shapes(data_dir, **gen)
+        self.size_radii = load_size_radii(data_dir)
+        wanted = (cfg.get("generate") or {}).get("size_radii")
+        if wanted is not None and check_size_radii(wanted) != self.size_radii:
+            warnings.warn(f"{data_dir} was generated with size_radii={self.size_radii}, not the configured {dict(wanted)}; "
+                          "using the dataset's values. Delete the folder to regenerate it.", stacklevel=2)
         items = [Item(attrs.image_id, path, objects_label([o.to_dict() for o in attrs.objects]), [o.to_dict() for o in attrs.objects], attrs) for path, attrs in load_dataset(data_dir)]
         return items[: int(cfg["limit"])] if cfg.get("limit") else items
 
@@ -111,7 +145,7 @@ class ShapesTask:
         return []
 
     def render(self, reconstruction: list[dict[str, str]], size: tuple[int, int]) -> Image.Image:
-        return render([ShapeObject(**o) for o in reconstruction], size)
+        return render([ShapeObject(**o) for o in reconstruction], size, self.size_radii)
 
     def score(self, source: Image.Image, reconstruction_image: Image.Image, item: Item, reconstruction: list[dict[str, str]]) -> dict[str, Any]:
         metrics = self.scorer.score(source, reconstruction_image, item.target, reconstruction)

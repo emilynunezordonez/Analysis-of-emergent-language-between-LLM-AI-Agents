@@ -430,3 +430,27 @@ def test_wrapped_json_list_is_accepted_by_tx_extractor_and_rx_parser(tmp_path):
     truth = ImageAttributes.from_dict({"image_id": "image_007", "objects": [{"shape": "circle", "colour": "red", "position": "centre", "size": "large"}]})
     out = TemplateTx("json", Wrapped(), extractor="backend").transmit(image, truth, token_budget=None, memory=None, generation=GenerationConfig(0.0, 1.0, 64))
     assert out.errors == [] and out.extracted_objects == [{"shape": "triangle", "colour": "green", "position": "centre", "size": "small"}]
+
+
+def test_size_radii_are_saved_with_the_dataset_and_used_to_render(tmp_path):
+    from emergent.tasks.shapes import ShapesTask, check_size_radii, generate_shapes
+
+    radii = {"small": 14, "medium": 32, "large": 60}
+    default = generate_shapes(tmp_path / "old", count=6, seed=3, max_objects=1)
+    wider = generate_shapes(tmp_path / "new", count=6, seed=3, max_objects=1, size_radii=radii)
+    assert [r.to_dict() for r in default] == [r.to_dict() for r in wider]  # same labels, only the pixels differ
+    assert json.loads((tmp_path / "new" / "generation_config.json").read_text())["size_radii"] == radii
+
+    task = ShapesTask()
+    items = task.load({"data_dir": str(tmp_path / "new"), "generate": {"size_radii": radii}})
+    assert task.size_radii == radii
+    from PIL import Image
+    source = Image.open(items[0].image_path).convert("RGB")
+    assert task.render(items[0].target, source.size).tobytes() == source.tobytes()  # perfect reconstruction = identical pixels
+
+    with pytest.warns(UserWarning, match="generated with size_radii"):
+        task.load({"data_dir": str(tmp_path / "old"), "generate": {"size_radii": radii}})
+    assert task.size_radii == {"small": 22, "medium": 38, "large": 55}
+    for bad in ({"small": 30, "medium": 20, "large": 60}, {"small": 10, "medium": 20, "large": 70}, {"small": 10, "large": 20}):
+        with pytest.raises(ValueError):
+            check_size_radii(bad)

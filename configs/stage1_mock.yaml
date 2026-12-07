@@ -14,7 +14,7 @@ experiment:
     - {name: "3 coach only", feedback_level: prescriptive, memory_mode: none}
     - {name: "4 full", feedback_level: diagnostic, memory_mode: per_run}
     - {name: "4 full", feedback_level: prescriptive, memory_mode: per_run}
-dataset: {name: shapes, stage: 1, data_dir: data/stage1, generate: {count: 30, seed: 11, min_objects: 1, max_objects: 1, distinct_positions: true}}
+dataset: {name: shapes, stage: 1, data_dir: data/stage1, generate: {count: 30, seed: 11, min_objects: 1, max_objects: 1, distinct_positions: true, size_radii: {small: 14, medium: 32, large: 60}}}
 backend: {type: mock, mock: {malformed_rate: 0.1, tx_omit_rate: 0.25, coach_malformed_rate: 0.1, coach_hallucination_rate: 0.05, memory_malformed_rate: 0.05}}
 tx: {modes: [llm_free], generation: {temperature: 0.7, top_p: 0.9, max_new_tokens: 256}}
 channel: {token_budgets: [null], noise: {name: identity}}

@@ -24,7 +24,7 @@ Register `fn(text, tokenizer, rng, **params) -> str` with `@register_noise("name
 
 ## Decisions
 - **Task plugins** (`emergent/tasks`). Everything domain-specific sits behind one interface: loading, prompts, reconstruction parser, renderer, success scoring, evaluator error tags, target/reconstruction descriptions and leak terms. The runner, Coach, memory and logger never mention shapes. Stage 2 is a new plugin plus `dataset.name: photos`. The stub documents the planned design and fails loudly.
-- **Stage-1 dataset** `data/stage1`: 30 images, one shape each, distinct positions, so no occlusion. The generator can be scaled with `max_objects` once single shapes are reliable.
+- **Stage-1 dataset** `data/stage1`: 30 images, one shape each, distinct positions, so no occlusion. The generator can be scaled with `max_objects` once single shapes are reliable. Size radii are 14/32/60 px (shapes about 11%, 25% and 47% of the width). See the perception section below.
 - **Success = exact match.** This is strict on purpose ("right shape, colour, position and size"). `task_score` (attribute agreement) shows partial progress.
 - **The evaluator is the ground truth for the Coach.** The evaluator's own tags (`wrong_size`, ...) are logged next to the Coach's tags, with hallucinated/missed tags and inflated verdicts, so unreliable feedback can be measured.
 - **Feedback reaches agents in two ways.** (a) The last episode's feedback is shown in the next prompt (`feedback.show_last`); this is all that condition 3 has. (b) It is distilled into the notes (conditions 2 and 4). The notes are rewritten, not appended, and bounded in tokens.
@@ -59,3 +59,11 @@ Shape and colour were 30/30 in every variant.
 - The 7B model needs both changes, the bigger model and the bigger image. Position goes from 13/30 to 27/30.
 - Size is the remaining weakness: large→medium 5 times, medium→small 4 times, medium→large 2 times. The radii are 22/38/55 px on a 256 px canvas, so "medium" and "large" are close. Size words are also relative, with no reference in the image.
 - Default stage-1 backend is now 7B, 4-bit NF4, `min_pixels=614656`.
+
+### Size radii widened (14/32/60 px)
+
+The stage-1 images were regenerated with the same seed and radii of 14/32/60 px instead of 22/38/55. Each size is now about twice the one below it. The labels (shape, colour, position, size per image) are unchanged, so perception results before and after compare directly.
+- The radii are saved in `data/stage1/generation_config.json`, and reconstructions are rendered with them. A perfect reconstruction is still pixel-identical to the source.
+- The older 20-image dataset in `data/` and `transmitter/` keep the original 22/38/55 px.
+- `runs/stage1_mock_sample` was made with the old images. It is a mock run, so only its pixel metrics (SSIM/MSE) are affected.
+- Next: re-run the perception test on the new images. If size reaches about 27/30 or better, the ceiling is near 80% and we go on to the smoke test.
