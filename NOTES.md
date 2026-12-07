@@ -41,3 +41,21 @@ Register `fn(text, tokenizer, rng, **params) -> str` with `@register_noise("name
 - **Whose language is it?** At `prescriptive`, and with `memory.updater: coach`, the Coach can write the convention and hand the same convention to both agents. The pair then shares a code without negotiating it through the channel, and "emergence" is really dictation. To separate the two, compare `diagnostic` with `prescriptive`, and `self` with `coach` updaters. Track how often Coach `suggestions` reappear verbatim in later Tx messages or notes; everything needed is logged. Even at `diagnostic`, the Coach's phrasing may prime vocabulary.
 - **Memory growth vs context.** The notes are capped (`max_tokens`), but the prompt also holds the last feedback and, with `history`, recent episodes. On a 3B model, long prompts may hurt instruction-following more than the notes help. The prune log and the notes' token counts let you check this against the success rate. Summarization can also silently drop a convention the partner still relies on, so check the `removed` lists in the prune events.
 - **Degenerate or "lying" conventions.** The agents are optimised against an evaluator they never see directly. Tx and Rx could converge on codes that score well but are brittle (positional codes that break under truncation). The Coach could inflate success or invent errors, which `coach.check` measures. Self-reflection could record wrong lessons ("size doesn't matter") that persist across runs with `persistent_across_runs`. With `rx_sees_ground_truth: true`, Rx can learn the dataset's priors instead of reading the message. Use `--reset-memory` and fresh namespaces to recover, and compare against the baseline condition.
+
+## Stage 1: perception ceiling by model and image size (T4, 2026-12-07)
+
+The perception test (`configs/stage1_perception_qwen.yaml`) runs the json template mode, with no feedback and no memory. It measures how well Tx alone can read the 30 stage-1 images. No communication game can beat this ceiling.
+
+| Variant | Visual tokens | Exact (all 4 attributes) | Position | Size | Tx latency (median) |
+|---|---|---|---|---|---|
+| 3B, 252 px | ~81 | 7/30 | 13/30 | 13/30 | 2.6 s |
+| 3B, 784 px | ~784 | 9/30 | 15/30 | 14/30 | 3.6 s |
+| 7B 4-bit, 252 px | ~81 | 9/30 | 19/30 | 13/30 | 10.6 s |
+| **7B 4-bit, 784 px** | ~784 | **18/30** | **27/30** | **19/30** | 14.8 s |
+
+Shape and colour were 30/30 in every variant.
+
+- The two 7B runs logged 25 and 28 Tx failures. These were a parser bug, not the model: 7B answers `[{"image_id": ..., "objects": [...]}]`. The table above re-parses the logged raw outputs. The parser now accepts this form (`unwrap_objects`).
+- The 7B model needs both changes, the bigger model and the bigger image. Position goes from 13/30 to 27/30.
+- Size is the remaining weakness: large→medium 5 times, medium→small 4 times, medium→large 2 times. The radii are 22/38/55 px on a 256 px canvas, so "medium" and "large" are close. Size words are also relative, with no reference in the image.
+- Default stage-1 backend is now 7B, 4-bit NF4, `min_pixels=614656`.

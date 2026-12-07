@@ -76,6 +76,19 @@ def _normalise_value(value: Any) -> Any:
     return _VALUE_SYNONYMS.get(cleaned, cleaned)
 
 
+def unwrap_objects(data):
+    """Accept ``{"objects": [...]}``, a bare list of objects, or a one-item list wrapping either.
+
+    Larger models often answer ``[{"image_id": ..., "objects": [...]}]``. Returns the object
+    list, or ``None`` if the shape is not recognised.
+    """
+    if isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict) and "objects" in data[0]:
+        data = data[0]
+    if isinstance(data, dict):
+        data = data.get("objects")
+    return data if isinstance(data, list) else None
+
+
 def parse_reconstruction(text: str, max_objects: int = 10) -> ParseResult:
     """Parse raw model output. Invalid objects are skipped and reported in ``errors``."""
     result = ParseResult()
@@ -88,7 +101,7 @@ def parse_reconstruction(text: str, max_objects: int = 10) -> ParseResult:
     except json.JSONDecodeError as error:
         result.errors.append(f"invalid JSON: {error.msg}")
         return result
-    items = data.get("objects") if isinstance(data, dict) else data
+    items = unwrap_objects(data)
     if not isinstance(items, list):
         result.errors.append('expected {"objects": [...]}')
         return result

@@ -24,7 +24,7 @@ from transmitter.model.adapter import MockExtractor
 from emergent.agent_memory import AgentContext
 from emergent.llm.base import ChatMessage, GenerationConfig, LLMBackend
 from emergent.memory import SharedMemory
-from emergent.rx.parsing import extract_json_object
+from emergent.rx.parsing import extract_json_object, unwrap_objects
 
 TEMPLATE_MODES = ("natural_language", "json", "vector")
 TX_MODES = ("llm_free", *TEMPLATE_MODES)
@@ -86,8 +86,10 @@ class TemplateTx:
             raws.append(result.text)
             total += result.latency_seconds
             try:
-                data = json.loads(extract_json_object(result.text) or "")
-                data["image_id"] = image_path.stem  # the model cannot know the file id
+                objects = unwrap_objects(json.loads(extract_json_object(result.text) or ""))
+                if objects is None:
+                    raise ValueError('expected {"objects": [...]}')
+                data = {"image_id": image_path.stem, "objects": objects}  # the model cannot know the file id
                 return ImageAttributes.from_dict(data), raws, errors, total
             except (json.JSONDecodeError, KeyError, TypeError, ValueError, AttributeError) as error:
                 errors.append(f"attempt {attempt}: {type(error).__name__}: {error}")

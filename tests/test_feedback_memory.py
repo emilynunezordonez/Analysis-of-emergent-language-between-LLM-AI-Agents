@@ -408,3 +408,25 @@ def test_logs_survive_reopen(tmp_path):
     logs.episodes.write("b\n")
     logs.close()
     assert (tmp_path / "episodes.jsonl").read_text() == "a\nb\n"
+
+
+def test_wrapped_json_list_is_accepted_by_tx_extractor_and_rx_parser(tmp_path):
+    """Qwen2.5-VL-7B answers ``[{"image_id": "1", "objects": [...]}]``; both sides must accept it."""
+    from emergent.rx.parsing import parse_reconstruction, unwrap_objects
+    from emergent.tx.agents import TemplateTx
+    from transmitter.dataset.schema import ImageAttributes
+
+    raw = '```json\n[\n  {\n    "image_id": "1",\n    "objects": [\n      {"shape": "triangle", "colour": "green", "position": "centre", "size": "small"}\n    ]\n  }\n]\n```'
+    assert unwrap_objects({"objects": []}) == [] and unwrap_objects([{"shape": "circle"}]) == [{"shape": "circle"}] and unwrap_objects("x") is None
+    parsed = parse_reconstruction(raw)
+    assert not parsed.errors and parsed.objects[0].shape == "triangle"
+
+    class Wrapped:
+        def generate(self, messages, config, task=""):
+            return Generation(raw, 0.0)
+
+    image = tmp_path / "image_007.png"
+    image.write_bytes(b"")
+    truth = ImageAttributes.from_dict({"image_id": "image_007", "objects": [{"shape": "circle", "colour": "red", "position": "centre", "size": "large"}]})
+    out = TemplateTx("json", Wrapped(), extractor="backend").transmit(image, truth, token_budget=None, memory=None, generation=GenerationConfig(0.0, 1.0, 64))
+    assert out.errors == [] and out.extracted_objects == [{"shape": "triangle", "colour": "green", "position": "centre", "size": "small"}]
