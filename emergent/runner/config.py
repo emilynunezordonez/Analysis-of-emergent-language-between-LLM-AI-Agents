@@ -22,7 +22,8 @@ DEFAULTS: dict[str, Any] = {
     # dataset.name selects the task plugin (emergent/tasks); generate: used only if data_dir has no metadata.json
     "dataset": {"name": "shapes", "stage": 1, "data_dir": "data", "limit": None,
                 "generate": {"count": 20, "seed": 7, "min_objects": 1, "max_objects": 3, "distinct_positions": True}},
-    "backend": {"type": "mock", "model_id": "Qwen/Qwen2.5-VL-3B-Instruct", "device_map": "auto", "torch_dtype": "auto", "mock": {"malformed_rate": 0.0}},
+    "backend": {"type": "mock", "model_id": "Qwen/Qwen2.5-VL-3B-Instruct", "device_map": "auto", "torch_dtype": "auto",
+                "quantization": None, "min_pixels": None, "max_pixels": None, "mock": {"malformed_rate": 0.0}},
     "tx": {"modes": ["llm_free"], "extractor": "backend", "inform_budget": True, "max_retries": 2, "generation": {"temperature": 0.7, "top_p": 0.9, "max_new_tokens": 256}},
     "channel": {"token_budgets": [None], "noise": {"name": "identity", "params": {}}},
     "rx": {"max_retries": 2, "max_objects": 10, "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 256}},

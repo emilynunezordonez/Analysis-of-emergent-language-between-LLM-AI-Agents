@@ -41,7 +41,11 @@ class HFTokenizer:
 class QwenBackend:
     """Chat generation with Qwen2.5-VL; supports text-only and image turns."""
 
-    def __init__(self, model_id: str = "Qwen/Qwen2.5-VL-3B-Instruct", device_map: str = "auto", torch_dtype: str = "auto") -> None:
+    def __init__(self, model_id: str = "Qwen/Qwen2.5-VL-3B-Instruct", device_map: str = "auto", torch_dtype: str = "auto",
+                 quantization: str | None = None, min_pixels: int | None = None, max_pixels: int | None = None) -> None:
+        """``quantization``: None or "4bit" (bitsandbytes NF4, e.g. the 7B model on a 16 GB T4).
+        ``min_pixels`` / ``max_pixels``: image resizing bounds for qwen-vl-utils. Small images (256x256) are otherwise
+        seen as ~81 visual tokens; e.g. ``min_pixels: 614656`` (784x784) gives the model ~784 tokens per image."""
         try:
             import torch
             from qwen_vl_utils import process_vision_info
@@ -53,17 +57,25 @@ class QwenBackend:
         self.model_id = model_id
         self._processor = AutoProcessor.from_pretrained(model_id)
         dtype = torch_dtype if torch_dtype == "auto" else getattr(torch, torch_dtype)  # e.g. "float16" on GPUs without bfloat16 (T4)
-        self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, torch_dtype=dtype, device_map=device_map)
+        kwargs: dict[str, Any] = {"torch_dtype": dtype, "device_map": device_map}
+        if quantization == "4bit":
+            from transformers import BitsAndBytesConfig
+
+            compute = dtype if dtype != "auto" else torch.float16
+            kwargs["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=compute)
+        elif quantization not in (None, "none"):
+            raise ValueError(f"unknown quantization {quantization!r}; use null or '4bit'")
+        self.image_options = {k: int(v) for k, v in (("min_pixels", min_pixels), ("max_pixels", max_pixels)) if v}
+        self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, **kwargs)
         self._model.eval()
         self.tokenizer = HFTokenizer(self._processor.tokenizer, model_id)
         self.device = str(self._model.device)
 
-    @staticmethod
-    def _to_chat(messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:
+    def _to_chat(self, messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:
         chat = []
         for message in messages:
             if message.images:
-                content: Any = [{"type": "image", "image": str(path)} for path in message.images]
+                content: Any = [{"type": "image", "image": str(path), **self.image_options} for path in message.images]
                 content.append({"type": "text", "text": message.content})
             else:
                 content = [{"type": "text", "text": message.content}]
