@@ -278,6 +278,10 @@ class MockBackend:
             text = self._memory_update(hints, rng)
         elif task == "memory_summarize":
             text = self._memory_summarize(hints)
+        elif task == "rx_choice":
+            bad = set(str(hints.get("value", "")).replace("-", " ").split())
+            allowed = list(hints.get("allowed", [""]))
+            text = max(allowed, key=lambda v: len(bad & set(v.replace("-", " ").split())))
         else:
             raise ValueError(f"unknown mock task {task!r}")
         return Generation(text, time.perf_counter() - start, len(self.tokenizer.encode(text)))

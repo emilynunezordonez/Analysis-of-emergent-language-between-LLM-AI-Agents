@@ -454,3 +454,72 @@ def test_size_radii_are_saved_with_the_dataset_and_used_to_render(tmp_path):
     for bad in ({"small": 30, "medium": 20, "large": 60}, {"small": 10, "medium": 20, "large": 70}, {"small": 10, "large": 20}):
         with pytest.raises(ValueError):
             check_size_radii(bad)
+
+
+def test_close_truncated_json_only_appends_missing_closers():
+    from emergent.rx.parsing import close_truncated_json
+
+    raw = '{"conventions": ["shape", "color"], "worked": ["x"], "failed": ["malformed output"], "notes": ["Ensure all messages are well-formed."]'
+    assert json.loads(close_truncated_json(raw))["notes"] == ["Ensure all messages are well-formed."]
+    assert close_truncated_json('{"a": [1, 2') == '{"a": [1, 2]}'
+    assert close_truncated_json('{"a": "cut in the mid') is None  # inside a string: cannot know the rest
+    assert close_truncated_json('{"a": 1}') is None and close_truncated_json("no json") is None
+    assert close_truncated_json('{"a": [1}') is None  # mismatched, not truncated
+
+
+def test_memory_update_accepts_reply_missing_final_brace(tmp_path):
+    class Truncating:
+        def generate(self, messages, config, task="", hints=None):
+            return Generation('{"conventions": ["say size as small/medium/large"], "worked": [], "failed": [], "notes": []', 0.0)
+
+    updater = MemoryUpdater("self", Truncating(), None, GenerationConfig(0.0, 1.0, 64))
+    memory = AgentMemory("tx", tmp_path / "tx.json", MockTokenizer(), 400)
+    result = updater.update("tx", memory, episode_text="...", feedback_text=None, tags=[], success=False, image_path=None)
+    assert result.parse_ok and result.sections["conventions"] == ["say size as small/medium/large"]
+    assert len(result.raw_outputs) == 1 and any("closing brackets" in e for e in result.errors)
+
+
+def _rx_backend(rx_reply, choice_reply):
+    class Backend:
+        calls: list = []
+
+        def generate(self, messages, config, task="", hints=None):
+            self.calls.append((task, messages[-1].content))
+            return Generation(rx_reply if task == "rx" else choice_reply, 0.0)
+    return Backend()
+
+
+def test_rx_off_vocabulary_value_is_rechosen_in_a_fresh_chat():
+    from emergent.rx.agent import RxAgent
+
+    backend = _rx_backend('{"objects": [{"shape": "triangle", "colour": "red", "position": "bottom-center", "size": "large"}]}', "lower-right.")
+    out = RxAgent(backend, max_retries=2).receive("Red triangle, large, bottom center", generation=GenerationConfig(0.0, 1.0, 64))
+    assert out.valid and out.fallback == "choice" and out.attempts == 3
+    assert out.objects == [{"shape": "triangle", "colour": "red", "position": "lower-right", "size": "large"}]
+    choice = out.value_choices[0]
+    assert choice["key"] == "position" and choice["value"] == "bottom-center" and choice["chosen"] == "lower-right"
+    task, prompt = backend.calls[-1]
+    assert task == "rx_choice" and "bottom center" in prompt and "Your reply was invalid" not in prompt  # fresh chat
+
+
+def test_rx_value_choice_failure_falls_back_and_is_logged():
+    from emergent.rx.agent import RxAgent
+
+    backend = _rx_backend('{"objects": [{"shape": "triangle", "colour": "red", "position": "bottom-center", "size": "large"}]}', "bottom-center")
+    out = RxAgent(backend, max_retries=1).receive("Red triangle, bottom center", generation=GenerationConfig(0.0, 1.0, 64))
+    assert not out.valid and out.fallback == "empty" and out.value_choices[0]["chosen"] is None
+    assert any(e.startswith("value choice failed") for e in out.errors)
+    # a missing key is not an off-vocabulary problem: no choice step
+    backend = _rx_backend('{"objects": [{"shape": "triangle", "colour": "red", "position": "bottom-center"}]}', "lower-left")
+    out = RxAgent(backend, max_retries=0).receive("Red triangle", generation=GenerationConfig(0.0, 1.0, 64))
+    assert out.value_choices == [] and not out.valid
+
+
+def test_match_allowed():
+    from emergent.rx.parsing import match_allowed
+
+    allowed = ["centre", "upper-left", "upper-right", "lower-left", "lower-right"]
+    assert match_allowed("Lower-Right", allowed) == "lower-right"
+    assert match_allowed("center", allowed) == "centre"
+    assert match_allowed("The closest is upper left.", allowed) == "upper-left"
+    assert match_allowed("lower-left or lower-right", allowed) is None and match_allowed("bottom", allowed) is None

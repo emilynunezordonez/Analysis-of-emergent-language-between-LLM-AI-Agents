@@ -27,7 +27,7 @@ from transmitter.dataset.loader import load_dataset
 from transmitter.dataset.schema import COLOURS, POSITIONS, SHAPES, SIZES, ImageAttributes, ShapeObject
 
 from emergent.evaluation.scorer import ProgrammaticScorer
-from emergent.rx.parsing import parse_reconstruction
+from emergent.rx.parsing import off_vocabulary_values, parse_reconstruction, replace_values
 from emergent.rx.render import render
 
 from .base import AMBIGUOUS, MALFORMED, NO_ERROR, Item, ParsedReconstruction
@@ -140,6 +140,13 @@ class ShapesTask:
     def parse(self, text: str) -> ParsedReconstruction:
         result = parse_reconstruction(text, self.max_objects)
         return ParsedReconstruction(result.objects_as_dicts(), list(result.errors))
+
+    def off_vocabulary(self, text: str) -> list[dict[str, Any]] | None:
+        """Optional Task hook used by Rx: values to re-ask about when they are the only problem."""
+        return off_vocabulary_values(text, self.max_objects)
+
+    def with_choices(self, text: str, choices: list[dict[str, Any]]) -> ParsedReconstruction:
+        return self.parse(replace_values(text, choices))
 
     def empty_reconstruction(self) -> list[dict[str, str]]:
         return []

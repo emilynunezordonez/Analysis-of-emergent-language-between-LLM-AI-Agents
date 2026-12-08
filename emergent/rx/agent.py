@@ -16,6 +16,7 @@ from typing import Any
 from emergent.agent_memory import AgentContext
 from emergent.llm.base import ChatMessage, GenerationConfig, LLMBackend
 from emergent.memory import SharedMemory
+from emergent.rx.parsing import match_allowed
 
 _SYSTEM_PROMPT = Path(__file__).with_name("prompts") / "system.txt"
 
@@ -24,7 +25,9 @@ _SYSTEM_PROMPT = Path(__file__).with_name("prompts") / "system.txt"
 class RxOutput:
     """All attempts and the final reconstruction for one episode.
 
-    ``fallback`` is ``None`` (first valid answer used), ``"partial"`` (no attempt
+    ``fallback`` is ``None`` (first valid answer used), ``"choice"`` (every attempt used a
+    value outside the vocabulary; Rx then picked the closest allowed value in a fresh
+    one-question chat per value, see ``value_choices``; the result is valid), ``"partial"`` (no attempt
     was fully valid; the usable part of the best attempt is kept) or
     ``"empty"`` (nothing usable; an empty reconstruction is rendered).
     ``objects`` is the reconstruction (named for the stage-1 shapes task).
@@ -40,6 +43,7 @@ class RxOutput:
     prompt: str = ""
     prompt_messages: list[dict[str, Any]] = field(default_factory=list)  # the full chat incl. retries
     parse_errors_per_attempt: list[list[str]] = field(default_factory=list)
+    value_choices: list[dict[str, Any]] = field(default_factory=list)  # the re-asked values, prompts and answers
 
     @property
     def reconstruction(self) -> Any:
@@ -101,7 +105,41 @@ class RxAgent:
                 return RxOutput(raws, outcome.value, True, attempt + 1, errors, None, latency, user_prompt, log(), per_attempt)
             errors.append(f"attempt {attempt}: " + "; ".join(outcome.errors))
             chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was invalid: " + "; ".join(outcome.errors) + ". Every value must be exactly one of the allowed values: if the message uses a word that is not allowed, choose the closest allowed value. Reply again with ONLY the JSON object in the required format.")]
+        if raws and hasattr(self.task, "off_vocabulary"):
+            chosen, choices, seconds = self._choose_values(message, raws[-1], generation)
+            latency += seconds
+            if chosen is not None:
+                return RxOutput(raws, chosen.value, True, len(raws), errors, "choice", latency, user_prompt, log(), per_attempt, choices)
+            if choices:
+                errors.append("value choice failed: " + "; ".join(f"{c['key']}={c['value']!r} -> {c['answer']!r}" for c in choices))
+        else:
+            choices = []
         best = max(parsed, key=lambda p: p.size, default=None)
         if best is not None and best.size:
-            return RxOutput(raws, best.value, False, len(raws), errors, "partial", latency, user_prompt, log(), per_attempt)
-        return RxOutput(raws, self.task.empty_reconstruction(), False, len(raws), errors, "empty", latency, user_prompt, log(), per_attempt)
+            return RxOutput(raws, best.value, False, len(raws), errors, "partial", latency, user_prompt, log(), per_attempt, choices)
+        return RxOutput(raws, self.task.empty_reconstruction(), False, len(raws), errors, "empty", latency, user_prompt, log(), per_attempt, choices)
+
+    def _choose_values(self, message: str, raw: str, generation: GenerationConfig) -> tuple[Any, list[dict[str, Any]], float]:
+        """Re-ask each off-vocabulary value in a fresh chat (without the earlier answer, which anchors the model)."""
+        questions = self.task.off_vocabulary(raw)
+        if not questions:
+            return None, [], 0.0
+        choices, seconds = [], 0.0
+        for q in questions:
+            prompt = (f"Message from the transmitter:\n<<<\n{message}\n>>>\n\n"
+                      f"You read the {q['key']} of object {q['index']} as {q['value']!r}, but it must be exactly one of: {', '.join(q['allowed'])}. "
+                      f"Which one of these is closest to what the message describes? Reply with only that one value.")
+            chat = [ChatMessage("system", self.system_prompt), ChatMessage("user", prompt)]
+            config = GenerationConfig(generation.temperature, generation.top_p, 16, generation.seed)
+            try:
+                result = self.backend.generate(chat, config, task="rx_choice", hints={**q, "message": message})
+                answer = result.text
+                seconds += result.latency_seconds
+            except Exception as error:  # noqa: BLE001
+                answer = f"backend error {type(error).__name__}: {error}"
+            chosen = match_allowed(answer, q["allowed"])
+            choices.append({**q, "prompt": prompt, "answer": answer, "chosen": chosen})
+            if chosen is None:
+                return None, choices, seconds
+        outcome = self.task.with_choices(raw, choices)
+        return (outcome if outcome.valid else None), choices, seconds

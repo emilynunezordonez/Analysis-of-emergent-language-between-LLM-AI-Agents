@@ -23,7 +23,7 @@ from typing import Any, Sequence
 
 from emergent.agent_memory import SECTIONS, AgentMemory, parse_memory_json
 from emergent.llm.base import ChatMessage, GenerationConfig, LLMBackend
-from emergent.rx.parsing import extract_json_object
+from emergent.rx.parsing import close_truncated_json, extract_json_object
 
 from .coach import chat_to_log
 
@@ -95,6 +95,10 @@ class MemoryUpdater:
             latency += result.latency_seconds
             raws.append(result.text)
             block = extract_json_object(result.text)
+            if block is None:
+                block = close_truncated_json(result.text)
+                if block is not None:
+                    errors.append(f"attempt {attempt}: warning: reply was cut off before its closing brackets; they were added")
             try:
                 data = json.loads(block) if block else None
             except json.JSONDecodeError as error:

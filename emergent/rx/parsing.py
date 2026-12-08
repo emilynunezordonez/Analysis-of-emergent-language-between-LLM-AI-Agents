@@ -10,6 +10,7 @@ error so the agent can retry.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -76,6 +77,43 @@ def _normalise_value(value: Any) -> Any:
     return _VALUE_SYNONYMS.get(cleaned, cleaned)
 
 
+def close_truncated_json(text: str) -> str | None:
+    """Complete a JSON block that stops before its last closing brackets.
+
+    Qwen2.5-VL-7B in 4-bit often ends the memory notebook with ``...]`` and drops the
+    final ``}``. If the block starting at the first ``{``/``[`` ends outside a string with
+    only closers missing, return it with those closers appended; otherwise ``None``.
+    Callers must log that a repair happened.
+    """
+    start = next((i for i, ch in enumerate(text) if ch in "{["), None)
+    if start is None:
+        return None
+    stack: list[str] = []
+    in_string = escaped = False
+    end = len(text.rstrip())
+    for ch in text[start:end]:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]":
+            if not stack or stack.pop() != ch:
+                return None
+            if not stack:
+                return None  # already complete: nothing to repair
+    if in_string or not stack:
+        return None
+    return text[start:end] + "".join(reversed(stack))
+
+
 def unwrap_objects(data):
     """Accept ``{"objects": [...]}``, a bare list of objects, or a one-item list wrapping either.
 
@@ -124,3 +162,50 @@ def parse_reconstruction(text: str, max_objects: int = 10) -> ParseResult:
             continue
         result.objects.append(ShapeObject(**{key: normalised[key] for key in ALLOWED}))
     return result
+
+
+def off_vocabulary_values(text: str, max_objects: int = 10) -> list[dict[str, Any]] | None:
+    """Values outside the allowed vocabulary, when that is the ONLY problem with ``text``.
+
+    Returns ``[{"index", "key", "value", "allowed"}, ...]``, or ``None`` if the output has any
+    other problem (no JSON, missing keys, too many objects...) or no off-vocabulary value.
+    """
+    block = extract_json_object(text)
+    try:
+        items = unwrap_objects(json.loads(block)) if block else None
+    except json.JSONDecodeError:
+        return None
+    if not items or len(items) > max_objects:
+        return None
+    found = []
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            return None
+        normalised = {_KEY_SYNONYMS.get(str(k).strip().lower(), str(k).strip().lower()): _normalise_value(v) for k, v in item.items()}
+        for key, allowed in ALLOWED.items():
+            if key not in normalised or not isinstance(normalised[key], str):
+                return None
+            if normalised[key] not in allowed:
+                found.append({"index": index, "key": key, "value": normalised[key], "allowed": list(allowed)})
+    return found or None
+
+
+def replace_values(text: str, choices: list[dict[str, Any]]) -> str:
+    """``text``'s objects with ``choices`` (``off_vocabulary_values`` entries plus ``chosen``) applied, as JSON."""
+    items = unwrap_objects(json.loads(extract_json_object(text) or ""))
+    objects = [{_KEY_SYNONYMS.get(str(k).strip().lower(), str(k).strip().lower()): _normalise_value(v) for k, v in item.items()} for item in items]
+    for choice in choices:
+        objects[choice["index"]][choice["key"]] = choice["chosen"]
+    return json.dumps({"objects": objects})
+
+
+def match_allowed(answer: str, allowed: list[str]) -> str | None:
+    """The allowed value named in a one-word answer; ``None`` if none or several are named."""
+    cleaned = _normalise_value(answer.strip().strip("`'\".,:;!").strip())
+    if cleaned in allowed:
+        return cleaned
+    text = answer.lower()
+    # whole words only, hyphens included: "bottom-center" must not be read as "center"
+    hits = {value for value in allowed for variant in {value, value.replace("-", " "), value.replace("centre", "center")}
+            if re.search(r"(?<![\w-])" + re.escape(variant) + r"(?![\w-])", text)}
+    return hits.pop() if len(hits) == 1 else None

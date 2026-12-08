@@ -566,6 +566,7 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
             "fallback": rx_out.fallback,
             "errors": rx_out.errors,
             "parse_errors_per_attempt": rx_out.parse_errors_per_attempt,
+            "value_choices": rx_out.value_choices,
             "reconstruction": reconstruction,
             "reconstruction_label": task.describe_reconstruction(reconstruction),
             "reconstruction_path": _relative(recon_path),

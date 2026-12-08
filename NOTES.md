@@ -87,3 +87,33 @@ The stage-1 images were regenerated with the same seed and radii of 14/32/60 px 
 **One Rx memory update failed:** no JSON in 2 attempts.
 
 **Timing per episode (median).** 5 s with no feedback and no memory, 18 s with scores_only + memory, 24 s with diagnostic, 36 s with diagnostic + memory. About 40 min per seed.
+
+## Stage 1 full run, first attempt (T4, 2026-12-08, commit 6144d72)
+
+**Setup.** 4 conditions × 3 seeds × 30 images = 360 episodes. 7B 4-bit, 784 px, radii 14/32/60. About 40–45 min per seed.
+
+**Success per run** (exact match; perception ceiling 19/30 = 63%):
+
+| Condition | seed 0 | seed 1 | seed 2 | pooled | 95% CI |
+|---|---|---|---|---|---|
+| no feedback, no memory | 12/30 | 7/30 | 14/30 | 33/90 (37%) | 27–47% |
+| scores_only + per_run memory | 9/30 | 7/30 | 16/30 | 32/90 (36%) | 26–46% |
+| diagnostic, no memory | 9/30 | 8/30 | 13/30 | 30/90 (33%) | 24–44% |
+| diagnostic + per_run memory | 12/30 | 15/30 | 13/30 | 40/90 (44%) | 35–55% |
+
+- No condition differs reliably from the baseline: the intervals overlap.
+- Success does not rise from the first half of the episodes to the second in any condition. The images are shuffled per seed.
+- On the 19 images the model reads correctly in the perception test, success is about 50% (29/57 in the baseline). On the other 11 it is 3–10/33.
+- On those 19 images, the failures are mostly in Tx's message, not Rx's reading:
+  - size (65): Tx writes "small" for a medium shape;
+  - Rx invalid or empty (24): an off-grid position;
+  - position + size (17): e.g. "centered top";
+  - position (7).
+- Rx invalid answers: 55 of 360 episodes. Of the final bad values, 57 were positions ("bottom-center" 27, "upper-center" 11, "lower-center" 7, "center-right" 4...) and one a colour ("gold"). Rx copied the bad word in every retry and then fell back to an empty reconstruction.
+- Memory updates failed in 135 of 360 cases (Rx 80/180, Tx 55/180). The model stops before the final `}`, and the retry repeats the same output, so the notebooks often did not change. This undermines the memory conditions.
+- The notes stayed under the 400-token limit: max 173 tokens, no prunes.
+
+**Fixes after this run.**
+- `close_truncated_json`: the memory updater appends missing closing brackets and logs a warning. It recovers 134 of the 135 failed updates; the remaining one ran out of tokens mid-string.
+- Rx value choice: when every retry fails only because a value is off the vocabulary, Rx is asked once per value, in a fresh chat without its previous answer, which value is closest. Answers must name exactly one allowed value as a whole word, so repeating "bottom-center" counts as a failure. It is logged as `rx.fallback = "choice"` with `rx.value_choices` (prompt, answer, chosen) and counts as a valid answer.
+- These runs are a valid record of the harness as it was, but the memory conditions are not a fair test. Stage 1 should be re-run with the fixes before drawing conclusions.
