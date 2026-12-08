@@ -19,6 +19,8 @@ These are the raw outputs of every stage-1 run reported in `NOTES.md`, exactly a
 | `images/<condition>/seed<N>/` | Source image and reconstruction per episode |
 | `progress/` | Copy of the CSV written during the run, kept so a run cut off mid-way still has its rows |
 
+Each experiment folder also has `descriptive/`: descriptive statistics of Tx's messages (length, vocabulary, word frequencies, repetition), computed afterwards by `emergent.analysis.descriptive`. See `results/README.md`.
+
 The condition id in folder names and in the `condition_id` column reads `<tx mode>__budget-<tokens>__fb-<feedback>__mem-<memory>`, plus `__outcome-image`, `__reflect-5` and `__notes-free` where they apply.
 
 The image paths inside `episodes.jsonl` and `manifest.json` still point to `/content/drive/MyDrive/emergent_runs/...` (where Colab wrote them). The same files are in this folder under the same relative path.

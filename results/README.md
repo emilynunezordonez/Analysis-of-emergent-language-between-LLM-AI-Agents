@@ -17,4 +17,16 @@ Each run is one folder: the `output_dir` of the run, copied unchanged. Group the
 - success per seed;
 - the findings.
 
-Do not edit files inside a run folder. Any re-scoring goes in a separate file next to it.
+Do not edit files inside a run folder. Derived files go next to the runs, for example the descriptive statistics of one experiment:
+
+```bash
+python -m emergent.analysis.descriptive results/stage1/04_full_run_v2/stage1_qwen_v2_seed* --out results/stage1/04_full_run_v2/descriptive
+```
+
+Each experiment folder has such a `descriptive/` folder:
+- `messages.csv`: one row per message: length in tokens, words and characters; distinct words; overlap with the previous message; new words; and more;
+- `summary.csv`: per condition, seed and round: length statistics, vocabulary size, type/token ratio, hapax share, distinct messages, repetition and top words;
+- `word_frequencies.csv`: word counts, ranks and relative frequencies;
+- `summary.md`: the condition-level table.
+
+These are plain descriptive counts. Measures such as entropy or Zipf fits can be computed from `word_frequencies.csv` and `messages.csv`.
