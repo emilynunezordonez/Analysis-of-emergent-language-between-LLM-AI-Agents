@@ -37,9 +37,10 @@ DEFAULTS: dict[str, Any] = {
     "coach": {"backend": None, "max_retries": 2, "sees_ground_truth_label": True, "leak_policy": "redact",
               "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 512}},
     # none | per_run | persistent_across_runs
+    # format: sections = four headed lists (conventions/worked/failed/notes) as JSON; free = one free-text notebook, no headings
     # reflect_every: rewrite the notes every N episodes, looking at those N episodes together (1 = after every episode)
     "memory": {"modes": ["none"], "updater": "self", "max_tokens": 400, "prune": "summarize", "store_dir": "memory_store", "namespace": "default",
-               "reset": False, "max_retries": 1, "reflect_every": 1, "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 512}},
+               "reset": False, "max_retries": 1, "reflect_every": 1, "format": "sections", "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 512}},
     # legacy sliding window of raw recent episodes (formerly memory.enabled)
     "history": {"enabled": [False], "window": 5, "tx_feedback": "score", "rx_feedback": "ground_truth"},
     "evaluation": {"llm_judge": False, "judge_model_id": None},

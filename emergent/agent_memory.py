@@ -42,6 +42,7 @@ PRUNE_ORDER = ("notes", "failed", "worked", "conventions")
 MEMORY_MODES = ("none", "per_run", "persistent_across_runs")
 PRUNE_STRATEGIES = ("summarize", "drop_oldest")
 UPDATERS = ("self", "coach")
+NOTE_FORMATS = ("sections", "free")  # sections: the four headed lists; free: one free-text notebook, no headings
 
 
 def _now() -> str:
@@ -59,11 +60,12 @@ class AgentMemory:
     last_episode_id: str | None = None
     updated_utc: str | None = None
     history: list[dict[str, Any]] = field(default_factory=list)
+    notes_format: str = "sections"  # "free": the whole notebook is one text, stored as the single item of "notes"
 
     # ---------- persistence ----------
     @classmethod
-    def load(cls, agent: str, path: Path, tokenizer: Tokenizer, max_tokens: int) -> "AgentMemory":
-        memory = cls(agent, Path(path), tokenizer, max_tokens)
+    def load(cls, agent: str, path: Path, tokenizer: Tokenizer, max_tokens: int, notes_format: str = "sections") -> "AgentMemory":
+        memory = cls(agent, Path(path), tokenizer, max_tokens, notes_format=notes_format)
         if memory.path.exists():
             data = json.loads(memory.path.read_text(encoding="utf-8"))
             memory.version = int(data.get("version", 0))
@@ -76,7 +78,8 @@ class AgentMemory:
     def to_dict(self) -> dict[str, Any]:
         return {
             "agent": self.agent, "version": self.version, "updated_utc": self.updated_utc, "last_episode_id": self.last_episode_id,
-            "token_count": self.token_count(), "max_tokens": self.max_tokens, "sections": copy.deepcopy(self.sections), "history": list(self.history),
+            "token_count": self.token_count(), "max_tokens": self.max_tokens, "notes_format": self.notes_format, "sections": copy.deepcopy(self.sections),
+            "history": list(self.history),
         }
 
     def save(self) -> None:
@@ -102,8 +105,13 @@ class AgentMemory:
     def plain(self) -> dict[str, list[str]]:
         return {s: [i["text"] for i in self.sections[s]] for s in SECTIONS}
 
+    def free_text(self) -> str:
+        return "\n".join(i["text"] for s in SECTIONS for i in self.sections[s])
+
     def render(self) -> str:
-        """The text injected into the agent's prompt (Markdown)."""
+        """The text injected into the agent's prompt (Markdown; in the free format, the agent's own text as is)."""
+        if self.notes_format == "free":
+            return self.free_text()
         blocks = []
         for section in SECTIONS:
             if self.sections[section]:
@@ -128,7 +136,10 @@ class AgentMemory:
         for section in SECTIONS:
             seen = set()
             for text in new_sections.get(section, []):
-                text = " ".join(str(text).split())
+                if self.notes_format == "free":  # keep the agent's line breaks, tidy spaces within lines
+                    text = "\n".join(" ".join(line.split()) for line in str(text).strip().splitlines() if line.strip())
+                else:
+                    text = " ".join(str(text).split())
                 if not text or text in seen:
                     continue
                 seen.add(text)
@@ -142,8 +153,19 @@ class AgentMemory:
         self.history = self.history[-200:]
 
     def drop_oldest(self) -> list[dict[str, Any]]:
-        """Drop items until under budget. Order: notes, failed, worked, conventions; oldest first."""
+        """Drop items until under budget. Order: notes, failed, worked, conventions; oldest first.
+
+        Free format: the notebook is one text, so its last words are cut instead (logged as one removed item).
+        """
         removed = []
+        if self.notes_format == "free" and self.token_count() > self.max_tokens:
+            words = self.free_text().split(" ")
+            cut = []
+            while words and len(self.tokenizer.encode(" ".join(words))) > self.max_tokens:
+                cut.insert(0, words.pop())
+            self.sections = {s: [] for s in SECTIONS}
+            self.sections["notes"] = [{"text": " ".join(words), "added_version": self.version}] if words else []
+            return [{"section": "notes", "text": " ".join(cut), "added_version": self.version, "truncated": True}]
         while self.token_count() > self.max_tokens:
             section = next((s for s in PRUNE_ORDER if self.sections[s]), None)
             if section is None:

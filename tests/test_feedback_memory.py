@@ -593,3 +593,54 @@ def test_reflect_every_flushes_the_last_partial_batch_and_default_is_unchanged(t
     one = _episodes(run_experiment(cfg1, MockBackend()))
     assert all(e["memory"]["tx"]["update"] is not None and "reflect_every" not in e["memory"]["tx"] for e in one)
     assert "__reflect" not in one[0]["condition_id"]
+
+
+def test_free_notes_have_no_headings_no_json_and_keep_the_agents_text(tmp_path):
+    class Writer:
+        def __init__(self, replies):
+            self.replies = list(replies)
+
+        def generate(self, messages, config, task="", hints=None):
+            self.messages = messages
+            return Generation(self.replies.pop(0), 0.0)
+
+    memory = AgentMemory.load("tx", tmp_path / "tx.json", MockTokenizer(), 400, "free")
+    backend = Writer(["   ", "```\nWhen the drawing came back blank,\nmy position word was not one it knew.\n```"])
+    updater = MemoryUpdater("self", backend, None, GenerationConfig(0.0, 1.0, 64), max_retries=1, notes_format="free")
+    result = updater.update("tx", memory, episode_text="You sent: <<<x>>>", feedback_text=None, tags=[], success=False, image_path=None)
+    assert result.parse_ok and len(result.raw_outputs) == 2 and "empty notebook" in result.errors[0]
+    prompt = result.prompt_messages[1]["content"]
+    for forbidden in ("Conventions", "What worked", "What failed", "JSON", "conventions"):
+        assert forbidden not in prompt
+    assert "Current notebook:\n(empty)" in prompt and "in your own words and in whatever form" in prompt
+    memory.replace(result.sections)
+    memory.save()
+    assert memory.render() == "When the drawing came back blank,\nmy position word was not one it knew."
+    assert "##" not in memory.path.with_suffix(".md").read_text() and json.loads(memory.path.read_text())["notes_format"] == "free"
+    again = AgentMemory.load("tx", memory.path, MockTokenizer(), 400, "free")
+    assert again.render() == memory.render()
+    # over budget: the text is cut from the end, logged as one truncated item
+    small = AgentMemory("tx", tmp_path / "s.json", MockTokenizer(), 5, notes_format="free")
+    small.replace({"notes": ["one two three four five six seven eight nine ten"]})
+    removed = small.drop_oldest()
+    assert small.token_count() <= 5 and removed[0]["truncated"] and small.render().startswith("one")
+
+
+def test_free_notes_end_to_end_condition_and_prompts(tmp_path):
+    cfg = _cfg(tmp_path, "feedback.levels=[scores_only]", "memory.modes=[per_run]", "memory.format=free", "memory.reflect_every=5",
+               "feedback.tx_sees_reconstruction=true", "feedback.rx_sees_ground_truth=true", "feedback.outcome_as=image")
+    episodes = _episodes(run_experiment(cfg, MockBackend()))
+    assert all(e["condition_id"].endswith("__outcome-image__reflect-5__notes-free") for e in episodes)
+    assert episodes[0]["config"]["memory_format"] == "free"
+    for e in episodes:
+        for agent in ("tx", "rx"):
+            upd = e["memory"][agent]["update"]
+            if upd is None:
+                continue
+            assert upd["parse_ok"] and "Reply with ONLY the new notebook text" in upd["prompt_messages"][1]["content"]
+            assert "## " not in e["memory"][agent]["after"]["rendered"]
+    tx_prompt = json.dumps(episodes[7]["tx"]["prompt_messages"])
+    assert "Your private notes" in tx_prompt and "## Conventions" not in tx_prompt
+    with pytest.raises(ValueError, match="memory.format"):
+        from emergent.runner.run import validate
+        validate(load_config(None, ["memory.format=bullets"]))

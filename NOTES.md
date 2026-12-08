@@ -183,3 +183,31 @@ The stage-1 images were regenerated with the same seed and radii of 14/32/60 px 
 - The only added instruction is to look for what holds across several episodes, not for what one image contained.
 - A snapshot is still written after every episode. Episodes without a reflection log `update: null, deferred: true`.
 - `reflect_every: 1` (the default) leaves every earlier condition unchanged.
+
+## Stage 1, outcome images + reflection every 5 episodes (T4, 2026-12-08, commit ca3a5ae)
+
+**Setup.** About 20 min per seed. All 10-image Tx reflections fit on the T4: 0 memory-update failures. The 32 Rx failures were all "bottom-center" / "upper-center", 20 of them in seed 1.
+
+| | Round 1 | Round 2 | Position acc. | "medium + centered" messages |
+|---|---|---|---|---|
+| v2 scores_only + memory, no images (1 round) | 35/90 (39%) | — | 0.71 | 27/90 |
+| outcome images, reflect every episode | 24/90 (27%) | 17/90 (19%) | 0.44 → 0.32 | 60 → 57 |
+| outcome images, reflect every 5 | 18/90 (20%) | 21/90 (23%) | 0.48 → 0.51 | 34 → 31 |
+
+**Per seed (round 1, round 2):** (6, 6), (4, 3), (8, 12).
+
+**Same image in round 1 vs round 2:** fail→ok 8, ok→fail 5. With reflection every episode it was 1 and 8.
+
+**Less lock-in, and no decline over time, but still below the condition without images.**
+
+**Tx learns the wrong lesson from what it sees.**
+- Seed 0 wrote "What worked: medium size, centered / What failed: large, small" and then described every image as medium and centred. Its notes were unchanged after episode 9.
+- Seed 1 noted that "the receiver struggled with ... 'bottom-center'" and kept writing "Position: Bottom-Center".
+- Seed 2 copied the score names ("What failed: Size_accuracy"). Its notes were unchanged between episodes 4 and 34, but its messages stayed descriptive, and it was the best seed.
+
+**Next: control for the note template** (`memory.format: free`, `configs/stage1_freenotes_qwen.yaml`).
+- The "Conventions (agreed codes, vocabulary, format) / What worked / What failed / Other notes" headings may invite Tx to sort words into "worked" and "failed". The "Conventions (agreed codes, vocabulary...)" heading is also a frame imposed on the language.
+- The free format is one notebook text, written in the agent's own words and form: no headings, no categories, no JSON (the reply is just the text).
+- Everything else is identical to the reflect-every-5 run.
+- If the free notes also degenerate, the limit is the model's reflection, not our template. If they do better, the template was a confound.
+- With `memory.format: sections` (the default), prompts and notes are byte-identical to before: checked on mock runs with and without reflect_every=5.

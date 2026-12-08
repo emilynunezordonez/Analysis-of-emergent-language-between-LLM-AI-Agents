@@ -39,7 +39,24 @@ _RULES = (
     "\"conventions\" = agreed codes, vocabulary and message format; \"worked\"/\"failed\" = short lessons; \"notes\" = anything else. "
     "Future episodes show DIFFERENT images: write rules that apply to any image, and do not record this image's particular shapes, colours, sizes or positions."
 )
+# Free notebook (memory.format: free): no headings, no categories, no JSON; the agent decides the form.
+_FREE_FORMAT = "Reply with ONLY the new notebook text, nothing before or after it."
+_FREE_RULES = (
+    "Rewrite the WHOLE notebook, as free text, in your own words and in whatever form is most useful to you. Keep it compact (at most {max_tokens} tokens in total) "
+    "and do not copy whole messages or transcripts. "
+    "Future episodes show DIFFERENT images: write what applies to any image, and do not record this image's particular shapes, colours, sizes or positions."
+)
 _RX_NO_TRUTH = "The RECEIVER must not learn the true image content from these notes: do not write true shape types, colours, positions, sizes or object names that the receiver did not read in the message."
+
+
+def _strip_fences(text: str) -> str:
+    """A free notebook reply without surrounding code fences or whitespace."""
+    lines = text.strip().splitlines()
+    if lines and lines[0].lstrip().startswith("```"):
+        lines = lines[1:]
+    if lines and lines[-1].strip().startswith("```"):
+        lines = lines[:-1]
+    return "\n".join(lines).strip()
 
 
 @dataclass
@@ -59,7 +76,7 @@ class UpdateResult:
 
 class MemoryUpdater:
     def __init__(self, updater: str, agent_backend: LLMBackend, coach_backend: LLMBackend | None, generation: GenerationConfig, max_retries: int = 1,
-                 rx_sees_ground_truth: bool = False, prune_strategy: str = "summarize") -> None:
+                 rx_sees_ground_truth: bool = False, prune_strategy: str = "summarize", notes_format: str = "sections") -> None:
         if updater not in ("self", "coach"):
             raise ValueError("memory.updater must be 'self' or 'coach'")
         if updater == "coach" and coach_backend is None:
@@ -70,6 +87,21 @@ class MemoryUpdater:
         self.max_retries = max_retries
         self.rx_sees_ground_truth = rx_sees_ground_truth
         self.prune_strategy = prune_strategy  # summarize (then drop_oldest if still too long) | drop_oldest
+        if notes_format not in ("sections", "free"):
+            raise ValueError("memory.format must be 'sections' or 'free'")
+        self.notes_format = notes_format
+
+    # prompt pieces that depend on the notebook format ("sections" pieces are unchanged)
+    def _notebook(self, memory: AgentMemory, title: str = "Current notebook") -> str:
+        if self.notes_format == "free":
+            return f"{title}:\n" + (memory.free_text() or "(empty)")
+        return f"{title} (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False)
+
+    def _rules(self, memory: AgentMemory) -> str:
+        return (_FREE_RULES if self.notes_format == "free" else _RULES).format(max_tokens=memory.max_tokens)
+
+    def _format(self) -> str:
+        return _FREE_FORMAT if self.notes_format == "free" else _FORMAT
 
     def _system(self, agent: str) -> str:
         if self.updater == "self":
@@ -94,6 +126,15 @@ class MemoryUpdater:
                 continue
             latency += result.latency_seconds
             raws.append(result.text)
+            if self.notes_format == "free":
+                text = _strip_fences(result.text)
+                if text:
+                    sections = {s: [] for s in SECTIONS}
+                    sections["notes"] = [text]
+                    return UpdateResult(kind, self.updater, chat_to_log(chat), raws, True, errors, sections, latency)
+                errors.append(f"attempt {attempt}: empty notebook")
+                chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was empty. " + _FREE_FORMAT)]
+                continue
             block = extract_json_object(result.text)
             if block is None:
                 block = close_truncated_json(result.text)
@@ -113,7 +154,7 @@ class MemoryUpdater:
                     errors.extend(f"attempt {attempt}: {p}" for p in problems)
                 return UpdateResult(kind, self.updater, chat_to_log(chat), raws, True, errors, sections, latency)
             errors.append(f"attempt {attempt}: " + "; ".join(problems))
-            chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was invalid: " + "; ".join(problems) + ". " + _FORMAT)]
+            chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was invalid: " + "; ".join(problems) + ". " + self._format())]
         return UpdateResult(kind, self.updater, chat_to_log(chat), raws, False, errors, None, latency)
 
     def update(self, agent: str, memory: AgentMemory, *, episode_text: str, feedback_text: str | None, tags: list[str], success: bool | None,
@@ -124,15 +165,15 @@ class MemoryUpdater:
         ``outcome_images``: (path, caption) pairs shown after the episode (``feedback.outcome_as: image``): for Tx the
         source and the receiver's drawing, for Rx the true source. Captions say what each image is; no evaluator words.
         """
-        parts = ["Current notebook (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False)]
+        parts = [self._notebook(memory)]
         parts.append(("What happened in this episode:\n" + coach_view) if self.updater == "coach" and coach_view else ("What you did in this episode:\n" + episode_text))
         parts.append("Feedback:\n" + feedback_text if feedback_text else "No feedback was given for this episode.")
         if outcome_images:
             listing = "\n".join(f"Image {i}: {caption}." for i, (_, caption) in enumerate(outcome_images, 1))
             lesson = "how the receiver understood your words" if agent == "tx" else "what the transmitter's words meant"
             parts.append(f"After the episode you are shown these images:\n{listing}\nCompare them with the messages above and write, in your own words, what you learn about {lesson}.")
-        parts.append(_RULES.format(max_tokens=memory.max_tokens))
-        parts.append(_FORMAT)
+        parts.append(self._rules(memory))
+        parts.append(self._format())
         images = [image_path] if image_path is not None and (agent == "tx" or self.updater == "coach") else []
         if outcome_images:
             images = [p for p, _ in outcome_images]
@@ -152,7 +193,7 @@ class MemoryUpdater:
             body = ep["coach_view"] if self.updater == "coach" and ep.get("coach_view") else ep["episode_text"]
             blocks.append(f"Episode {k}:\n{body}\nFeedback: {ep['feedback_text'] or 'none'}")
         who = "What happened" if self.updater == "coach" else "What you did"
-        parts = ["Current notebook (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False),
+        parts = [self._notebook(memory),
                  f"{who} in the last {n} episodes (each one showed a DIFFERENT image):\n\n" + "\n\n".join(blocks)]
         images: list[Path] = []
         listing = []
@@ -167,8 +208,8 @@ class MemoryUpdater:
                          "Look for what holds across several episodes, not for what one image contained.")
         elif self.updater == "coach" or agent == "tx":
             images = [ep["image_path"] for ep in episodes if ep.get("image_path") is not None]
-        parts.append(_RULES.format(max_tokens=memory.max_tokens))
-        parts.append(_FORMAT)
+        parts.append(self._rules(memory))
+        parts.append(self._format())
         tags = sorted({t for ep in episodes for t in ep.get("tags") or []})
         successes = [ep.get("success") for ep in episodes]
         success = None if any(s is None for s in successes) else all(successes)
@@ -176,6 +217,14 @@ class MemoryUpdater:
         return self._run("update", agent, "\n\n".join(parts), images, hints, seed)
 
     def summarize(self, agent: str, memory: AgentMemory, seed: int | None = None) -> UpdateResult:
+        if self.notes_format == "free":
+            user = "\n\n".join([
+                f"This notebook is {memory.token_count()} tokens long; the limit is {memory.max_tokens}. Shorten it to well under the limit, "
+                "keeping what is still useful to you.",
+                self._notebook(memory, "Notebook"),
+                _FREE_FORMAT,
+            ])
+            return self._run("summarize", agent, user, [], {"current": memory.plain(), "max_tokens": memory.max_tokens}, seed)
         user = "\n\n".join([
             f"This notebook is {memory.token_count()} tokens long; the limit is {memory.max_tokens}. Compress it to well under the limit: "
             "merge duplicates, generalise repeated lessons into one rule, drop stale or minor items, and keep every convention that is still in use.",

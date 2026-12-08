@@ -89,10 +89,11 @@ def seed_everything(seed: int) -> None:
 
 
 def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none", outcome: str | None = None,
-                 reflect_every: int = 1) -> str:
+                 reflect_every: int = 1, notes_format: str = "sections") -> str:
     cid = f"{mode}__budget-{'inf' if budget is None else budget}__fb-{feedback_level}__mem-{memory_mode}"
     return (cid + ("__hist-on" if history else "") + (f"__outcome-{outcome}" if outcome else "")
-            + (f"__reflect-{reflect_every}" if reflect_every > 1 and memory_mode != "none" else ""))
+            + (f"__reflect-{reflect_every}" if reflect_every > 1 and memory_mode != "none" else "")
+            + (f"__notes-{notes_format}" if notes_format != "sections" and memory_mode != "none" else ""))
 
 
 def outcome_tag(cfg: dict[str, Any], memory_mode: str) -> str | None:
@@ -187,6 +188,8 @@ def validate(cfg: dict[str, Any]) -> None:
     for mode in cfg["memory"]["modes"]:
         if mode not in MEMORY_MODES:
             raise ValueError(f"unknown memory mode {mode!r}; choose from {MEMORY_MODES}")
+    if cfg["memory"].get("format", "sections") not in ("sections", "free"):
+        raise ValueError("memory.format must be 'sections' or 'free'")
     if cfg["memory"]["prune"] not in PRUNE_STRATEGIES:
         raise ValueError(f"memory.prune must be one of {PRUNE_STRATEGIES}")
     if cfg["memory"]["updater"] == "coach":
@@ -217,6 +220,7 @@ def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mod
         "tx_sees_reconstruction": cfg["feedback"]["tx_sees_reconstruction"], "outcome_as": cfg["feedback"].get("outcome_as", "text"),
         "coach_model_id": (cfg["coach"].get("backend") or {}).get("model_id", info["model_id"]) if level in LLM_COACH_LEVELS else None,
         "memory_mode": memory_mode, "memory_updater": cfg["memory"]["updater"] if memory_mode != "none" else None,
+        "memory_format": cfg["memory"].get("format", "sections") if memory_mode != "none" else None,
         "memory_max_tokens": cfg["memory"]["max_tokens"] if memory_mode != "none" else None, "memory_prune": cfg["memory"]["prune"] if memory_mode != "none" else None,
         "history": history,
     }
@@ -294,7 +298,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         "task": {"name": task.name, "stage": int(cfg["dataset"].get("stage", task.stage)), "error_tags": list(task.error_tags_vocabulary), "verifiable_tags": list(task.verifiable_tags)},
         "judge": judge.name if judge else None,
         "dataset": {"data_dir": _relative(Path(cfg["dataset"]["data_dir"])), "n_items": len(dataset), "item_ids": [i.item_id for i in dataset]},
-        "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm), int(cfg["memory"].get("reflect_every", 1))) for m, b, lv, mm, h in conditions],
+        "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections")) for m, b, lv, mm, h in conditions],
         "git_commit": _git_commit(),
         "python": sys.version,
         "platform": platform.platform(),
@@ -314,7 +318,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
     n_written = 0
     try:
         for mode, budget, level, memory_mode, history_on in conditions:
-            cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode), int(cfg["memory"].get("reflect_every", 1)))
+            cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections"))
             tx = build_tx(mode, backend, cfg["tx"], task.tx_system_prompt())
             rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]), task=task)
             channel = Channel(backend.tokenizer, budget, cfg["channel"]["noise"]["name"], cfg["channel"]["noise"].get("params"))
@@ -326,7 +330,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
             updater = None
             if memory_mode != "none":
                 updater = MemoryUpdater(mem_cfg["updater"], backend, coach_backend, _generation(mem_cfg["generation"], 0), int(mem_cfg["max_retries"]),
-                                        bool(fb_cfg["rx_sees_ground_truth"]), mem_cfg["prune"])
+                                        bool(fb_cfg["rx_sees_ground_truth"]), mem_cfg["prune"], mem_cfg.get("format", "sections"))
             summary = config_summary(cfg, task, info, mode=mode, budget=budget, level=level, memory_mode=memory_mode, history=bool(history_on))
             for seed in exp["seeds"]:
                 seed = int(seed)
@@ -342,7 +346,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                                 (live_dir / f"{agent}{suffix}").unlink(missing_ok=True)
                             logs.event(event="reset", run_id=run_id, condition_id=cond, seed=seed, agent=agent, path=_relative(live_dir / f"{agent}.json"), existed=existed, reason=memory_mode if memory_mode == "per_run" else "memory.reset")
                     for agent in ("tx", "rx"):
-                        start_mem = AgentMemory.load(agent, live_dir / f"{agent}.json", backend.tokenizer, int(mem_cfg["max_tokens"]))
+                        start_mem = AgentMemory.load(agent, live_dir / f"{agent}.json", backend.tokenizer, int(mem_cfg["max_tokens"]), mem_cfg.get("format", "sections"))
                         logs.event(event="load", run_id=run_id, condition_id=cond, seed=seed, agent=agent, path=_relative(start_mem.path), version=start_mem.version, token_count=start_mem.token_count())
                 order_rng = random.Random(stable_seed(seed, cond, "order"))
                 last_feedback: EpisodeFeedback | None = None
@@ -480,7 +484,7 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
     before: dict[str, dict[str, Any]] = {}
     if memory_mode != "none":
         for agent in ("tx", "rx"):
-            memories[agent] = AgentMemory.load(agent, live_dir / f"{agent}.json", tokenizer, int(mem_cfg["max_tokens"]))
+            memories[agent] = AgentMemory.load(agent, live_dir / f"{agent}.json", tokenizer, int(mem_cfg["max_tokens"]), mem_cfg.get("format", "sections"))
             before[agent] = memories[agent].state()
     show_last = bool(fb_cfg["show_last"]) and last_feedback is not None
     tx_ctx = AgentContext(memories["tx"].render() or None if memories else None, last_feedback.tx_text() if show_last else None)
