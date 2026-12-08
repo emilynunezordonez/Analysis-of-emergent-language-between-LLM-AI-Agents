@@ -560,3 +560,36 @@ def test_outcome_as_validation_and_text_warning(tmp_path):
     cfg = load_config("configs/stage1_outcome_qwen.yaml", ["backend.type=mock"])
     validate(cfg)
     assert cfg["experiment"]["rounds"] == 2 and cfg["feedback"]["outcome_as"] == "image"
+
+
+def test_reflect_every_5_rewrites_notes_once_per_5_episodes_with_all_image_pairs(tmp_path):
+    cfg = _cfg(tmp_path, "feedback.levels=[scores_only]", "memory.modes=[per_run]", "feedback.tx_sees_reconstruction=true",
+               "feedback.rx_sees_ground_truth=true", "feedback.outcome_as=image", "memory.reflect_every=5", "logging.save_images=0")
+    episodes = _episodes(run_experiment(cfg, MockBackend()))
+    assert len(episodes) == 10 and all(e["condition_id"].endswith("__outcome-image__reflect-5") for e in episodes)
+    for e in episodes:
+        reflected = e["episode_index"] in (4, 9)
+        for agent, per_episode in (("tx", 2), ("rx", 1)):
+            m = e["memory"][agent]
+            assert m["reflect_every"] == 5 and m["snapshot_path"]  # a snapshot after every episode, updated or not
+            if not reflected:
+                assert m["update"] is None and m["deferred"] and m["after"]["version"] == m["before"]["version"]
+                continue
+            assert len(m["batch_episode_ids"]) == 5 and m["update"]["parse_ok"]
+            user = m["update"]["prompt_messages"][1]
+            assert len(user["images"]) == 5 * per_episode and len(set(user["images"])) == 5 * per_episode  # every pair kept, none overwritten
+            assert "in the last 5 episodes" in user["content"]
+            assert f"Image {5 * per_episode}: episode 5" in user["content"]
+            assert "@ " not in user["content"].replace("You answered:", "").split("Image 1:")[1]  # no evaluator labels next to the images
+    assert episodes[-1]["memory"]["tx"]["after"]["version"] == 2
+
+
+def test_reflect_every_flushes_the_last_partial_batch_and_default_is_unchanged(tmp_path):
+    cfg = _cfg(tmp_path, "feedback.levels=[scores_only]", "memory.modes=[per_run]", "memory.reflect_every=4", "experiment.rounds=1")
+    episodes = _episodes(run_experiment(cfg, MockBackend()))  # 5 images: reflections after episodes 4 and 5
+    sizes = [len(e["memory"]["tx"]["batch_episode_ids"]) for e in episodes if e["memory"]["tx"]["update"] is not None]
+    assert sizes == [4, 1] and episodes[0]["condition_id"].endswith("__reflect-4")
+    cfg1 = _cfg(tmp_path / "one", "feedback.levels=[scores_only]", "memory.modes=[per_run]", "experiment.rounds=1")
+    one = _episodes(run_experiment(cfg1, MockBackend()))
+    assert all(e["memory"]["tx"]["update"] is not None and "reflect_every" not in e["memory"]["tx"] for e in one)
+    assert "__reflect" not in one[0]["condition_id"]

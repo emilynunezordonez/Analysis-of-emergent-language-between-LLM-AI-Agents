@@ -88,9 +88,11 @@ def seed_everything(seed: int) -> None:
         pass
 
 
-def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none", outcome: str | None = None) -> str:
+def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none", outcome: str | None = None,
+                 reflect_every: int = 1) -> str:
     cid = f"{mode}__budget-{'inf' if budget is None else budget}__fb-{feedback_level}__mem-{memory_mode}"
-    return cid + ("__hist-on" if history else "") + (f"__outcome-{outcome}" if outcome else "")
+    return (cid + ("__hist-on" if history else "") + (f"__outcome-{outcome}" if outcome else "")
+            + (f"__reflect-{reflect_every}" if reflect_every > 1 and memory_mode != "none" else ""))
 
 
 def outcome_tag(cfg: dict[str, Any], memory_mode: str) -> str | None:
@@ -292,7 +294,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         "task": {"name": task.name, "stage": int(cfg["dataset"].get("stage", task.stage)), "error_tags": list(task.error_tags_vocabulary), "verifiable_tags": list(task.verifiable_tags)},
         "judge": judge.name if judge else None,
         "dataset": {"data_dir": _relative(Path(cfg["dataset"]["data_dir"])), "n_items": len(dataset), "item_ids": [i.item_id for i in dataset]},
-        "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm)) for m, b, lv, mm, h in conditions],
+        "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm), int(cfg["memory"].get("reflect_every", 1))) for m, b, lv, mm, h in conditions],
         "git_commit": _git_commit(),
         "python": sys.version,
         "platform": platform.platform(),
@@ -312,7 +314,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
     n_written = 0
     try:
         for mode, budget, level, memory_mode, history_on in conditions:
-            cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode))
+            cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode), int(cfg["memory"].get("reflect_every", 1)))
             tx = build_tx(mode, backend, cfg["tx"], task.tx_system_prompt())
             rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]), task=task)
             channel = Channel(backend.tokenizer, budget, cfg["channel"]["noise"]["name"], cfg["channel"]["noise"].get("params"))
@@ -344,6 +346,8 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                         logs.event(event="load", run_id=run_id, condition_id=cond, seed=seed, agent=agent, path=_relative(start_mem.path), version=start_mem.version, token_count=start_mem.token_count())
                 order_rng = random.Random(stable_seed(seed, cond, "order"))
                 last_feedback: EpisodeFeedback | None = None
+                reflect_buffer: dict[str, list[dict[str, Any]]] = {"tx": [], "rx": []}  # episodes waiting for the next reflection
+                reflect_every = max(1, int(cfg["memory"].get("reflect_every", 1)))
                 episode_index = 0
                 for round_index in range(int(exp["rounds"])):
                     items = list(dataset)
@@ -357,6 +361,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                             run_id=run_id, cond=cond, mode=mode, budget=budget, level=level, memory_mode=memory_mode, seed=seed, round_index=round_index, episode_index=episode_index,
                             item=item, task=task, tx=tx, rx=rx, channel=channel, history=history, coach=coach, updater=updater, last_feedback=last_feedback, judge=judge,
                             cfg=cfg, info=info, summary=summary, image_dir=image_dir, tmp_dir=tmp_dir, live_dir=live_dir, snapshot_dir=game_dir / "snapshots", logs=logs, tokenizer=backend.tokenizer,
+                            reflect_buffer=reflect_buffer, reflect_now=(episode_index + 1) % reflect_every == 0 or episode_index == per_game - 1,
                         )
                         logs.episodes.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
                         logs.csv.writerow(flatten(record))
@@ -409,6 +414,33 @@ def _update_memory(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, f
     return entry
 
 
+def _update_memory_batch(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, episodes: list[dict[str, Any]], task: Task, rx_sees_ground_truth: bool,
+                         leak_policy: str, seed: int, run_id: str, episode_id: str, cond: str, logs: RunLogs) -> dict[str, Any]:
+    """One reflection over several buffered episodes (``memory.reflect_every`` > 1); same guard, logging and pruning as ``_update_memory``."""
+    plain = [{k: v for k, v in ep.items() if k not in ("item", "reconstruction", "received")} for ep in episodes]
+    result = updater.update_batch(agent, memory, plain, seed=seed)
+    entry: dict[str, Any] = {"update": result.as_log(), "batch_episode_ids": [ep["episode_id"] for ep in episodes], "leak_terms_found": [], "prune_events": []}
+    base = {"run_id": run_id, "condition_id": cond, "episode_id": episode_id, "agent": agent}
+    if result.parse_ok and result.sections is not None:
+        sections = result.sections
+        if agent == "rx" and not rx_sees_ground_truth and updater.updater == "coach":
+            terms = sorted({t for ep in episodes for t in task.leak_terms(ep["item"], ep["reconstruction"], ep["received"])})
+            sections, found = guard_leaks(sections, terms, leak_policy)
+            entry["leak_terms_found"] = found
+            if found:
+                logs.event(event="leak_redacted" if leak_policy == "redact" else "leak_flagged", **base, terms=found)
+        version_before = memory.version
+        memory.replace(sections)
+        logs.event(event="update", **base, updater=updater.updater, version_before=version_before, version_after=memory.version, token_count=memory.token_count(),
+                   batch_episode_ids=entry["batch_episode_ids"])
+    else:
+        logs.event(event="update_failed", **base, updater=updater.updater, errors=result.errors, raw_outputs=result.raw_outputs, version=memory.version,
+                   batch_episode_ids=entry["batch_episode_ids"])
+    if memory.token_count() > memory.max_tokens:
+        entry["prune_events"] = prune(memory, updater, agent, seed, base, logs)
+    return entry
+
+
 def prune(memory: AgentMemory, updater: MemoryUpdater, agent: str, seed: int, base: dict[str, Any], logs: RunLogs) -> list[dict[str, Any]]:
     """Bring a notebook back under ``max_tokens``. Every step is logged as a ``prune`` event."""
     events = []
@@ -433,7 +465,8 @@ def prune(memory: AgentMemory, updater: MemoryUpdater, agent: str, seed: int, ba
 def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level: str, memory_mode: str, seed: int, round_index: int, episode_index: int,
                 item: Item, task: Task, tx: Any, rx: RxAgent, channel: Channel, history: SharedMemory, coach: Coach | None, updater: MemoryUpdater | None,
                 last_feedback: EpisodeFeedback | None, judge: LLMJudge | None, cfg: dict[str, Any], info: dict[str, Any], summary: dict[str, Any],
-                image_dir: Path | None, tmp_dir: Path, live_dir: Path, snapshot_dir: Path, logs: RunLogs, tokenizer: Any) -> tuple[dict[str, Any], EpisodeFeedback]:
+                image_dir: Path | None, tmp_dir: Path, live_dir: Path, snapshot_dir: Path, logs: RunLogs, tokenizer: Any,
+                reflect_buffer: dict[str, list[dict[str, Any]]] | None = None, reflect_now: bool = True) -> tuple[dict[str, Any], EpisodeFeedback]:
     """One Tx -> channel -> Rx exchange plus feedback and memory. Rx only receives ``channel_out.received``."""
     started = _now()
     episode_seed = stable_seed(seed, cond, round_index, item.item_id)
@@ -513,6 +546,13 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
                 lines = [f"Ground truth: {task.describe_target(item)}", f"Transmitter sent: <<<{tx_out.message}>>>", *lines]
             return "\n".join(lines)
 
+        reflect_every = max(1, int(mem_cfg.get("reflect_every", 1)))
+        if reflect_every > 1 and recon_path is None and outcome_images["tx"]:
+            # the shared temp reconstruction is overwritten every episode: keep a copy until the reflection
+            kept = tmp_dir / "reflect" / f"{stem}_{item.item_id}_recon.png"
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(recon_for_agents, kept)
+            outcome_images["tx"] = [outcome_images["tx"][0], (kept, outcome_images["tx"][1][1])]
         for agent in ("tx", "rx"):
             if agent == "tx":
                 text = f"You sent: <<<{tx_out.message}>>>" + (f"\nThe channel cut it to: <<<{channel_out.received}>>>" if channel_out.received != tx_out.message else "")
@@ -520,12 +560,33 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
                 text = f"You received: <<<{channel_out.received}>>>\nYou answered: {task.describe_reconstruction(reconstruction)}" + ("" if rx_out.valid else " (your output was malformed)")
             memory = memories[agent]
             t0 = time.perf_counter()
-            entry = _update_memory(agent, memory=memory, updater=updater, feedback=feedback, level=level, episode_text=text, coach_view=coach_view(agent),
-                                   item=item, task=task, reconstruction=reconstruction, received=channel_out.received, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]),
-                                   leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs,
-                                   outcome_images=outcome_images[agent])
+            if reflect_every == 1:
+                entry = _update_memory(agent, memory=memory, updater=updater, feedback=feedback, level=level, episode_text=text, coach_view=coach_view(agent),
+                                       item=item, task=task, reconstruction=reconstruction, received=channel_out.received, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]),
+                                       leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs,
+                                       outcome_images=outcome_images[agent])
+                updated = True
+            else:
+                buffer = reflect_buffer[agent] if reflect_buffer is not None else []
+                buffer.append({
+                    "episode_id": episode_id, "episode_text": text, "coach_view": coach_view(agent),
+                    "feedback_text": feedback.tx_text() if agent == "tx" else feedback.rx_text(),
+                    "tags": feedback.tags() if level != "none" else [], "success": bool(feedback.scores.get("success")) if level != "none" else None,
+                    "image_path": item.image_path, "outcome_images": [(p, c.replace(" in this episode", "").replace("your answer)", "your answers)")) for p, c in outcome_images[agent]],
+                    "item": item, "reconstruction": reconstruction, "received": channel_out.received,
+                })
+                if reflect_now or reflect_buffer is None:
+                    entry = _update_memory_batch(agent, memory=memory, updater=updater, episodes=list(buffer), task=task, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]),
+                                                 leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs)
+                    buffer.clear()
+                    updated = True
+                else:
+                    entry = {"update": None, "deferred": True, "buffered_episode_ids": [ep["episode_id"] for ep in buffer], "leak_terms_found": [], "prune_events": []}
+                    updated = False
+                entry["reflect_every"] = reflect_every
             memory_seconds += time.perf_counter() - t0
-            memory.mark_updated(run_id, episode_id)
+            if updated:
+                memory.mark_updated(run_id, episode_id)
             memory.save()
             snapshot = memory.snapshot(snapshot_dir, episode_id, stem)
             after = memory.state()
@@ -647,7 +708,8 @@ def flatten(record: dict[str, Any]) -> dict[str, Any]:
 
 def failure_entry(record: dict[str, Any]) -> dict[str, Any] | None:
     coach = record["coach"]
-    mem_failures = {a: record["memory"][a]["update"]["errors"] for a in ("tx", "rx") if a in record["memory"] and not record["memory"][a]["update"]["parse_ok"]}
+    mem_failures = {a: record["memory"][a]["update"]["errors"] for a in ("tx", "rx")
+                    if a in record["memory"] and record["memory"][a]["update"] is not None and not record["memory"][a]["update"]["parse_ok"]}  # None = deferred (reflect_every > 1)
     if not (record["tx"]["errors"] or not record["rx"]["valid"] or (coach and not coach["parse_ok"]) or mem_failures):
         return None
     return {

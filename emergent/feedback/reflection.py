@@ -139,6 +139,42 @@ class MemoryUpdater:
         hints = {"current": memory.plain(), "tags": tags, "success": success, "episode_label": memory.version + 1}
         return self._run("update", agent, "\n\n".join(parts), images, hints, seed)
 
+    def update_batch(self, agent: str, memory: AgentMemory, episodes: Sequence[dict[str, Any]], *, seed: int | None = None) -> UpdateResult:
+        """Rewrite the notes once after several episodes (``memory.reflect_every`` > 1).
+
+        Each entry of ``episodes``: ``episode_text``, ``feedback_text``, ``coach_view``, ``tags``, ``success`` and
+        ``outcome_images`` ((path, caption) pairs). All outcome images are shown together, numbered by episode, so a
+        lesson has to hold across several different images instead of copying what one image contained.
+        """
+        n = len(episodes)
+        blocks = []
+        for k, ep in enumerate(episodes, 1):
+            body = ep["coach_view"] if self.updater == "coach" and ep.get("coach_view") else ep["episode_text"]
+            blocks.append(f"Episode {k}:\n{body}\nFeedback: {ep['feedback_text'] or 'none'}")
+        who = "What happened" if self.updater == "coach" else "What you did"
+        parts = ["Current notebook (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False),
+                 f"{who} in the last {n} episodes (each one showed a DIFFERENT image):\n\n" + "\n\n".join(blocks)]
+        images: list[Path] = []
+        listing = []
+        for k, ep in enumerate(episodes, 1):
+            for path, caption in ep.get("outcome_images") or ():
+                images.append(path)
+                listing.append(f"Image {len(images)}: episode {k}, {caption}.")
+        if listing:
+            lesson = "how the receiver understood your words" if agent == "tx" else "what the transmitter's words meant"
+            parts.append(f"After these {n} episodes you are shown these images:\n" + "\n".join(listing) +
+                         f"\nCompare them with the messages above and write, in your own words, what you learn about {lesson}. "
+                         "Look for what holds across several episodes, not for what one image contained.")
+        elif self.updater == "coach" or agent == "tx":
+            images = [ep["image_path"] for ep in episodes if ep.get("image_path") is not None]
+        parts.append(_RULES.format(max_tokens=memory.max_tokens))
+        parts.append(_FORMAT)
+        tags = sorted({t for ep in episodes for t in ep.get("tags") or []})
+        successes = [ep.get("success") for ep in episodes]
+        success = None if any(s is None for s in successes) else all(successes)
+        hints = {"current": memory.plain(), "tags": tags, "success": success, "episode_label": memory.version + 1, "batch_size": n}
+        return self._run("update", agent, "\n\n".join(parts), images, hints, seed)
+
     def summarize(self, agent: str, memory: AgentMemory, seed: int | None = None) -> UpdateResult:
         user = "\n\n".join([
             f"This notebook is {memory.token_count()} tokens long; the limit is {memory.max_tokens}. Compress it to well under the limit: "

@@ -147,3 +147,39 @@ The stage-1 images were regenerated with the same seed and radii of 14/32/60 px 
 - New `feedback.outcome_as: image`: while each agent rewrites its own notes after the episode, Tx sees the source next to the receiver's drawing, and Rx sees the true source. The images are shown only there, never at the start of the next episode, to avoid copying the previous image. The prompts only say what each image is and ask the agent to write, in its own words, what it learns.
 - New config `configs/stage1_outcome_qwen.yaml`: scores_only + per_run self-written memory + outcome images, 2 rounds (60 episodes), 3 seeds.
 - It is compared with "scores_only + per_run memory" from v2, which has the same setup without outcome images and 1 round.
+
+## Stage 1, outcome-image condition (T4, 2026-12-08, commit 716b73c)
+
+**Setup.** scores_only + per_run self-written memory + outcome images, 2 rounds (60 episodes), 3 seeds, 15–20 min per seed.
+
+**Reproducibility.** Re-running v2 on this commit gave all 360 episodes identical, word for word. The perception test gave 19/30 again.
+
+| | Success | 95% CI | Position acc. | Rx invalid | Off-grid words |
+|---|---|---|---|---|---|
+| v2 scores_only + memory (no images) | 35/90 (39%) | 29–49% | 0.71 | 9 | 13 |
+| outcome images, round 1 | 24/90 (27%) | 19–37% | 0.44 | 2 | 2 |
+| outcome images, round 2 | 17/90 (19%) | 12–28% | 0.32 | 1 | 1 |
+
+- Success by blocks of 10 episodes, 3 seeds pooled: 10, 7, 7, 5, 6, 6 (out of 30 each).
+- Same image in round 1 vs round 2: fail→ok once, ok→fail 8 times.
+
+**A degenerate convention fixed by the first success.**
+- Seed 0: the first image was medium and centred, and the first message succeeded. Tx then wrote `conventions: ["medium size", "centered"]` and described every later image as "medium size, centered". That is 9–10 of every 10 messages, for the whole game, although only 6 of the 30 images are medium and centred.
+- Seed 2 did the same. Seed 1 locked in on "large ... top right corner", then "large ... centered".
+- The Tx notes stopped changing between episodes 32 and 50.
+- Rx decoded faithfully. The collapse is in Tx: its notes override what it sees.
+- This is an instance of the open question on degenerate conventions. The convention did emerge (nobody gave the words), but Tx took the content of one image for a rule about the language.
+
+**What the Coach said in v2 (diagnostic), for reference.**
+- It named which attribute failed, but not how Rx read it. For example, "size was not specified correctly", without saying larger or smaller.
+- It gave Rx advice meant for Tx ("specify the position in the message").
+- It sometimes recommended the ambiguous wording itself ("use 'top center' instead of 'center'").
+- On successes it praised image content ("keep: small size, centered").
+- Its tags agreed with the evaluator in 153/180 episodes, and Rx feedback was redacted in 65.
+
+**Next: reflection every 5 episodes** (`memory.reflect_every: 5`, `configs/stage1_reflect5_qwen.yaml`).
+- Each agent rewrites its notes once per 5 episodes, seeing the 5 episodes together: Tx sees 5 source images and 5 drawings, Rx sees 5 true images.
+- Still no Coach and no evaluator words.
+- The only added instruction is to look for what holds across several episodes, not for what one image contained.
+- A snapshot is still written after every episode. Episodes without a reflection log `update: null, deferred: true`.
+- `reflect_every: 1` (the default) leaves every earlier condition unchanged.
