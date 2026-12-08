@@ -1,0 +1,42 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed1/ep0003",
+  "timestamp_utc": "2026-12-08T02:42:36.616959+00:00",
+  "version": 2,
+  "token_count": 95,
+  "content": {
+    "conventions": [
+      {
+        "text": "@top_left indicates an object located at the top left corner.",
+        "added_version": 2
+      },
+      {
+        "text": "@bottom_right indicates an object located at the bottom right corner.",
+        "added_version": 2
+      },
+      {
+        "text": "@size specifies the size of the object.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "@top_left correctly identifies objects in the top left corner.",
+        "added_version": 2
+      }
+    ],
+    "failed": [
+      {
+        "text": "@size should be clarified for accurate interpretation.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Clarify size explicitly to avoid misunderstandings.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- @top_left indicates an object located at the top left corner.\n- @bottom_right indicates an object located at the bottom right corner.\n- @size specifies the size of the object.\n\n## What worked\n- @top_left correctly identifies objects in the top left corner.\n\n## What failed\n- @size should be clarified for accurate interpretation.\n\n## Other notes\n- Clarify size explicitly to avoid misunderstandings."
+}

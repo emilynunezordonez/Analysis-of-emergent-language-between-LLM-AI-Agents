@@ -1,0 +1,50 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed1/ep0047",
+  "timestamp_utc": "2026-12-08T16:01:05.414090+00:00",
+  "version": 48,
+  "token_count": 73,
+  "content": {
+    "conventions": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "small",
+        "added_version": 3
+      },
+      {
+        "text": "centered",
+        "added_version": 29
+      }
+    ],
+    "worked": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "small",
+        "added_version": 3
+      },
+      {
+        "text": "centered",
+        "added_version": 29
+      }
+    ],
+    "failed": [
+      {
+        "text": "size_accuracy",
+        "added_version": 33
+      }
+    ],
+    "notes": [
+      {
+        "text": "The receiver correctly interpreted 'large', 'small', and 'centered' as referring to the size and position of the shape.",
+        "added_version": 29
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- large\n- small\n- centered\n\n## What worked\n- large\n- small\n- centered\n\n## What failed\n- size_accuracy\n\n## Other notes\n- The receiver correctly interpreted 'large', 'small', and 'centered' as referring to the size and position of the shape."
+}

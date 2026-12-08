@@ -1,0 +1,46 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0028",
+  "timestamp_utc": "2026-12-08T03:40:54.640542+00:00",
+  "version": 18,
+  "token_count": 122,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use 'shape', 'color', 'size', 'position' keywords for clarity.",
+        "added_version": 10
+      },
+      {
+        "text": "Be explicit about the size when describing shapes.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify the exact position relative to the image boundaries.",
+        "added_version": 15
+      }
+    ],
+    "worked": [
+      {
+        "text": "Communicate clearly to avoid misunderstandings.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify the exact size of the shape being described.",
+        "added_version": 7
+      }
+    ],
+    "failed": [
+      {
+        "text": "Misinterpretation of position due to lack of explicit clarification.",
+        "added_version": 15
+      }
+    ],
+    "notes": [
+      {
+        "text": "Next time, specify 'Small' as 'small' and 'Center-left' as 'center-left' to avoid confusion.",
+        "added_version": 18
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use 'shape', 'color', 'size', 'position' keywords for clarity.\n- Be explicit about the size when describing shapes.\n- Specify the exact position relative to the image boundaries.\n\n## What worked\n- Communicate clearly to avoid misunderstandings.\n- Specify the exact size of the shape being described.\n\n## What failed\n- Misinterpretation of position due to lack of explicit clarification.\n\n## Other notes\n- Next time, specify 'Small' as 'small' and 'Center-left' as 'center-left' to avoid confusion."
+}

@@ -1,0 +1,58 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed1/ep0029",
+  "timestamp_utc": "2026-12-08T03:00:05.412596+00:00",
+  "version": 17,
+  "token_count": 115,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use concise descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify color, size, and position accurately.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid redundant information.",
+        "added_version": 1
+      },
+      {
+        "text": "Focus on essential details for efficient communication.",
+        "added_version": 14
+      }
+    ],
+    "worked": [
+      {
+        "text": "Clear communication led to successful reconstructions.",
+        "added_version": 1
+      },
+      {
+        "text": "Effective use of agreed-upon terms helped achieve accuracy.",
+        "added_version": 1
+      },
+      {
+        "text": "Maintaining focus on essential details improved efficiency.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Size specification was crucial but often overlooked.",
+        "added_version": 15
+      },
+      {
+        "text": "Message should include size for accurate reconstructions.",
+        "added_version": 15
+      }
+    ],
+    "notes": [
+      {
+        "text": "Continued success suggests current methods are suitable for future tasks.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use concise descriptions.\n- Specify color, size, and position accurately.\n- Avoid redundant information.\n- Focus on essential details for efficient communication.\n\n## What worked\n- Clear communication led to successful reconstructions.\n- Effective use of agreed-upon terms helped achieve accuracy.\n- Maintaining focus on essential details improved efficiency.\n\n## What failed\n- Size specification was crucial but often overlooked.\n- Message should include size for accurate reconstructions.\n\n## Other notes\n- Continued success suggests current methods are suitable for future tasks."
+}

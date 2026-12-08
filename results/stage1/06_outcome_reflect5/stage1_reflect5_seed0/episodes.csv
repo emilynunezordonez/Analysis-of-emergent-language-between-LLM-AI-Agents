@@ -1,0 +1,355 @@
+run_id,episode_id,condition_id,dataset,stage,tx_mode,token_budget,feedback_level,memory_mode,memory_updater,history,seed,round,episode_index,image_id,source_label,tx_message,tx_token_count,tx_char_count,received_message,received_token_count,truncated,rx_valid,rx_attempts,rx_fallback,reconstruction_label,success,task_score,shape_accuracy,colour_accuracy,position_accuracy,size_accuracy,count_correct,ssim,mse,evaluator_tags,coach_tags,coach_assessment,coach_parse_ok,coach_hallucinated_tags,coach_missed_tags,coach_inflated,coach_consistent,coach_leak_terms,tx_memory_version,tx_memory_tokens,tx_memory_pruned,rx_memory_version,rx_memory_tokens,rx_memory_pruned,tx_latency,rx_latency,coach_latency,memory_latency,episode_wall_seconds
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0000,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,0,image_016,small red square @ centre,"Red square, medium size, centered",7,33,"Red square, medium size, centered",7,False,True,1,,1 shape(s): medium red square @ centre,False,0.75,1.0,1.0,1.0,0.0,True,0.950686028602666,0.023670517724553055,wrong_size,,,,,,,,,0,0,False,0,0,False,7.844120134999912,2.1600452079999286,0.0,0.0002924289999555185,10.316497229000106
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0001,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,1,image_012,small red square @ upper-right,"Red square, small size, positioned towards the right-center of the image.",15,73,"Red square, small size, positioned towards the right-center of the image.",15,False,True,3,choice,1 shape(s): small red square @ upper-right,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,0,0,False,0,0,False,2.7170765040000333,6.375292501000104,0.0,0.00017375099992023024,9.335095822000085
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0002,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,2,image_018,medium blue triangle @ upper-left,"Blue triangle, medium size, centered",7,36,"Blue triangle, medium size, centered",7,False,True,1,,1 shape(s): medium blue triangle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9394892554463278,0.024246444614150802,wrong_position,,,,,,,,,0,0,False,0,0,False,1.9877333879999242,1.984322203000147,0.0,0.00024153000003934721,4.141655884000102
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0003,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,3,image_011,medium red circle @ centre,"Shape: Circle
+Colour: Red
+Size: Large
+Position: Center",15,54,"Shape: Circle
+Colour: Red
+Size: Large
+Position: Center",15,False,True,1,,1 shape(s): large red circle @ centre,False,0.75,1.0,1.0,1.0,0.0,True,0.894082324912571,0.05730167884147122,wrong_size,,,,,,,,,0,0,False,0,0,False,2.6526246010000705,2.0443674289999763,0.0,0.0001623590001145203,4.9218452230002185
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0004,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,4,image_001,large yellow triangle @ upper-left,"shape: triangle
+color: yellow
+size: medium
+position: centered",15,61,"shape: triangle
+color: yellow
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium yellow triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9143630577048273,0.038786539431949256,wrong_position;wrong_size,,,,,,,,,1,58,False,1,100,False,2.467530350999823,1.8406806950001737,0.0,63.20333755399997,67.69607842599999
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0005,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,5,image_019,small yellow square @ upper-left,"shape=square
+color=yellow
+size=medium
+position=centered",15,55,"shape=square
+color=yellow
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium yellow square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9524184196578798,0.021101010391135627,wrong_position;wrong_size,,,,,,,,,1,58,False,1,100,False,2.779362681000066,2.1451025540000046,0.0,0.00016036699980759295,5.10379974600005
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0006,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,6,image_022,medium blue circle @ centre,"shape=circle, color=blue, size=medium, position=centered",15,56,"shape=circle, color=blue, size=medium, position=centered",15,False,True,1,,1 shape(s): medium blue circle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,1,58,False,1,100,False,2.757425344000012,2.0817617860000155,0.0,0.0001716140000098676,4.994374769999922
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0007,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,7,image_009,medium green triangle @ lower-left,"shape=triangle, color=green, size=medium, position=centered",15,59,"shape=triangle, color=green, size=medium, position=centered",15,False,True,1,,1 shape(s): medium green triangle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9355479679771204,0.027089245209674966,wrong_position,,,,,,,,,1,58,False,1,100,False,2.9127720279998357,2.4275295110001025,0.0,0.00022852100005366083,5.501069361999953
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0008,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,8,image_021,medium blue circle @ centre,"shape=circle, color=blue, size=medium, position=centered",15,56,"shape=circle, color=blue, size=medium, position=centered",15,False,True,1,,1 shape(s): medium blue circle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,1,58,False,1,100,False,2.74043212100014,2.0321645890001037,0.0,0.0001916969999911089,4.959989468999993
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0009,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,9,image_014,large red square @ lower-left,"shape=square
+color=red
+size=medium
+position=centered",15,52,"shape=square
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.837913064621277,0.12019922475730484,wrong_position;wrong_size,,,,,,,,,2,58,False,2,100,False,2.6934619640001074,2.053082657999994,0.0,65.42050769799994,70.33554894100007
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0010,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,10,image_004,large blue triangle @ lower-left,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,"shape: triangle
+color: blue
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium blue triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9002068839997256,0.05412706069330305,wrong_position;wrong_size,,,,,,,,,2,58,False,2,100,False,2.6831926259999364,2.046503896000104,0.0,0.00017594699988876528,4.906585770999982
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0011,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,11,image_029,medium red square @ lower-left,"shape: square
+color: red
+size: medium
+position: centered",15,56,"shape: square
+color: red
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9051199449762919,0.05909235630526719,wrong_position,,,,,,,,,2,58,False,2,100,False,2.9388179970001147,2.4618589990000146,0.0,0.00022348499987856485,5.557767471000034
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0012,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,12,image_002,small green square @ centre,"shape=square
+color=green
+size=medium
+position=centered",15,54,"shape=square
+color=green
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium green square @ centre,False,0.75,1.0,1.0,1.0,0.0,True,0.9506376518858066,0.02169190861087082,wrong_size,,,,,,,,,2,58,False,2,100,False,2.703918192999936,2.072213973999851,0.0,0.00021668499994120793,4.938341336000121
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0013,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,13,image_006,medium red triangle @ upper-left,"shape=triangle
+color=red
+size=medium
+position=centered",15,54,"shape=triangle
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red triangle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9365170162866483,0.029560167820319505,wrong_position,,,,,,,,,2,58,False,2,100,False,2.728608204000011,2.0693681929999457,0.0,0.0002984779998769227,4.967557236999937
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0014,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,14,image_028,small blue circle @ lower-right,"shape=circle, color=blue, size=medium, position=centered",15,56,"shape=circle, color=blue, size=medium, position=centered",15,False,True,1,,1 shape(s): medium blue circle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9506721778717018,0.022731759006451843,wrong_position;wrong_size,,,,,,,,,3,58,False,3,100,False,2.89560098700008,2.2016936319998877,0.0,65.42698589499992,70.71754160499995
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0015,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,15,image_013,medium red circle @ upper-left,"shape=red circle, color=red, size=medium, position=centered",16,59,"shape=red circle, color=red, size=medium, position=centered",16,False,True,1,,1 shape(s): medium red circle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9192500815910124,0.04623585170191954,wrong_position,,,,,,,,,3,58,False,3,100,False,2.9433938409999882,2.247377230999973,0.0,0.00016162600013558404,5.38686772799997
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0016,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,16,image_005,small red circle @ lower-right,"shape: circle
+color: red
+size: medium
+position: bottom-center",16,61,"shape: circle
+color: red
+size: medium
+position: bottom-center",16,False,False,3,empty,0 shape(s): (nothing),False,0.0,0.0,0.0,0.0,0.0,False,0.9876321200181256,0.004595605834820141,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,,,,,,,3,58,False,3,100,False,2.777339634999862,7.559236061000092,0.0,0.0002098350000778737,10.523373380000066
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0017,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,17,image_020,medium red circle @ lower-left,"shape=circle
+color=red
+size=medium
+position=centered",15,52,"shape=circle
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red circle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9192500815910124,0.04623585170191954,wrong_position,,,,,,,,,3,58,False,3,100,False,2.863703235999992,2.0670250440000473,0.0,0.0001829320003707835,5.1223422950001805
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0018,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,18,image_025,medium green triangle @ centre,"shape: triangle
+color: green
+size: medium
+position: centered",15,60,"shape: triangle
+color: green
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium green triangle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,3,58,False,3,100,False,2.7183205210001233,2.029217815000038,0.0,0.00019660599991766503,4.914955316000032
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0019,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,19,image_027,medium blue circle @ lower-left,"shape=circle
+color=blue
+size=medium
+position=center",14,51,"shape=circle
+color=blue
+size=medium
+position=center",14,False,True,1,,1 shape(s): medium blue circle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9256074441324892,0.03792451464731112,wrong_position,,,,,,,,,4,58,False,4,100,False,2.745337458999984,2.5361339529999896,0.0,65.86585490199991,71.30991448399982
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0020,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,20,image_024,small red circle @ centre,"shape=circle
+color=red
+size=medium
+position=centered",15,52,"shape=circle
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red circle @ centre,False,0.75,1.0,1.0,1.0,0.0,True,0.9570385220703884,0.018522320016139626,wrong_size,,,,,,,,,4,58,False,4,100,False,2.8786626940000133,2.4447361259999525,0.0,0.00024997800005621684,5.496191113999885
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0021,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,21,image_017,medium red circle @ centre,"shape: circle
+color: red
+size: medium
+position: centered",15,56,"shape: circle
+color: red
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium red circle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,4,58,False,4,100,False,2.731180462000111,2.073275936999835,0.0,0.0001607610001883586,4.9773148410001795
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0022,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,22,image_015,medium red square @ upper-right,"shape: square
+color: red
+size: medium
+position: centered",15,56,"shape: square
+color: red
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9051199449762919,0.05909235630526719,wrong_position,,,,,,,,,4,58,False,4,100,False,2.7049342590000833,2.0914398730001267,0.0,0.00023256400004356692,4.949636163999912
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0023,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,23,image_023,medium green triangle @ centre,"shape: triangle
+color: green
+size: medium
+position: centered",15,60,"shape: triangle
+color: green
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium green triangle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,4,58,False,4,100,False,2.9381756249999853,2.3248531339997953,0.0,0.00018045299998448172,5.418411857999899
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0024,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,24,image_007,large blue triangle @ lower-left,"shape: triangle  
+color: blue  
+size: medium  
+position: centered",15,65,"shape: triangle  
+color: blue  
+size: medium  
+position: centered",15,False,True,1,,1 shape(s): medium blue triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9002068839997256,0.05412706069330305,wrong_position;wrong_size,,,,,,,,,5,58,False,5,100,False,2.7208052449998377,2.0334191360000204,0.0,65.40432714299982,70.33523451099995
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0025,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,25,image_026,large yellow triangle @ upper-left,"shape: triangle
+color: gold
+size: medium
+position: centered",15,59,"shape: triangle
+color: gold
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium yellow triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9143630577048273,0.038786539431949256,wrong_position;wrong_size,,,,,,,,,5,58,False,5,100,False,2.7070533270000396,2.0223805220000486,0.0,0.00023670499990657845,4.889676372999929
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0026,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,26,image_010,large blue square @ upper-right,"shape: square
+color: blue
+size: medium
+position: centered",15,57,"shape: square
+color: blue
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium blue square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.8588545943665952,0.09859226319204151,wrong_position;wrong_size,,,,,,,,,5,58,False,5,100,False,2.6998852100000477,2.046252796999852,0.0,0.00018481699999028933,4.922832659999813
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0027,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,27,image_000,large yellow square @ lower-right,"shape=square
+color=yellow
+size=medium
+position=centered",15,55,"shape=square
+color=yellow
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium yellow square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.8874982571700861,0.07157516039504037,wrong_position;wrong_size,,,,,,,,,5,58,False,5,100,False,2.872754253000039,2.269763412999964,0.0,0.0001868240001385857,5.310026962000165
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0028,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,28,image_003,large red triangle @ lower-right,"shape: triangle
+color: red
+size: medium
+position: centered",15,58,"shape: triangle
+color: red
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium red triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.8910091432013424,0.06598926247441887,wrong_position;wrong_size,,,,,,,,,5,58,False,5,100,False,2.6973648149999008,2.0456030419998115,0.0,0.00017881600024338695,4.896033843000168
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0029,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,0,29,image_008,large red square @ upper-right,"shape=square
+color=red
+size=medium
+position=centered",15,52,"shape=square
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.837913064621277,0.12019922475730486,wrong_position;wrong_size,,,,,,,,,6,58,False,6,100,False,2.694189153000025,2.3134795080000004,0.0,65.78545996899993,70.99039994600003
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0030,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,30,image_003,large red triangle @ lower-right,"shape: triangle
+color: red
+size: medium
+position: centered",15,58,"shape: triangle
+color: red
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium red triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.8910091432013424,0.06598926247441887,wrong_position;wrong_size,,,,,,,,,6,58,False,6,100,False,2.7213725560000057,2.3440555399999994,0.0,0.0002477450000242243,5.277412398000024
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0031,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,31,image_025,medium green triangle @ centre,"shape: triangle
+color: green
+size: medium
+position: centered",15,60,"shape: triangle
+color: green
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium green triangle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,6,58,False,6,100,False,2.920258963000151,2.072316765000096,0.0,0.0002304829997683555,5.174987443999953
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0032,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,32,image_027,medium blue circle @ lower-left,"shape=circle
+color=blue
+size=medium
+position=centered",15,53,"shape=circle
+color=blue
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium blue circle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9256074441324892,0.03792451464731112,wrong_position,,,,,,,,,6,58,False,6,100,False,2.733575856000016,2.0560062559998187,0.0,0.00015853100012463983,4.938152887000115
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0033,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,33,image_017,medium red circle @ centre,"shape: circle
+color: red
+size: medium
+position: center",15,54,"shape: circle
+color: red
+size: medium
+position: center",15,False,True,1,,1 shape(s): medium red circle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,6,58,False,6,100,False,2.7812042640000527,2.4313241819997984,0.0,0.0002300439998634829,5.38774395900009
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0034,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,34,image_006,medium red triangle @ upper-left,"shape: triangle
+color: red
+size: medium
+position: centered",15,58,"shape: triangle
+color: red
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium red triangle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9365170162866483,0.029560167820319505,wrong_position,,,,,,,,,7,58,False,7,100,False,2.7435490620000564,2.0267253629999686,0.0,65.59332600900007,70.54443992999995
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0035,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,35,image_000,large yellow square @ lower-right,"shape=square, color=yellow, size=medium, position=centered",15,58,"shape=square, color=yellow, size=medium, position=centered",15,False,True,1,,1 shape(s): medium yellow square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.8874982571700861,0.07157516039504037,wrong_position;wrong_size,,,,,,,,,7,58,False,7,100,False,2.717074261000107,2.04733086300007,0.0,0.00020785700007763808,4.957364731000098
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0036,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,36,image_022,medium blue circle @ centre,"shape: circle
+color: blue
+size: medium
+position: center",15,55,"shape: circle
+color: blue
+size: medium
+position: center",15,False,True,1,,1 shape(s): medium blue circle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,7,58,False,7,100,False,2.709851114999992,2.0796655960000408,0.0,0.00017995799998971052,4.945924843000057
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0037,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,37,image_023,medium green triangle @ centre,"shape: triangle
+color: green
+size: medium
+position: center",15,58,"shape: triangle
+color: green
+size: medium
+position: center",15,False,True,1,,1 shape(s): medium green triangle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,7,58,False,7,100,False,2.888622972999883,2.455956487000094,0.0,0.0003098129998306831,5.522939274999999
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0038,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,38,image_015,medium red square @ upper-right,"shape: square
+color: red
+size: medium
+position: center",15,54,"shape: square
+color: red
+size: medium
+position: center",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9051199449762919,0.05909235630526719,wrong_position,,,,,,,,,7,58,False,7,100,False,2.7218921119999777,2.0356009410002116,0.0,0.00017984899977818714,4.951855398000134
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0039,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,39,image_011,medium red circle @ centre,"shape: circle
+color: red
+size: medium
+position: center",15,54,"shape: circle
+color: red
+size: medium
+position: center",15,False,True,1,,1 shape(s): medium red circle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,8,58,False,8,100,False,2.7055347310001707,2.038020992000156,0.0,65.65370925999991,70.558152178
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0040,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,40,image_001,large yellow triangle @ upper-left,"shape: triangle
+color: gold
+size: medium
+position: centered",15,59,"shape: triangle
+color: gold
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium yellow triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9143630577048273,0.038786539431949256,wrong_position;wrong_size,,,,,,,,,8,58,False,8,100,False,2.7076834530000724,2.041203597000049,0.0,0.00020635399982893432,4.907805260000032
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0041,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,41,image_002,small green square @ centre,"shape=square
+color=green
+size=medium
+position=centered",15,54,"shape=square
+color=green
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium green square @ centre,False,0.75,1.0,1.0,1.0,0.0,True,0.9506376518858066,0.02169190861087082,wrong_size,,,,,,,,,8,58,False,8,100,False,2.8923542980001002,2.3513528030000543,0.0,0.00018239399969388614,5.410908102000121
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0042,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,42,image_013,medium red circle @ upper-left,"shape=circle
+color=red
+size=medium
+position=centered",15,52,"shape=circle
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red circle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9192500815910124,0.04623585170191954,wrong_position,,,,,,,,,8,58,False,8,100,False,2.734508252999831,2.037242612,0.0,0.00015619999999216816,4.919176734000075
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0043,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,43,image_021,medium blue circle @ centre,"shape=circle
+color=blue
+size=medium
+position=centered",15,53,"shape=circle
+color=blue
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium blue circle @ centre,True,1.0,1.0,1.0,1.0,1.0,True,1.0,0.0,none,,,,,,,,,8,58,False,8,100,False,2.7225453349999498,2.249036165000007,0.0,0.00025959000026887225,5.155571158999919
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0044,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,44,image_026,large yellow triangle @ upper-left,"shape: triangle
+color: yellow
+size: medium
+position: centered",15,61,"shape: triangle
+color: yellow
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium yellow triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9143630577048273,0.038786539431949256,wrong_position;wrong_size,,,,,,,,,9,58,False,9,100,False,2.933206324999901,2.073979121000093,0.0,65.68259110400027,70.88430567800015
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0045,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,45,image_019,small yellow square @ upper-left,"shape=square
+color=yellow
+size=medium
+position=centered",15,55,"shape=square
+color=yellow
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium yellow square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9524184196578798,0.021101010391135627,wrong_position;wrong_size,,,,,,,,,9,58,False,9,100,False,2.868213332999858,2.0289759110000887,0.0,0.00017231300012099382,5.084051070999976
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0046,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,46,image_020,medium red circle @ lower-left,"shape: circle
+color: red
+size: medium
+position: bottom-center",16,61,"shape: circle
+color: red
+size: medium
+position: bottom-center",16,False,False,3,empty,0 shape(s): (nothing),False,0.0,0.0,0.0,0.0,0.0,False,0.9596250407955061,0.02311792585095977,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,,,,,,,9,58,False,9,100,False,2.760938324000108,7.68824150200021,0.0,0.0002955410000140546,10.627076837000004
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0047,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,47,image_007,large blue triangle @ lower-left,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,"shape: triangle
+color: blue
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium blue triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9002068839997256,0.05412706069330305,wrong_position;wrong_size,,,,,,,,,9,58,False,9,100,False,2.738423363000038,2.0390092650000042,0.0,0.00020376100019348087,4.957838476999996
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0048,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,48,image_012,small red square @ upper-right,"shape=square
+color=red
+size=medium
+position=centered",15,52,"shape=square
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9383024345928469,0.035435828248400046,wrong_position;wrong_size,,,,,,,,,9,58,False,9,100,False,2.714606103000051,2.0433193239998673,0.0,0.00018315699981030775,4.919666379000091
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0049,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,49,image_028,small blue circle @ lower-right,"shape: circle
+color: blue
+size: medium
+position: bottom right",16,61,"shape: circle
+color: blue
+size: medium
+position: bottom right",16,False,True,1,,1 shape(s): medium blue circle @ lower-right,False,0.75,1.0,1.0,1.0,0.0,True,0.9584036325846531,0.015192755640859283,wrong_size,,,,,,,,,10,58,False,10,100,False,2.9348797000000104,2.5329607759999817,0.0,65.4480246810001,71.09695112200006
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0050,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,50,image_004,large blue triangle @ lower-left,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,"shape: triangle
+color: blue
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium blue triangle @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.9002068839997256,0.05412706069330305,wrong_position;wrong_size,,,,,,,,,10,58,False,10,100,False,2.8852376029999505,2.475096327000074,0.0,0.0002558590001626726,5.551706143000047
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0051,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,51,image_009,medium green triangle @ lower-left,"shape: triangle
+color: green
+size: medium
+position: center",15,58,"shape: triangle
+color: green
+size: medium
+position: center",15,False,True,1,,1 shape(s): medium green triangle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9355479679771204,0.027089245209674966,wrong_position,,,,,,,,,10,58,False,10,100,False,2.7171728549999443,2.093642750999834,0.0,0.00017968699989978631,5.005037002000108
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0052,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,52,image_008,large red square @ upper-right,"shape=square
+color=red
+size=medium
+position=centered",15,52,"shape=square
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.837913064621277,0.12019922475730486,wrong_position;wrong_size,,,,,,,,,10,58,False,10,100,False,2.7134663819999787,2.0537862230000883,0.0,0.00021235600024738233,4.928939773000138
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0053,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,53,image_024,small red circle @ centre,"shape=circle, color=red, size=medium, position=centered",15,55,"shape=circle, color=red, size=medium, position=centered",15,False,True,1,,1 shape(s): medium red circle @ centre,False,0.75,1.0,1.0,1.0,0.0,True,0.9570385220703884,0.018522320016139626,wrong_size,,,,,,,,,10,58,False,10,100,False,2.893052042999898,2.2517736449999575,0.0,0.00024521299997104506,5.316483117999951
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0054,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,54,image_014,large red square @ lower-left,"shape=square
+color=red
+size=medium
+position=centered",15,52,"shape=square
+color=red
+size=medium
+position=centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.837913064621277,0.12019922475730484,wrong_position;wrong_size,,,,,,,,,11,58,False,11,100,False,2.724382182999989,2.056147772000031,0.0,65.56739954500017,70.52070222400016
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0055,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,55,image_010,large blue square @ upper-right,"shape: square
+color: blue
+size: medium
+position: center",15,55,"shape: square
+color: blue
+size: medium
+position: center",15,False,True,1,,1 shape(s): medium blue square @ centre,False,0.5,1.0,1.0,0.0,0.0,True,0.8588545943665952,0.09859226319204151,wrong_position;wrong_size,,,,,,,,,11,58,False,11,100,False,2.696847499999876,2.0352481740001167,0.0,0.00020357800030978979,4.915805094000007
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0056,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,56,image_018,medium blue triangle @ upper-left,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,"shape: triangle
+color: blue
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium blue triangle @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9394892554463278,0.024246444614150802,wrong_position,,,,,,,,,11,58,False,11,100,False,2.7074977140000556,2.278078774000278,0.0,0.00027535800018085865,5.178895008999916
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0057,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,57,image_016,small red square @ centre,"shape=square, color=red, size=medium, position=centered",15,55,"shape=square, color=red, size=medium, position=centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.75,1.0,1.0,1.0,0.0,True,0.950686028602666,0.023670517724553055,wrong_size,,,,,,,,,11,58,False,11,100,False,2.9477349779999713,2.0488780009995935,0.0,0.00019971600022472558,5.162104272000306
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0058,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,58,image_005,small red circle @ lower-right,"- shape: circle
+- color: red
+- size: medium
+- position: bottom-center",20,69,"- shape: circle
+- color: red
+- size: medium
+- position: bottom-center",20,False,False,3,empty,0 shape(s): (nothing),False,0.0,0.0,0.0,0.0,0.0,False,0.9876321200181256,0.004595605834820141,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,,,,,,,11,58,False,11,100,False,2.9980053170002066,7.686449547000848,0.0,0.00028321900026639923,10.877792334000333
+stage1-reflect5-qwen-20261208T191907Z,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0059,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,shapes,1,llm_free,,scores_only,per_run,self,False,0,1,59,image_029,medium red square @ lower-left,"shape: square
+color: red
+size: medium
+position: centered",15,56,"shape: square
+color: red
+size: medium
+position: centered",15,False,True,1,,1 shape(s): medium red square @ centre,False,0.75,1.0,1.0,0.0,1.0,True,0.9051199449762919,0.05909235630526719,wrong_position,,,,,,,,,12,58,False,12,100,False,2.7468844990003163,2.0720654470001136,0.0,65.2178482309996,70.21660702700001

@@ -1,0 +1,38 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed2/ep0002",
+  "timestamp_utc": "2026-12-08T16:07:32.719429+00:00",
+  "version": 3,
+  "token_count": 49,
+  "content": {
+    "conventions": [
+      {
+        "text": "medium size",
+        "added_version": 1
+      },
+      {
+        "text": "centered",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Green triangle",
+        "added_version": 2
+      }
+    ],
+    "failed": [
+      {
+        "text": "Yellow triangle",
+        "added_version": 3
+      }
+    ],
+    "notes": [
+      {
+        "text": "Sender should be more specific about the color.",
+        "added_version": 3
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- medium size\n- centered\n\n## What worked\n- Green triangle\n\n## What failed\n- Yellow triangle\n\n## Other notes\n- Sender should be more specific about the color."
+}

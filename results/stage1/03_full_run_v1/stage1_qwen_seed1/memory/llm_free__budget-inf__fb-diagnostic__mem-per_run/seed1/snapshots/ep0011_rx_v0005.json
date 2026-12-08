@@ -1,0 +1,53 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed1/ep0011",
+  "timestamp_utc": "2026-12-08T02:48:19.533829+00:00",
+  "version": 5,
+  "token_count": 122,
+  "content": {
+    "conventions": [
+      {
+        "text": "@top_left for objects at the top left corner.",
+        "added_version": 4
+      },
+      {
+        "text": "@bottom_right for objects at the bottom right corner.",
+        "added_version": 4
+      },
+      {
+        "text": "@size for specifying the size of an object.",
+        "added_version": 4
+      },
+      {
+        "text": "@position for indicating the exact location of an object.",
+        "added_version": 4
+      },
+      {
+        "text": "@shape for specifying the shape of an object.",
+        "added_version": 5
+      }
+    ],
+    "worked": [
+      {
+        "text": "@size accurately clarifies the size of the object.",
+        "added_version": 4
+      },
+      {
+        "text": "@position precisely specifies the exact location of the object.",
+        "added_version": 4
+      },
+      {
+        "text": "@shape correctly identifies the shape of the object.",
+        "added_version": 5
+      }
+    ],
+    "failed": [],
+    "notes": [
+      {
+        "text": "Always use @position for accurate placement.",
+        "added_version": 4
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- @top_left for objects at the top left corner.\n- @bottom_right for objects at the bottom right corner.\n- @size for specifying the size of an object.\n- @position for indicating the exact location of an object.\n- @shape for specifying the shape of an object.\n\n## What worked\n- @size accurately clarifies the size of the object.\n- @position precisely specifies the exact location of the object.\n- @shape correctly identifies the shape of the object.\n\n## Other notes\n- Always use @position for accurate placement."
+}

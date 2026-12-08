@@ -1,0 +1,54 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed1/ep0004",
+  "timestamp_utc": "2026-12-08T11:25:40.652890+00:00",
+  "version": 5,
+  "token_count": 111,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use concise descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify color, size, and position accurately.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid redundant information.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Clear communication led to successful reconstructions.",
+        "added_version": 1
+      },
+      {
+        "text": "Effective use of agreed-upon terms helped achieve accuracy.",
+        "added_version": 1
+      },
+      {
+        "text": "Maintaining focus on essential details improved efficiency.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Size and position specifications were crucial but not always included.",
+        "added_version": 4
+      },
+      {
+        "text": "Color, shape, and position were consistently described accurately.",
+        "added_version": 4
+      }
+    ],
+    "notes": [
+      {
+        "text": "Continued success suggests current methods are suitable for future tasks.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use concise descriptions.\n- Specify color, size, and position accurately.\n- Avoid redundant information.\n\n## What worked\n- Clear communication led to successful reconstructions.\n- Effective use of agreed-upon terms helped achieve accuracy.\n- Maintaining focus on essential details improved efficiency.\n\n## What failed\n- Size and position specifications were crucial but not always included.\n- Color, shape, and position were consistently described accurately.\n\n## Other notes\n- Continued success suggests current methods are suitable for future tasks."
+}

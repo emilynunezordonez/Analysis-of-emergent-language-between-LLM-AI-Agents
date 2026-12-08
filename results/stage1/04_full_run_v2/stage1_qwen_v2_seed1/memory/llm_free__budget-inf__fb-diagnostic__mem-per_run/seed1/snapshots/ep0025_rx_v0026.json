@@ -1,0 +1,58 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed1/ep0025",
+  "timestamp_utc": "2026-12-08T11:39:05.946173+00:00",
+  "version": 26,
+  "token_count": 188,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use 'shape(s)' to indicate number of shapes.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify 'size', 'color', 'position' of each shape.",
+        "added_version": 1
+      },
+      {
+        "text": "Shapes can be described as 'small', 'medium', 'large'.",
+        "added_version": 1
+      },
+      {
+        "text": "Colors can be described as 'red', 'blue', 'green', etc.",
+        "added_version": 1
+      },
+      {
+        "text": "Positions can be described as 'top left', 'center', 'bottom right', etc.",
+        "added_version": 25
+      },
+      {
+        "text": "Be explicit about the exact size and position when describing shapes.",
+        "added_version": 12
+      }
+    ],
+    "worked": [
+      {
+        "text": "Correctly interpreted shapes, colors, sizes, and positions based on descriptions provided.",
+        "added_version": 1
+      },
+      {
+        "text": "Accurately reconstructed images without misinterpretation.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Failed to specify the exact location when the position was given as 'center'.",
+        "added_version": 26
+      }
+    ],
+    "notes": [
+      {
+        "text": "Clearly specify the exact position using cardinal directions like 'top left', 'center', 'bottom right', etc., to avoid misinterpretation.",
+        "added_version": 25
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use 'shape(s)' to indicate number of shapes.\n- Specify 'size', 'color', 'position' of each shape.\n- Shapes can be described as 'small', 'medium', 'large'.\n- Colors can be described as 'red', 'blue', 'green', etc.\n- Positions can be described as 'top left', 'center', 'bottom right', etc.\n- Be explicit about the exact size and position when describing shapes.\n\n## What worked\n- Correctly interpreted shapes, colors, sizes, and positions based on descriptions provided.\n- Accurately reconstructed images without misinterpretation.\n\n## What failed\n- Failed to specify the exact location when the position was given as 'center'.\n\n## Other notes\n- Clearly specify the exact position using cardinal directions like 'top left', 'center', 'bottom right', etc., to avoid misinterpretation."
+}

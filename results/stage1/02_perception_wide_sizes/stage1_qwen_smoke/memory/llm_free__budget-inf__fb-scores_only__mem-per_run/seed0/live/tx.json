@@ -1,0 +1,67 @@
+{
+  "agent": "tx",
+  "version": 3,
+  "updated_utc": "2026-12-07T23:56:32.019999+00:00",
+  "last_episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0002",
+  "token_count": 97,
+  "max_tokens": 400,
+  "sections": {
+    "conventions": [
+      {
+        "text": "Use concise descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Focus on key features like shape, color, size, and position.",
+        "added_version": 1
+      },
+      {
+        "text": "Communicate effectively to achieve successful reconstructions.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Be specific about the size and position of elements.",
+        "added_version": 1
+      },
+      {
+        "text": "Use clear language for accurate reconstructions.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Avoid ambiguous descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Ensure all features are accurately conveyed.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Communicate effectively to achieve successful reconstructions.",
+        "added_version": 1
+      }
+    ]
+  },
+  "history": [
+    {
+      "run_id": "stage1-qwen-20261207T235522Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0000",
+      "version": 1
+    },
+    {
+      "run_id": "stage1-qwen-20261207T235522Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0001",
+      "version": 2
+    },
+    {
+      "run_id": "stage1-qwen-20261207T235522Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0002",
+      "version": 3
+    }
+  ]
+}

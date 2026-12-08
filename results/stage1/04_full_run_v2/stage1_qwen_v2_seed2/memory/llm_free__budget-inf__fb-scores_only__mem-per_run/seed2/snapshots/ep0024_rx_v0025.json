@@ -1,0 +1,38 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0024",
+  "timestamp_utc": "2026-12-08T11:53:19.315228+00:00",
+  "version": 25,
+  "token_count": 67,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use concise descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Shapes should be described by their basic form only.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "No specific lessons noted.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Shape descriptions should be clear and unambiguous.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Improvement needed in clarity and precision of shape descriptions.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use concise descriptions.\n- Shapes should be described by their basic form only.\n\n## What worked\n- No specific lessons noted.\n\n## What failed\n- Shape descriptions should be clear and unambiguous.\n\n## Other notes\n- Improvement needed in clarity and precision of shape descriptions."
+}

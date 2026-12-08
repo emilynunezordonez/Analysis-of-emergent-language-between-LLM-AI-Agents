@@ -1,0 +1,190 @@
+condition_id,seed,episode_index,round,image_id,success,task_score,shape_accuracy,colour_accuracy,position_accuracy,size_accuracy,count_correct,ssim,rx_valid,rx_attempts,evaluator_tags,coach_tags,coach_consistent,tx_message,reconstruction
+llm_free__budget-inf__fb-none__mem-none,1,0,0,image_003,False,0.0,0.0,0.0,0.0,0.0,False,0.923,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"Red Triangle, Large, Bottom Center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-none__mem-none,1,1,0,image_022,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Blue circle, medium size, centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,2,0,image_008,False,0.75,1.0,1.0,1.0,0.0,True,0.885,True,1,wrong_size,,,"Red square, 100x100 px, top right corner",1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-none__mem-none,1,3,0,image_018,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Blue triangle, medium size, centered top.",1 shape(s): medium blue triangle @ upper-left
+llm_free__budget-inf__fb-none__mem-none,1,4,0,image_001,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Triangle, Yellow, Large, Top Left Quarter",1 shape(s): large yellow triangle @ upper-left
+llm_free__budget-inf__fb-none__mem-none,1,5,0,image_000,False,0.75,1.0,1.0,1.0,0.0,True,0.915,True,1,wrong_size,,,"Yellow square, medium size, bottom right corner.",1 shape(s): medium yellow square @ lower-right
+llm_free__budget-inf__fb-none__mem-none,1,6,0,image_014,False,0.75,1.0,1.0,1.0,0.0,True,0.871,True,1,wrong_size,,,"Shape: Square
+Color: Red
+Size: Small
+Position: Bottom left corner",1 shape(s): small red square @ lower-left
+llm_free__budget-inf__fb-none__mem-none,1,7,0,image_004,False,0.75,1.0,1.0,1.0,0.0,True,0.924,True,1,wrong_size,,,"Blue triangle, medium size, bottom left corner",1 shape(s): medium blue triangle @ lower-left
+llm_free__budget-inf__fb-none__mem-none,1,8,0,image_012,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"Red square, medium size, top right corner",1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-none__mem-none,1,9,0,image_010,False,0.75,1.0,1.0,0.0,1.0,True,0.811,True,1,wrong_position,,,"Blue square, large, centered",1 shape(s): large blue square @ centre
+llm_free__budget-inf__fb-none__mem-none,1,10,0,image_006,False,0.5,1.0,1.0,0.0,0.0,True,0.885,True,1,wrong_position;wrong_size,,,"Red triangle, large, centered",1 shape(s): large red triangle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,11,0,image_024,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"Single red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,12,0,image_009,False,0.0,0.0,0.0,0.0,0.0,False,0.968,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"Green triangle, medium size, bottom center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-none__mem-none,1,13,0,image_021,False,0.75,1.0,1.0,1.0,0.0,True,0.958,True,1,wrong_size,,,"Shape: Circle
+Color: Blue
+Size: Small
+Position: Center",1 shape(s): small blue circle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,14,0,image_011,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,15,0,image_015,False,0.75,1.0,1.0,1.0,0.0,True,0.885,True,1,wrong_size,,,"Red square, large, positioned at center-right of the screen.",1 shape(s): large red square @ upper-right
+llm_free__budget-inf__fb-none__mem-none,1,16,0,image_029,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"Red square, small, bottom left corner",1 shape(s): small red square @ lower-left
+llm_free__budget-inf__fb-none__mem-none,1,17,0,image_023,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Green triangle, medium size, centered.",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,18,0,image_028,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"1 blue circle, small, bottom right",1 shape(s): small blue circle @ lower-right
+llm_free__budget-inf__fb-none__mem-none,1,19,0,image_026,False,0.75,1.0,1.0,1.0,0.0,True,0.931,True,1,wrong_size,,,"Triangle: Yellow, Medium, Top Left Corner",1 shape(s): medium yellow triangle @ upper-left
+llm_free__budget-inf__fb-none__mem-none,1,20,0,image_005,False,0.0,0.0,0.0,0.0,0.0,False,0.988,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,Single red circle at bottom-center,0 shape(s): (nothing)
+llm_free__budget-inf__fb-none__mem-none,1,21,0,image_020,False,0.0,0.0,0.0,0.0,0.0,False,0.96,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"Red circle, small, bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-none__mem-none,1,22,0,image_027,False,0.0,0.0,0.0,0.0,0.0,False,0.963,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"Blue circle, small, bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-none__mem-none,1,23,0,image_013,False,0.75,1.0,1.0,1.0,0.0,True,0.896,True,1,wrong_size,,,"Red Circle, Large, Top Left Corner",1 shape(s): large red circle @ upper-left
+llm_free__budget-inf__fb-none__mem-none,1,24,0,image_016,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Red square, small, centered",1 shape(s): small red square @ centre
+llm_free__budget-inf__fb-none__mem-none,1,25,0,image_025,False,0.75,1.0,1.0,1.0,0.0,True,0.963,True,1,wrong_size,,,"Shape: Triangle
+Color: Green
+Size: Small
+Position: Center",1 shape(s): small green triangle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,26,0,image_002,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"Green square, medium size, centered.",1 shape(s): medium green square @ centre
+llm_free__budget-inf__fb-none__mem-none,1,27,0,image_017,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"Shape: Circle
+Color: Red
+Size: Small
+Position: Center",1 shape(s): small red circle @ centre
+llm_free__budget-inf__fb-none__mem-none,1,28,0,image_019,False,0.75,1.0,1.0,1.0,0.0,True,0.96,True,1,wrong_size,,,"100x100 yellow square, top left corner",1 shape(s): medium yellow square @ upper-left
+llm_free__budget-inf__fb-none__mem-none,1,29,0,image_007,False,0.75,1.0,1.0,1.0,0.0,True,0.924,True,1,wrong_size,,,"Blue triangle, medium size, bottom left corner",1 shape(s): medium blue triangle @ lower-left
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,0,0,image_007,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"Blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,1,0,image_025,False,0.75,1.0,1.0,1.0,0.0,True,0.963,True,1,wrong_size,,,"Shape: Triangle
+Color: Green
+Size: Small
+Position: Center",1 shape(s): small green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,2,0,image_027,False,0.75,1.0,1.0,1.0,0.0,True,0.903,True,1,wrong_size,,,1 large blue circle at bottom left,1 shape(s): large blue circle @ lower-left
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,3,0,image_018,False,0.5,1.0,1.0,0.0,0.0,True,0.959,True,1,wrong_position;wrong_size,,,"Blue triangle, small, centered",1 shape(s): small blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,4,0,image_019,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"SHAPE: Square
+COLOUR: Yellow
+SIZE: Small
+POSITION: Top left",1 shape(s): small yellow square @ upper-left
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,5,0,image_026,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Yellow triangle, large size, positioned top-left corner of the screen.",1 shape(s): large yellow triangle @ upper-left
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,6,0,image_002,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Green square, small, center",1 shape(s): small green square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,7,0,image_003,False,0.75,1.0,1.0,1.0,0.0,True,0.922,True,1,wrong_size,,,"Red triangle, medium size, positioned at the bottom right corner.",1 shape(s): medium red triangle @ lower-right
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,8,0,image_010,False,0.75,1.0,1.0,1.0,0.0,True,0.896,True,1,wrong_size,,,"Blue square, medium size, top right corner of the image",1 shape(s): medium blue square @ upper-right
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,9,0,image_024,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"1 red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,10,0,image_004,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"Blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,11,0,image_022,False,0.75,1.0,1.0,1.0,0.0,True,0.958,True,1,wrong_size,,,"Blue circle, small, centered",1 shape(s): small blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,12,0,image_005,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"1 red circle, medium size, bottom right corner",1 shape(s): medium red circle @ lower-right
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,13,0,image_015,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,3,none,,,"Red square, medium size, right-center.",1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,14,0,image_021,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Blue circle, size medium, centered.",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,15,0,image_023,False,0.75,1.0,1.0,1.0,0.0,True,0.963,True,1,wrong_size,,,"green triangle, small, centered",1 shape(s): small green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,16,0,image_006,False,0.5,1.0,1.0,0.0,0.0,True,0.958,True,1,wrong_position;wrong_size,,,"Red triangle, small size, centered.",1 shape(s): small red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,17,0,image_014,False,0.75,1.0,1.0,1.0,0.0,True,0.885,True,1,wrong_size,,,"red square, size medium, bottom left corner",1 shape(s): medium red square @ lower-left
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,18,0,image_017,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Red circle, medium size, centered.",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,19,0,image_008,False,0.75,1.0,1.0,0.0,1.0,True,0.783,True,1,wrong_position,,,"Large red square, centered.",1 shape(s): large red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,20,0,image_013,False,0.0,0.0,0.0,0.0,0.0,False,0.96,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"Red circle, medium size, positioned top-center.",0 shape(s): (nothing)
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,21,0,image_028,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"1 small blue circle, bottom right corner",1 shape(s): small blue circle @ lower-right
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,22,0,image_000,False,0.75,1.0,1.0,1.0,0.0,True,0.911,True,1,wrong_size,,,"1x1 yellow square, bottom right corner",1 shape(s): small yellow square @ lower-right
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,23,0,image_009,False,0.0,0.0,0.0,0.0,0.0,False,0.968,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"green triangle, small, bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,24,0,image_001,False,0.75,1.0,1.0,1.0,0.0,True,0.931,True,1,wrong_size,,,"Triangle: Yellow, Medium, Top-left",1 shape(s): medium yellow triangle @ upper-left
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,25,0,image_020,False,0.0,0.0,0.0,0.0,0.0,False,0.96,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,Small red circle at bottom-center,0 shape(s): (nothing)
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,26,0,image_012,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,3,wrong_size,,,"Red square, medium size, right side of center",1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,27,0,image_029,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"Shape: Square
+Color: Red
+Size: Small
+Position: Bottom left",1 shape(s): small red square @ lower-left
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,28,0,image_011,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"- Shape: Circle
+- Color: Red
+- Size: Medium
+- Position: Center of the screen",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run,1,29,0,image_016,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Red Square, small, centered",1 shape(s): small red square @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,0,0,image_000,False,0.75,1.0,1.0,1.0,0.0,True,0.915,True,1,wrong_size,wrong_size,True,"Yellow square, medium size, bottom right",1 shape(s): medium yellow square @ lower-right
+llm_free__budget-inf__fb-diagnostic__mem-none,1,1,0,image_005,False,0.0,0.0,0.0,0.0,0.0,False,0.988,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,"Single red circle, small, bottom center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-none,1,2,0,image_013,False,0.0,0.0,0.0,0.0,0.0,False,0.96,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,Single red circle at top center.,0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-none,1,3,0,image_025,False,0.75,1.0,1.0,1.0,0.0,True,0.913,True,1,wrong_size,wrong_size,True,"green triangle, large, centered",1 shape(s): large green triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,4,0,image_029,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,wrong_size,True,"Red square, small, bottom-left",1 shape(s): small red square @ lower-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,5,0,image_027,False,0.0,0.0,0.0,0.0,0.0,False,0.963,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,"1 blue circle, small, bottom center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-none,1,6,0,image_018,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Blue triangle, medium size, top left corner.",1 shape(s): medium blue triangle @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,7,0,image_001,False,0.75,1.0,1.0,1.0,0.0,True,0.931,True,1,wrong_size,wrong_size,True,"Yellow triangle, medium size, top left corner.",1 shape(s): medium yellow triangle @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,8,0,image_021,False,0.75,1.0,1.0,1.0,0.0,True,0.958,True,1,wrong_size,wrong_size,True,"SHAPE: Circle
+COLOUR: Blue
+SIZE: Small
+POSITION: Center",1 shape(s): small blue circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,9,0,image_024,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"SHAPE: Circle
+COLOUR: Red
+SIZE: Small
+POSITION: Center",1 shape(s): small red circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,10,0,image_022,False,0.75,1.0,1.0,1.0,0.0,True,0.958,True,1,wrong_size,wrong_size,True,"SHAPE: Circle  
+COLOUR: Blue  
+SIZE: Small  
+POSITION: Center",1 shape(s): small blue circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,11,0,image_011,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,wrong_size,True,"SHAPE: Circle
+COLOUR: Red
+SIZE: Small
+POSITION: Center",1 shape(s): small red circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,12,0,image_009,False,0.5,1.0,1.0,0.0,0.0,True,0.957,True,1,wrong_position;wrong_size,wrong_position;wrong_size,True,"SHAPE: Triangle
+COLOUR: Green
+SIZE: Small
+POSITION: Center",1 shape(s): small green triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,13,0,image_020,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,wrong_size,True,"SHAPE: Circle
+COLOUR: Red
+SIZE: Small
+POSITION: Bottom-left",1 shape(s): small red circle @ lower-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,14,0,image_003,False,0.5,1.0,1.0,0.0,0.0,True,0.912,True,3,wrong_position;wrong_size,wrong_shape;wrong_position,False,"SHAPE: Triangle
+COLOUR: Red
+SIZE: Small
+POSITION: Center-bottom",1 shape(s): small red triangle @ lower-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,15,0,image_017,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,3,wrong_position,wrong_position,True,"SHAPE: Circle  
+COLOUR: Red  
+SIZE: Medium  
+POSITION: Center-top",1 shape(s): medium red circle @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,16,0,image_014,False,0.75,1.0,1.0,1.0,0.0,True,0.871,True,1,wrong_size,wrong_size,True,"SHAPE: Square
+COLOUR: Red
+SIZE: Small
+POSITION: Bottom-left",1 shape(s): small red square @ lower-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,17,0,image_008,False,0.75,1.0,1.0,1.0,0.0,True,0.885,True,1,wrong_size,wrong_size,True,"SHAPE: Square
+COLOUR: Red
+SIZE: Medium
+POSITION: Top-right",1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-diagnostic__mem-none,1,18,0,image_002,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"SHAPE: Square
+COLOUR: Green
+SIZE: Small
+POSITION: Center",1 shape(s): small green square @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,19,0,image_007,False,0.0,0.0,0.0,0.0,0.0,False,0.93,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,"SHAPE: Triangle  
+COLOUR: Blue  
+SIZE: Medium  
+POSITION: Bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-none,1,20,0,image_004,False,0.75,1.0,1.0,1.0,0.0,True,0.924,True,1,wrong_size,wrong_size,True,"Blue triangle, medium size, bottom-left position",1 shape(s): medium blue triangle @ lower-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,21,0,image_012,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,wrong_size,True,"red square, medium size, top right corner",1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-diagnostic__mem-none,1,22,0,image_019,False,0.75,1.0,0.0,1.0,1.0,True,0.996,True,1,wrong_colour,wrong_colour,True,"🟠 1x1 square, top left corner, red",1 shape(s): small red square @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,23,0,image_015,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Red Square, positioned near the top right corner, size medium, solid color.",1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-diagnostic__mem-none,1,24,0,image_010,False,0.75,1.0,1.0,0.0,1.0,True,0.811,True,1,wrong_position,wrong_position,True,"Blue square, large, centered",1 shape(s): large blue square @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,25,0,image_023,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Green triangle, size medium, centered.",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-none,1,26,0,image_006,False,0.0,0.0,0.0,0.0,0.0,False,0.968,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,"Red triangle, small, top-center.",0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-none,1,27,0,image_028,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Shape: circle
+Colour: blue
+Size: small
+Position: bottom-right",1 shape(s): small blue circle @ lower-right
+llm_free__budget-inf__fb-diagnostic__mem-none,1,28,0,image_026,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,Large yellow triangle pointing up,1 shape(s): large yellow triangle @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-none,1,29,0,image_016,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,Small red square centered,1 shape(s): small red square @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,0,0,image_017,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,1,0,image_008,False,0.75,1.0,1.0,1.0,0.0,True,0.885,True,1,wrong_size,wrong_size,True,medium red square @ top right,1 shape(s): medium red square @ upper-right
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,2,0,image_026,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Shape: Triangle
+Colour: Goldenrod
+Size: Large
+Position: Top Left",1 shape(s): large yellow triangle @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,3,0,image_014,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,wrong_size;wrong_position,True,"Red Square, Medium, Center",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,4,0,image_009,False,0.5,1.0,1.0,0.0,0.0,True,0.957,True,1,wrong_position;wrong_size,wrong_size;wrong_position,True,"Green Triangle, Small, Centered",1 shape(s): small green triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,5,0,image_000,False,0.75,1.0,1.0,1.0,0.0,True,0.911,True,1,wrong_size,wrong_size,True,"Yellow Square, small, bottom right",1 shape(s): small yellow square @ lower-right
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,6,0,image_007,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,wrong_size;wrong_position,True,"Blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,7,0,image_020,False,0.0,0.0,0.0,0.0,0.0,False,0.96,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,"Red circle, medium size, bottom-center of white canvas.",0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,8,0,image_013,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Medium red circle, top left corner",1 shape(s): medium red circle @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,9,0,image_002,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"green square, small, center",1 shape(s): small green square @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,10,0,image_005,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Small red circle, bottom right corner",1 shape(s): small red circle @ lower-right
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,11,0,image_019,False,0.75,1.0,1.0,1.0,0.0,True,0.96,True,1,wrong_size,wrong_size,True,"Yellow square, medium size, top left corner",1 shape(s): medium yellow square @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,12,0,image_016,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Red square, small, centered",1 shape(s): small red square @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,13,0,image_023,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"green triangle, medium size, centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,14,0,image_004,False,0.0,0.0,0.0,0.0,0.0,False,0.93,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,"Blue triangle, small, bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,15,0,image_029,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,wrong_size,True,red square bottom left small,1 shape(s): small red square @ lower-left
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,16,0,image_027,False,0.0,0.0,0.0,0.0,0.0,False,0.963,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,"Blue circle, small, bottom center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,17,0,image_001,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Yellow triangle, large, top left corner",1 shape(s): large yellow triangle @ upper-left
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,18,0,image_028,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,Small blue circle @ lower-right,1 shape(s): small blue circle @ lower-right
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,19,0,image_021,False,0.75,1.0,1.0,1.0,0.0,True,0.958,True,1,wrong_size,wrong_size,True,small blue circle @ center,1 shape(s): small blue circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,20,0,image_012,False,0.75,1.0,1.0,1.0,0.0,True,0.871,True,1,wrong_size,wrong_size,True,"Single red square, @ top right",1 shape(s): large red square @ upper-right
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,21,0,image_022,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Blue circle, centered, medium size.",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,22,0,image_018,False,0.0,0.0,0.0,0.0,0.0,False,0.97,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,medium blue triangle @ top-center,0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,23,0,image_003,False,0.0,0.0,0.0,0.0,0.0,False,0.923,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,ambiguous_message;malformed_output,False,red triangle bottom-center small,0 shape(s): (nothing)
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,24,0,image_010,False,0.5,1.0,1.0,0.0,0.0,True,0.848,True,1,wrong_position;wrong_size,wrong_position;wrong_size,True,"Blue square, bottom-right",1 shape(s): medium blue square @ lower-right
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,25,0,image_006,False,0.5,1.0,1.0,0.0,0.0,True,0.885,True,1,wrong_position;wrong_size,wrong_position;wrong_size,True,"Red triangle, large, centered",1 shape(s): large red triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,26,0,image_024,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Red circle, small size, centered",1 shape(s): small red circle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,27,0,image_025,False,0.75,1.0,1.0,1.0,0.0,True,0.963,True,1,wrong_size,wrong_size,True,"Shape: Triangle
+Color: Green
+Size: Small
+Position: Centered",1 shape(s): small green triangle @ centre
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,28,0,image_015,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,wrong_size,True,"Red square, small, top right corner.",1 shape(s): small red square @ upper-right
+llm_free__budget-inf__fb-diagnostic__mem-per_run,1,29,0,image_011,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,none,True,"Red circle, medium size, centered",1 shape(s): medium red circle @ centre

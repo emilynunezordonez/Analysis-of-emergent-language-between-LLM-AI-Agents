@@ -1,0 +1,38 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed0/ep0043",
+  "timestamp_utc": "2026-12-08T15:39:33.900373+00:00",
+  "version": 44,
+  "token_count": 53,
+  "content": {
+    "conventions": [
+      {
+        "text": "medium size",
+        "added_version": 1
+      },
+      {
+        "text": "centered",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Medium square",
+        "added_version": 20
+      }
+    ],
+    "failed": [
+      {
+        "text": "Small dot",
+        "added_version": 20
+      }
+    ],
+    "notes": [
+      {
+        "text": "Shapes should be described by their size, color, and position.",
+        "added_version": 20
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- medium size\n- centered\n\n## What worked\n- Medium square\n\n## What failed\n- Small dot\n\n## Other notes\n- Shapes should be described by their size, color, and position."
+}

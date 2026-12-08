@@ -1,0 +1,50 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0031",
+  "timestamp_utc": "2026-12-08T19:50:15.045510+00:00",
+  "version": 6,
+  "token_count": 60,
+  "content": {
+    "conventions": [
+      {
+        "text": "Shape",
+        "added_version": 1
+      },
+      {
+        "text": "Colour",
+        "added_version": 1
+      },
+      {
+        "text": "Size",
+        "added_version": 1
+      },
+      {
+        "text": "Position",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Small",
+        "added_version": 1
+      },
+      {
+        "text": "Centered",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Bottom-Center",
+        "added_version": 6
+      }
+    ],
+    "notes": [
+      {
+        "text": "The receiver struggled with positioning, particularly 'bottom-center'.",
+        "added_version": 6
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Shape\n- Colour\n- Size\n- Position\n\n## What worked\n- Small\n- Centered\n\n## What failed\n- Bottom-Center\n\n## Other notes\n- The receiver struggled with positioning, particularly 'bottom-center'."
+}

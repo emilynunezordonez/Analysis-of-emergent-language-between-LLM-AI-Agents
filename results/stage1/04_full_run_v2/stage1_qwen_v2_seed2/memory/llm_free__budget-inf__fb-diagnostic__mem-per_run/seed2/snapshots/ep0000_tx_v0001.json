@@ -1,0 +1,50 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0000",
+  "timestamp_utc": "2026-12-08T12:04:34.522375+00:00",
+  "version": 1,
+  "token_count": 90,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use specific size descriptors like 'small', 'medium', 'large'.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify exact positions using cardinal directions.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid ambiguous terms like 'bottom right corner' for precise location.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Shape",
+        "added_version": 1
+      },
+      {
+        "text": "Color",
+        "added_version": 1
+      },
+      {
+        "text": "Position",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Size",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "The receiver misinterpreted the size of the triangle, leading to an incorrect reconstruction.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use specific size descriptors like 'small', 'medium', 'large'.\n- Specify exact positions using cardinal directions.\n- Avoid ambiguous terms like 'bottom right corner' for precise location.\n\n## What worked\n- Shape\n- Color\n- Position\n\n## What failed\n- Size\n\n## Other notes\n- The receiver misinterpreted the size of the triangle, leading to an incorrect reconstruction."
+}

@@ -1,0 +1,33 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed1/ep0000",
+  "timestamp_utc": "2026-12-08T15:45:37.406691+00:00",
+  "version": 1,
+  "token_count": 49,
+  "content": {
+    "conventions": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "top right corner",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Red square",
+        "added_version": 1
+      }
+    ],
+    "failed": [],
+    "notes": [
+      {
+        "text": "The receiver correctly interpreted 'large' as referring to the size of the square.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- large\n- top right corner\n\n## What worked\n- Red square\n\n## Other notes\n- The receiver correctly interpreted 'large' as referring to the size of the square."
+}

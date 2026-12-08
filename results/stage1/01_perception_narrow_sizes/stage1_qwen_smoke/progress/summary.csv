@@ -1,0 +1,6 @@
+level,condition_id,seed,n_episodes,success_rate,success_first_half,success_second_half,success_last_10,mean_task_score,rx_valid_rate,coach_consistency_rate,coach_inflated,coach_hallucinated_tags,top_error_tags
+game,llm_free__budget-inf__fb-none__mem-none,0,3,0.333,0.0,0.5,0.333,0.667,1.0,,,,"wrong_position:2, wrong_size:2"
+game,llm_free__budget-inf__fb-scores_only__mem-per_run,0,3,0.0,0.0,0.0,0.0,0.583,1.0,,,,"wrong_position:3, wrong_size:2"
+game,llm_free__budget-inf__fb-diagnostic__mem-none,0,3,0.0,0.0,0.0,0.0,0.583,1.0,0.667,0,0,"wrong_position:3, wrong_shape:1, wrong_colour:1"
+game,llm_free__budget-inf__fb-diagnostic__mem-per_run,0,3,0.0,0.0,0.0,0.0,0.5,1.0,0.333,0,0,"wrong_position:3, wrong_size:1, wrong_shape:1, wrong_colour:1"
+run,ALL,all,12,0.083,0.0,0.167,0.1,0.583,1.0,0.5,0,0,"wrong_position:11, wrong_size:5, wrong_shape:2, wrong_colour:2"

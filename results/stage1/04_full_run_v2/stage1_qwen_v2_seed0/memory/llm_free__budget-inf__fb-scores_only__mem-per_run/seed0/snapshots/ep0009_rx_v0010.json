@@ -1,0 +1,54 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0009",
+  "timestamp_utc": "2026-12-08T10:26:05.540029+00:00",
+  "version": 10,
+  "token_count": 56,
+  "content": {
+    "conventions": [
+      {
+        "text": "shape",
+        "added_version": 2
+      },
+      {
+        "text": "color",
+        "added_version": 1
+      },
+      {
+        "text": "size",
+        "added_version": 1
+      },
+      {
+        "text": "position",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "shape",
+        "added_version": 2
+      },
+      {
+        "text": "color",
+        "added_version": 1
+      },
+      {
+        "text": "size",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "position",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Ensure all messages are well-formed.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- shape\n- color\n- size\n- position\n\n## What worked\n- shape\n- color\n- size\n\n## What failed\n- position\n\n## Other notes\n- Ensure all messages are well-formed."
+}

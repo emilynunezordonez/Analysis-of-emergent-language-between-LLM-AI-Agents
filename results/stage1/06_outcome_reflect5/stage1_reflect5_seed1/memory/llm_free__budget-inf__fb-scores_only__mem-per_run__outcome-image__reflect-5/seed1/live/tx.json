@@ -1,0 +1,120 @@
+{
+  "agent": "tx",
+  "version": 12,
+  "updated_utc": "2026-12-08T19:59:56.745090+00:00",
+  "last_episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0059",
+  "token_count": 68,
+  "max_tokens": 400,
+  "sections": {
+    "conventions": [
+      {
+        "text": "Shape",
+        "added_version": 1
+      },
+      {
+        "text": "Colour",
+        "added_version": 1
+      },
+      {
+        "text": "Size",
+        "added_version": 1
+      },
+      {
+        "text": "Position",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Small",
+        "added_version": 1
+      },
+      {
+        "text": "Centered",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Large",
+        "added_version": 9
+      },
+      {
+        "text": "Top-Centered",
+        "added_version": 9
+      },
+      {
+        "text": "Bottom-Center",
+        "added_version": 6
+      }
+    ],
+    "notes": [
+      {
+        "text": "The receiver struggled with positioning, particularly 'bottom-center'.",
+        "added_version": 10
+      }
+    ]
+  },
+  "history": [
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0004",
+      "version": 1
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0009",
+      "version": 2
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0014",
+      "version": 3
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0019",
+      "version": 4
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0024",
+      "version": 5
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0029",
+      "version": 6
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0034",
+      "version": 7
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0039",
+      "version": 8
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0044",
+      "version": 9
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0049",
+      "version": 10
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0054",
+      "version": 11
+    },
+    {
+      "run_id": "stage1-reflect5-qwen-20261208T193919Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed1/ep0059",
+      "version": 12
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Two LLM agents play a reconstruction game. The **transmitter (Tx)** sees an imag
 
 Research questions: (1) does the language between LLM agents have lower entropy than standard English? (2) how does it change under channel noise? This repository covers the **noiseless** version, but the channel has a plug-in hook for noise (see [Adding noise](#adding-noise-later)).
 
-> **Current goal (stage 1): reliable Tx-Rx communication** on simple shapes, with a feedback agent (the **Coach**), persistent agent memory and complete raw logging. See [Stage 1: Coach, memory and logging](#stage-1-coach-memory-and-logging). The information-theoretic analysis is done later from the raw logs.
+> **Status.** Stage 1 (single shapes) is **closed** (2026-12-08). It ended without reliable communication; the findings are in [`results/stage1/README.md`](results/stage1/README.md) and `NOTES.md`. **Stage 2 (in progress):** openly licensed photos and **generative reconstruction**. Rx writes a prompt, an image generator draws it, and Tx, Rx, a third-agent judge and an image-similarity metric each score the result. Planned later stages: limits on the number of tokens, then on delay. The information-theoretic analysis is done later from the raw logs.
 
 > **Status of the committed results.** `runs/sample_mock/`, `runs/memory_mock/` and `runs/stage1_mock_sample/` were produced with the **mock LLM backend**, a scripted stand-in used because the development machine had no GPU. They show that the pipeline and analysis work; **they are not findings**. Every mock table and figure is stamped with this warning. Run the `configs/qwen_*.yaml` configs on a GPU machine to get real results.
 
@@ -27,7 +27,8 @@ emergent/
   analysis/         entropy estimators, measures, English baselines, report + figures
 configs/            YAML experiment configs (mock and Qwen)
 data/               20-image dataset (seed 7), data/stage1/ (30 single-shape images, seed 11) and data/reference/ English corpus
-runs/               logs and analysis of the committed sample runs
+runs/               logs and analysis of the committed sample runs (mock)
+results/            raw outputs of the real (GPU) runs, one README per stage
 tests/              pytest suite (runs without GPU or network)
 NOTES.md            one-page design decisions, limitations and the noise plug-in
 ```
@@ -133,7 +134,7 @@ Terms: a **condition** is (Tx mode, token budget, feedback level, memory mode, h
 
 ## Stage 1: Coach, memory and logging
 
-The goal of stage 1 is **reliable communication**: Rx consistently reconstructs the right shape, colour, position and size. An episode is a **success** when the reconstruction matches exactly (`exact_match`: right count, and every object right on all four attributes). Stage 2 (photos) starts only after stage 1 works.
+The goal of stage 1 is **reliable communication**: Rx consistently reconstructs the right shape, colour, position and size. An episode is a **success** when the reconstruction matches exactly (`exact_match`: right count, and every object right on all four attributes). Stage 1 was closed on 2026-12-08 without reaching reliable communication (baseline 38%, perception ceiling 63%). Stage 2 moved to generative reconstruction, because Rx's closed answer vocabulary was the main source of failures. See [`results/stage1/README.md`](results/stage1/README.md).
 
 ### Pipeline per episode
 

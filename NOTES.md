@@ -265,3 +265,20 @@ All runs on Qwen2.5-VL-7B-Instruct, 4-bit NF4, images upscaled to 784 px, Colab 
 **Status: communication is not reliable yet**, which was the condition for stage 2. Open options:
 - (a) close stage 1 with these findings and decide on stage 2;
 - (b) a capacity test: the free-notes condition with a larger model (e.g. Qwen2.5-VL-32B in 4-bit, which needs more than a T4, e.g. an A100), to see whether the freezing and the blame on the receiver are model limits.
+
+## Stage 1 closed (2026-12-08)
+
+Emily closed stage 1 with the findings above. All runs reported in this file are now in `results/stage1/`, with one section per experiment in `results/stage1/README.md`.
+
+**Decisions for stage 2 (Emily):**
+- **Generative reconstruction.** Rx turns Tx's message into an image (through a text-to-image model), with no closed answer vocabulary.
+- **Openly licensed photos:** public domain/CC0, CC BY or CC BY-SA, each with an attribution entry. Categories: cars, bikes, houses, flowers, animals.
+- **Four independent scores per episode.**
+  - Tx and Rx each see the source and the reconstruction and score them.
+  - A third-agent judge scores them too.
+  - So does an objective image-similarity metric.
+  - Disagreement between the agents' own scores and the judge or metric is the "lying" signal.
+- **Simple descriptive statistics of the messages** for Emily's analysis: length, vocabulary, word frequencies, repetition. Still no information-theoretic analyses in the code.
+- **Results are committed** under `results/`.
+- **Runs can be made on a local Linux (Ubuntu) GPU machine** as well as on Colab.
+- **Later stages:** a token limit on Tx's message, then a delay limit (definition pending, to be asked to the professor). Noise is out of scope for this project.

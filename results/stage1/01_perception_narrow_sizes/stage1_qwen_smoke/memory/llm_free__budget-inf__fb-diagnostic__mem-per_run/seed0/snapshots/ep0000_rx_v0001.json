@@ -1,0 +1,28 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed0/ep0000",
+  "timestamp_utc": "2026-12-07T01:04:37.498456+00:00",
+  "version": 1,
+  "token_count": 50,
+  "content": {
+    "conventions": [
+      {
+        "text": "Specify the position of objects in the message.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid interpreting the center of an image as its corner.",
+        "added_version": 1
+      }
+    ],
+    "worked": [],
+    "failed": [
+      {
+        "text": "Misinterpreted the center of the image as its corner.",
+        "added_version": 1
+      }
+    ],
+    "notes": []
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Specify the position of objects in the message.\n- Avoid interpreting the center of an image as its corner.\n\n## What failed\n- Misinterpreted the center of the image as its corner."
+}

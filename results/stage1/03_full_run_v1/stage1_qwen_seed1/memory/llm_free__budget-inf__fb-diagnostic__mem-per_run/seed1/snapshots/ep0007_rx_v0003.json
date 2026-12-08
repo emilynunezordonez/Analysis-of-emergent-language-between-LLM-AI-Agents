@@ -1,0 +1,46 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed1/ep0007",
+  "timestamp_utc": "2026-12-08T02:45:40.473974+00:00",
+  "version": 3,
+  "token_count": 114,
+  "content": {
+    "conventions": [
+      {
+        "text": "@top_left indicates an object located at the top left corner.",
+        "added_version": 2
+      },
+      {
+        "text": "@bottom_right indicates an object located at the bottom right corner.",
+        "added_version": 2
+      },
+      {
+        "text": "@size specifies the size of the object.",
+        "added_version": 1
+      },
+      {
+        "text": "@position specifies the exact location of the object within the frame.",
+        "added_version": 3
+      }
+    ],
+    "worked": [
+      {
+        "text": "@size clarifies the size of the object accurately.",
+        "added_version": 3
+      }
+    ],
+    "failed": [
+      {
+        "text": "@position should be used to specify the exact location of the object.",
+        "added_version": 3
+      }
+    ],
+    "notes": [
+      {
+        "text": "Use @position to ensure precise placement next time.",
+        "added_version": 3
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- @top_left indicates an object located at the top left corner.\n- @bottom_right indicates an object located at the bottom right corner.\n- @size specifies the size of the object.\n- @position specifies the exact location of the object within the frame.\n\n## What worked\n- @size clarifies the size of the object accurately.\n\n## What failed\n- @position should be used to specify the exact location of the object.\n\n## Other notes\n- Use @position to ensure precise placement next time."
+}

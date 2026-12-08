@@ -1,0 +1,50 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed1/ep0009",
+  "timestamp_utc": "2026-12-08T15:48:29.124214+00:00",
+  "version": 10,
+  "token_count": 77,
+  "content": {
+    "conventions": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "small",
+        "added_version": 6
+      },
+      {
+        "text": "center",
+        "added_version": 6
+      },
+      {
+        "text": "corner",
+        "added_version": 4
+      }
+    ],
+    "worked": [
+      {
+        "text": "correctly interpreted 'center'",
+        "added_version": 6
+      },
+      {
+        "text": "correctly interpreted 'corner'",
+        "added_version": 6
+      }
+    ],
+    "failed": [
+      {
+        "text": "misinterpreted 'bottom left' as 'corner'",
+        "added_version": 6
+      }
+    ],
+    "notes": [
+      {
+        "text": "Spatial descriptions should be directly translated into shapes, but 'bottom left' needs clarification.",
+        "added_version": 6
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- large\n- small\n- center\n- corner\n\n## What worked\n- correctly interpreted 'center'\n- correctly interpreted 'corner'\n\n## What failed\n- misinterpreted 'bottom left' as 'corner'\n\n## Other notes\n- Spatial descriptions should be directly translated into shapes, but 'bottom left' needs clarification."
+}
