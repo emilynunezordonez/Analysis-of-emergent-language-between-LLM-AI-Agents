@@ -36,6 +36,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import warnings
 import zlib
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -87,9 +88,16 @@ def seed_everything(seed: int) -> None:
         pass
 
 
-def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none") -> str:
+def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none", outcome: str | None = None) -> str:
     cid = f"{mode}__budget-{'inf' if budget is None else budget}__fb-{feedback_level}__mem-{memory_mode}"
-    return cid + ("__hist-on" if history else "")
+    return cid + ("__hist-on" if history else "") + (f"__outcome-{outcome}" if outcome else "")
+
+
+def outcome_tag(cfg: dict[str, Any], memory_mode: str) -> str | None:
+    """``"image"`` when this condition shows outcomes as images (part of the condition id), else ``None``."""
+    fb = cfg["feedback"]
+    shown = fb.get("tx_sees_reconstruction") or fb.get("rx_sees_ground_truth")
+    return "image" if shown and fb.get("outcome_as", "text") == "image" and memory_mode != "none" else None
 
 
 def _git_commit() -> str | None:
@@ -183,6 +191,15 @@ def validate(cfg: dict[str, Any]) -> None:
         bad = sorted({lv for _, _, lv, mm, _ in conditions if mm != "none" and lv not in LLM_COACH_LEVELS})
         if bad:
             raise ValueError(f"memory.updater=coach needs an LLM Coach, i.e. feedback level diagnostic or prescriptive; got {bad}")
+    fb = cfg["feedback"]
+    if fb.get("outcome_as", "text") not in ("text", "image"):
+        raise ValueError("feedback.outcome_as must be 'text' or 'image'")
+    if fb.get("tx_sees_reconstruction") or fb.get("rx_sees_ground_truth"):
+        if fb.get("outcome_as", "text") == "text":
+            warnings.warn("feedback.outcome_as=text shows outcomes in the evaluator's vocabulary (e.g. 'large red circle @ lower-right'), "
+                          "which hands the agents the grid's words; use outcome_as=image to keep the language emergent", stacklevel=2)
+        elif any(c[3] == "none" for c in conditions):
+            warnings.warn("feedback.outcome_as=image shows outcome images only while the notes are rewritten; conditions without memory get no outcome", stacklevel=2)
     if cfg["dataset"].get("name", "shapes") != "shapes" and any(m != "llm_free" for m in cfg["tx"]["modes"]):
         raise ValueError("the template Tx modes (natural_language, json, vector) only exist for the shapes dataset")
 
@@ -195,7 +212,7 @@ def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mod
         "tx_mode": mode, "tx_temperature": cfg["tx"]["generation"].get("temperature"), "rx_temperature": cfg["rx"]["generation"].get("temperature"),
         "token_budget": budget, "inform_budget": cfg["tx"].get("inform_budget"), "noise": cfg["channel"]["noise"]["name"],
         "feedback_level": level, "show_last_feedback": cfg["feedback"]["show_last"], "rx_sees_ground_truth": cfg["feedback"]["rx_sees_ground_truth"],
-        "tx_sees_reconstruction": cfg["feedback"]["tx_sees_reconstruction"],
+        "tx_sees_reconstruction": cfg["feedback"]["tx_sees_reconstruction"], "outcome_as": cfg["feedback"].get("outcome_as", "text"),
         "coach_model_id": (cfg["coach"].get("backend") or {}).get("model_id", info["model_id"]) if level in LLM_COACH_LEVELS else None,
         "memory_mode": memory_mode, "memory_updater": cfg["memory"]["updater"] if memory_mode != "none" else None,
         "memory_max_tokens": cfg["memory"]["max_tokens"] if memory_mode != "none" else None, "memory_prune": cfg["memory"]["prune"] if memory_mode != "none" else None,
@@ -275,7 +292,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         "task": {"name": task.name, "stage": int(cfg["dataset"].get("stage", task.stage)), "error_tags": list(task.error_tags_vocabulary), "verifiable_tags": list(task.verifiable_tags)},
         "judge": judge.name if judge else None,
         "dataset": {"data_dir": _relative(Path(cfg["dataset"]["data_dir"])), "n_items": len(dataset), "item_ids": [i.item_id for i in dataset]},
-        "conditions": [condition_id(m, b, bool(h), lv, mm) for m, b, lv, mm, h in conditions],
+        "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm)) for m, b, lv, mm, h in conditions],
         "git_commit": _git_commit(),
         "python": sys.version,
         "platform": platform.platform(),
@@ -295,7 +312,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
     n_written = 0
     try:
         for mode, budget, level, memory_mode, history_on in conditions:
-            cond = condition_id(mode, budget, bool(history_on), level, memory_mode)
+            cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode))
             tx = build_tx(mode, backend, cfg["tx"], task.tx_system_prompt())
             rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]), task=task)
             channel = Channel(backend.tokenizer, budget, cfg["channel"]["noise"]["name"], cfg["channel"]["noise"].get("params"))
@@ -365,13 +382,13 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
 
 def _update_memory(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, feedback: EpisodeFeedback, level: str, episode_text: str, coach_view: str,
                    item: Item, task: Task, reconstruction: Any, received: str, rx_sees_ground_truth: bool, leak_policy: str, seed: int,
-                   run_id: str, episode_id: str, cond: str, logs: RunLogs) -> dict[str, Any]:
+                   run_id: str, episode_id: str, cond: str, logs: RunLogs, outcome_images: list[tuple[Path, str]] | None = None) -> dict[str, Any]:
     """Reflect/update, guard Rx notes against leaks, prune if over budget. Returns the log entry for this agent."""
     feedback_text = feedback.tx_text() if agent == "tx" else feedback.rx_text()
     tags = feedback.tags() if level != "none" else []
     success = bool(feedback.scores.get("success")) if level != "none" else None
     result = updater.update(agent, memory, episode_text=episode_text, feedback_text=feedback_text, tags=tags, success=success,
-                            image_path=item.image_path, coach_view=coach_view, seed=seed)
+                            image_path=item.image_path, coach_view=coach_view, seed=seed, outcome_images=outcome_images or ())
     entry: dict[str, Any] = {"update": result.as_log(), "leak_terms_found": [], "prune_events": []}
     base = {"run_id": run_id, "condition_id": cond, "episode_id": episode_id, "agent": agent}
     if result.parse_ok and result.sections is not None:
@@ -465,7 +482,15 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
 
     # ---- feedback ----
     feedback = EpisodeFeedback(episode_id, level, score_summary(metrics))
-    if level != "none":
+    outcome_images: dict[str, list[tuple[Path, str]]] = {"tx": [], "rx": []}
+    if fb_cfg.get("outcome_as", "text") == "image":
+        if memory_mode != "none":  # shown only while the agent rewrites its notes, never as words
+            if fb_cfg["tx_sees_reconstruction"]:
+                outcome_images["tx"] = [(item.image_path, "the image you described in this episode"),
+                                        (recon_for_agents, "what the receiver drew from your message (blank if it could not make sense of it)")]
+            if fb_cfg["rx_sees_ground_truth"]:
+                outcome_images["rx"] = [(item.image_path, "the image the transmitter was describing in this episode (you see it only now, after your answer)")]
+    elif level != "none":
         if fb_cfg["rx_sees_ground_truth"]:
             feedback.rx_true_source = task.describe_target(item)
         if fb_cfg["tx_sees_reconstruction"]:
@@ -497,7 +522,8 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
             t0 = time.perf_counter()
             entry = _update_memory(agent, memory=memory, updater=updater, feedback=feedback, level=level, episode_text=text, coach_view=coach_view(agent),
                                    item=item, task=task, reconstruction=reconstruction, received=channel_out.received, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]),
-                                   leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs)
+                                   leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs,
+                                   outcome_images=outcome_images[agent])
             memory_seconds += time.perf_counter() - t0
             memory.mark_updated(run_id, episode_id)
             memory.save()
@@ -574,7 +600,9 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
         },
         "metrics": metrics,
         "evaluator": {"success": bool(metrics["success"]), "task_score": metrics["task_score"], "error_tags": evaluator_tags},
-        "feedback": {"level": level, "shown_next_to_tx": feedback.tx_text(), "shown_next_to_rx": feedback.rx_text(), "rx_true_source": feedback.rx_true_source},
+        "feedback": {"level": level, "shown_next_to_tx": feedback.tx_text(), "shown_next_to_rx": feedback.rx_text(), "rx_true_source": feedback.rx_true_source,
+                     "outcome_as": fb_cfg.get("outcome_as", "text"),
+                     "outcome_images": {a: [{"path": _relative(p), "caption": c} for p, c in v] for a, v in outcome_images.items() if v}},
         "coach": coach_result.as_log() if coach_result else None,
         "judge": judge_result,
         "memory": {**memory_log, "history": {**history.config(), "size_at_start": history_size}},

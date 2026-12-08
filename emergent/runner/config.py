@@ -28,7 +28,11 @@ DEFAULTS: dict[str, Any] = {
     "channel": {"token_budgets": [None], "noise": {"name": "identity", "params": {}}},
     "rx": {"max_retries": 2, "max_objects": 10, "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 256}},
     # none | scores_only | diagnostic | prescriptive
-    "feedback": {"levels": ["none"], "show_last": True, "rx_sees_ground_truth": False, "tx_sees_reconstruction": False},
+    # outcome_as: how tx_sees_reconstruction / rx_sees_ground_truth are shown.
+    #   text  = in the evaluator's words ("large red circle @ lower-right"): this hands the agents the grid vocabulary;
+    #   image = the rendered reconstruction / the true source image, shown only while the agent rewrites its notes
+    #           (needs memory); no words from the evaluator or the Coach.
+    "feedback": {"levels": ["none"], "show_last": True, "rx_sees_ground_truth": False, "tx_sees_reconstruction": False, "outcome_as": "text"},
     # backend: null = the shared Tx/Rx model; or a backend section, e.g. {type: qwen, model_id: ...}
     "coach": {"backend": None, "max_retries": 2, "sees_ground_truth_label": True, "leak_policy": "redact",
               "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 512}},

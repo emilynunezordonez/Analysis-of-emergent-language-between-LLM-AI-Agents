@@ -117,14 +117,25 @@ class MemoryUpdater:
         return UpdateResult(kind, self.updater, chat_to_log(chat), raws, False, errors, None, latency)
 
     def update(self, agent: str, memory: AgentMemory, *, episode_text: str, feedback_text: str | None, tags: list[str], success: bool | None,
-               image_path: Path | None, coach_view: str | None = None, seed: int | None = None) -> UpdateResult:
-        """``episode_text``: what the agent itself saw and did. ``coach_view``: the full episode, for the Coach updater only."""
+               image_path: Path | None, coach_view: str | None = None, seed: int | None = None,
+               outcome_images: Sequence[tuple[Path, str]] = ()) -> UpdateResult:
+        """``episode_text``: what the agent itself saw and did. ``coach_view``: the full episode, for the Coach updater only.
+
+        ``outcome_images``: (path, caption) pairs shown after the episode (``feedback.outcome_as: image``): for Tx the
+        source and the receiver's drawing, for Rx the true source. Captions say what each image is; no evaluator words.
+        """
         parts = ["Current notebook (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False)]
         parts.append(("What happened in this episode:\n" + coach_view) if self.updater == "coach" and coach_view else ("What you did in this episode:\n" + episode_text))
         parts.append("Feedback:\n" + feedback_text if feedback_text else "No feedback was given for this episode.")
+        if outcome_images:
+            listing = "\n".join(f"Image {i}: {caption}." for i, (_, caption) in enumerate(outcome_images, 1))
+            lesson = "how the receiver understood your words" if agent == "tx" else "what the transmitter's words meant"
+            parts.append(f"After the episode you are shown these images:\n{listing}\nCompare them with the messages above and write, in your own words, what you learn about {lesson}.")
         parts.append(_RULES.format(max_tokens=memory.max_tokens))
         parts.append(_FORMAT)
         images = [image_path] if image_path is not None and (agent == "tx" or self.updater == "coach") else []
+        if outcome_images:
+            images = [p for p, _ in outcome_images]
         hints = {"current": memory.plain(), "tags": tags, "success": success, "episode_label": memory.version + 1}
         return self._run("update", agent, "\n\n".join(parts), images, hints, seed)
 

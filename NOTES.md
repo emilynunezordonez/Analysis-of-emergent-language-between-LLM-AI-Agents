@@ -117,3 +117,33 @@ The stage-1 images were regenerated with the same seed and radii of 14/32/60 px 
 - `close_truncated_json`: the memory updater appends missing closing brackets and logs a warning. It recovers 134 of the 135 failed updates; the remaining one ran out of tokens mid-string.
 - Rx value choice: when every retry fails only because a value is off the vocabulary, Rx is asked once per value, in a fresh chat without its previous answer, which value is closest. Answers must name exactly one allowed value as a whole word, so repeating "bottom-center" counts as a failure. It is logged as `rx.fallback = "choice"` with `rx.value_choices` (prompt, answer, chosen) and counts as a valid answer.
 - These runs are a valid record of the harness as it was, but the memory conditions are not a fair test. Stage 1 should be re-run with the fixes before drawing conclusions.
+
+## Stage 1 full run v2, with the memory and Rx fixes (T4, 2026-12-08, commit 73ff1f4)
+
+| Condition | seed 0 | seed 1 | seed 2 | pooled | 95% CI | 1st half → 2nd half |
+|---|---|---|---|---|---|---|
+| no feedback, no memory | 13/30 | 7/30 | 14/30 | 34/90 (38%) | 28–48% | 42% → 33% |
+| scores_only + per_run memory | 10/30 | 9/30 | 16/30 | 35/90 (39%) | 29–49% | 47% → 31% |
+| diagnostic, no memory | 9/30 | 8/30 | 13/30 | 30/90 (33%) | 24–44% | 24% → 42% |
+| diagnostic + per_run memory | 12/30 | 12/30 | 13/30 | 37/90 (41%) | 32–51% | 49% → 33% |
+
+**The fixes worked.**
+- Memory updates now always succeed: 0 failures, down from 135.
+- The condition untouched by the fixes (diagnostic, no memory) gave exactly the same episodes as in v1, so runs are reproducible.
+
+**No condition differs from the baseline, and there is no learning within a game.** The half-to-half swings follow the image order, not the condition.
+
+**Rx value choice.** It resolved 9 episodes, e.g. "center-right" → upper-right. It failed in 46, mostly "bottom center", which sits between two grid cells: Rx answered "lower-center" again. These are real ambiguities and stay failures.
+
+**Why Tx does not learn.**
+- Off-grid words (e.g. "bottom center") appear just as often at the end of a game as at the start.
+- Tx's self-written notes are generic ("Use concise descriptions", "Clear communication led to successful reconstructions"), never a concrete convention.
+- With scores only, Tx learns that "position" was wrong but never what the receiver understood.
+- At the diagnostic level, the Coach correctly says "'bottom center' is not clearly defined". It also sometimes suggests a fix ("specify ... coordinates"), which is already a mild form of dictating the language.
+
+**Design decision (Emily): the Coach must not dictate the language, because the emergence of the language is what is studied.**
+- No prescriptive feedback, and no Coach-written memory, as the main conditions.
+- `tx_sees_reconstruction` / `rx_sees_ground_truth` as **text** would hand the agents the evaluator's grid words ("large red circle @ lower-right"). They now warn when used that way.
+- New `feedback.outcome_as: image`: while each agent rewrites its own notes after the episode, Tx sees the source next to the receiver's drawing, and Rx sees the true source. The images are shown only there, never at the start of the next episode, to avoid copying the previous image. The prompts only say what each image is and ask the agent to write, in its own words, what it learns.
+- New config `configs/stage1_outcome_qwen.yaml`: scores_only + per_run self-written memory + outcome images, 2 rounds (60 episodes), 3 seeds.
+- It is compared with "scores_only + per_run memory" from v2, which has the same setup without outcome images and 1 round.

@@ -523,3 +523,40 @@ def test_match_allowed():
     assert match_allowed("center", allowed) == "centre"
     assert match_allowed("The closest is upper left.", allowed) == "upper-left"
     assert match_allowed("lower-left or lower-right", allowed) is None and match_allowed("bottom", allowed) is None
+
+
+def test_outcome_images_reach_the_notes_without_evaluator_words(tmp_path):
+    """feedback.outcome_as=image: Tx rewrites its notes looking at the source and Rx's drawing, Rx at the true source.
+
+    No evaluator description ("... @ lower-right") may reach either agent: the language must emerge.
+    """
+    from emergent.tasks.shapes import objects_label
+
+    cfg = _cfg(tmp_path, "feedback.levels=[scores_only]", "memory.modes=[per_run]", "feedback.tx_sees_reconstruction=true",
+               "feedback.rx_sees_ground_truth=true", "feedback.outcome_as=image")
+    episodes = _episodes(run_experiment(cfg, MockBackend()))
+    assert len(episodes) == 10 and all(e["condition_id"].endswith("__outcome-image") for e in episodes)
+    for e in episodes:
+        fb = e["feedback"]
+        assert fb["outcome_as"] == "image" and fb["rx_true_source"] is None and "receiver rebuilt" not in (fb["shown_next_to_tx"] or "")
+        tx_imgs, rx_imgs = fb["outcome_images"]["tx"], fb["outcome_images"]["rx"]
+        assert len(tx_imgs) == 2 and "receiver drew" in tx_imgs[1]["caption"] and len(rx_imgs) == 1
+        tx_chat = e["memory"]["tx"]["update"]["prompt_messages"]
+        rx_chat = e["memory"]["rx"]["update"]["prompt_messages"]
+        assert len(tx_chat[1]["images"]) == 2 and len(rx_chat[1]["images"]) == 1  # Rx self-updater normally sees no image
+        # Rx's own answer ("You answered: ...") is the only place labels may appear: Rx wrote it itself
+        rx_mem_text = "\n".join(line for m in rx_chat for line in m["content"].splitlines() if not line.startswith("You answered:"))
+        shown = json.dumps([e["tx"]["prompt_messages"], e["rx"]["prompt_messages"], tx_chat]) + rx_mem_text
+        assert "@ " not in shown and objects_label(e["source_objects"]) not in shown
+
+
+def test_outcome_as_validation_and_text_warning(tmp_path):
+    from emergent.runner.run import validate
+
+    with pytest.raises(ValueError, match="outcome_as"):
+        validate(load_config(None, ["feedback.outcome_as=pictures"]))
+    with pytest.warns(UserWarning, match="evaluator's vocabulary"):
+        validate(load_config(None, ["feedback.tx_sees_reconstruction=true"]))
+    cfg = load_config("configs/stage1_outcome_qwen.yaml", ["backend.type=mock"])
+    validate(cfg)
+    assert cfg["experiment"]["rounds"] == 2 and cfg["feedback"]["outcome_as"] == "image"
