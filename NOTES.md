@@ -67,3 +67,23 @@ The stage-1 images were regenerated with the same seed and radii of 14/32/60 px 
 - The older 20-image dataset in `data/` and `transmitter/` keep the original 22/38/55 px.
 - `runs/stage1_mock_sample` was made with the old images. It is a mock run, so only its pixel metrics (SSIM/MSE) are affected.
 - Next: re-run the perception test on the new images. If size reaches about 27/30 or better, the ceiling is near 80% and we go on to the smoke test.
+
+### Results on the wider sizes (T4, 2026-12-08, commit 99a2f40)
+
+**Perception ceiling.** 7B 4-bit at 784 px: exact match 19/30 (was 18/30), position 27/30, size 22/30 (was 19/30). Two identical runs gave identical answers.
+- All 3 position errors are large shapes in a corner called "centre". At 47% of the width, a large shape reaches towards the middle.
+- All 4 medium→small errors are in the lower-left.
+- Other variants on the new images: 7B at 252 px 5/30, 3B at 784 px 9/30. The 7B, 784 px setup stays.
+- The ceiling is about 63%, and we stopped tuning here. Later results should be read against this ceiling, not against 100%.
+
+**Smoke test (12 episodes, 4 conditions).** 4/12 successes.
+- With 7B, Tx no longer copies the previous image. In every memory episode it described the image it was shown, even when its notes named a different shape.
+- The notes still store image specifics as "conventions" (e.g. "large / blue / square / top right corner"), despite the instruction not to.
+
+**Partial baseline (no feedback, no memory, seed 0).** 12/25 successes (48%) before the session was zipped mid-run.
+
+**Rx fallbacks.** Tx sometimes uses positions outside the 5-value grid ("bottom center", "center-right", "top center"). Rx copied "bottom-center" into its JSON three times, despite the closest-allowed-value instruction. It then fell back to an empty reconstruction (3 of 37 episodes). This is kept as a real communication failure, not patched in the parser.
+
+**One Rx memory update failed:** no JSON in 2 attempts.
+
+**Timing per episode (median).** 5 s with no feedback and no memory, 18 s with scores_only + memory, 24 s with diagnostic, 36 s with diagnostic + memory. About 40 min per seed.
