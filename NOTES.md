@@ -211,3 +211,57 @@ The stage-1 images were regenerated with the same seed and radii of 14/32/60 px 
 - Everything else is identical to the reflect-every-5 run.
 - If the free notes also degenerate, the limit is the model's reflection, not our template. If they do better, the template was a confound.
 - With `memory.format: sections` (the default), prompts and notes are byte-identical to before: checked on mock runs with and without reflect_every=5.
+
+## Stage 1, control: free-text notes (T4, 2026-12-08, commit 40c9005)
+
+**Setup.** Identical to the reflect-every-5 run (outcome images, scores only, no Coach, 2 rounds, 3 seeds), except `memory.format: free`: one free-text notebook per agent, with no headings and no JSON. About 18 min per seed. No memory-update failures. 14 Rx failures, all "bottom-center" / "upper-center".
+
+| Condition | Round 1 | Round 2 | Position acc. |
+|---|---|---|---|
+| v2 scores_only + memory, no images (1 round) | 35/90 (39%) | — | 0.71 |
+| outcome images, reflect every 5, headed notes | 18/90 (20%) | 21/90 (23%) | 0.48 → 0.51 |
+| outcome images, reflect every 5, **free notes** | 31/90 (34%) | 37/90 (41%) | 0.63 → 0.64 |
+
+- **Free vs headed notes, everything else identical:** 68/180 (38%) vs 39/180 (22%); two-proportion z ≈ 3.3, p < 0.001. The note template was a large confound.
+- **Per seed (round 1, round 2):** free (10, 9), (11, 16), (10, 12); headed (6, 6), (4, 3), (8, 12).
+- **Round 1 → round 2 on the same image:** fail→ok 17, ok→fail 11. Exact McNemar p ≈ 0.35, so not significant.
+- **Free notes vs no images:** 41% vs 39%, no difference. Free notes remove the harm, but outcome images still add no benefit.
+
+**What Tx writes without headings: observations about the receiver, not word lists.**
+- For example: "The receiver often assumes smaller sizes than intended, leading to incorrect reconstructions" (seed 1).
+- No word is "banned": seed 1 keeps writing "large" and gets large shapes right.
+
+**Remaining limits.**
+- **Notes freeze early.** Tx's notes stop changing after the 2nd or 3rd reflection (episode 9 or 14) in every seed, so learning stops there.
+- **Tx blames the receiver for its own errors.** "Makes objects smaller than requested" is usually Tx writing "medium" for a large shape. Tx never considers that its own description was wrong.
+- **No shared code forms.** Rx's notes do learn Tx's words (seed 1: "'top-center', 'center-right' ... specify the position"), but Rx must answer with the 5 grid positions, so "bottom center" still fails.
+
+## Stage 1: summary of findings so far (2026-12-08)
+
+All runs on Qwen2.5-VL-7B-Instruct, 4-bit NF4, images upscaled to 784 px, Colab T4. 30 single-shape images, radii 14/32/60 px. Runs are reproducible: re-running v2 gave identical episodes, word for word.
+
+1. **Perception ceiling: 19/30 (63%)** exact in the json template test (position 27/30, size 22/30). Successful communication cannot exceed what Tx sees.
+2. **Baseline** (no feedback, no memory): **34/90 (38%)**.
+3. **No condition that keeps the language emergent beats the baseline:**
+   - scores_only + memory: 39%;
+   - diagnostic Coach: 33%;
+   - diagnostic + memory: 41%;
+   - outcome images, reflect every episode: 27% → 19%;
+   - outcome images, reflect every 5: 20% → 23%;
+   - the same with free notes: 34% → 41%.
+4. **Conventions do emerge, but they degenerate with this model.**
+   - With headed notes, Tx sorts words into "worked" and "failed" and locks in the content of its first success ("medium size, centered" for every image, 2 of 3 seeds).
+   - With free notes, the lock-in goes away, but the notes freeze after 2–3 reflections and Tx attributes its own errors to the receiver.
+5. **The format of the memory shapes the language that emerges.**
+   - The "Conventions (agreed codes, vocabulary, format) / What worked / What failed" template roughly halved success under outcome feedback (22% vs 38%).
+   - The template also frames the language. For emergence studies, free-text notes are the cleaner choice.
+6. **Coach feedback (diagnostic) is not emergence-neutral.**
+   - It sometimes recommends specific wording ("use 'top center' instead of 'center'").
+   - It gives Rx advice meant for Tx, and praises image content on successes.
+   - Its tags agree with the evaluator in 85% of episodes.
+   - Per the design decision, it is a contrast condition, not a main one.
+7. **Structural mismatch between Tx and Rx.** Tx describes positions on a finer, continuous scale ("bottom center", "center-right") than Rx's 5-cell answer grid. These words cause most Rx failures (14–55 per 360 episodes, depending on the run), and no condition taught Tx to stop using them.
+
+**Status: communication is not reliable yet**, which was the condition for stage 2. Open options:
+- (a) close stage 1 with these findings and decide on stage 2;
+- (b) a capacity test: the free-notes condition with a larger model (e.g. Qwen2.5-VL-32B in 4-bit, which needs more than a T4, e.g. an A100), to see whether the freezing and the blame on the receiver are model limits.
