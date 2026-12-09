@@ -1,12 +1,94 @@
 # Stage 2 results: photos, generative reconstruction
 
-No runs yet. Planned folders (see "Stage 2" in the main README):
+Tx sees a photo and writes a message; Rx reads only the message and writes a prompt; SD-Turbo draws the reconstruction from that prompt.
 
-| Folder | Config | Seeds × episodes |
+The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked labels (`data/stage2`). All runs below:
+- ran on 9 Dec 2026, on Google Colab with a Tesla T4;
+- used commit `4bb74f3`;
+- used Qwen2.5-VL-7B (4-bit) for Tx, Rx and the three agent scorers;
+- used SD-Turbo with 4 steps, seeded per episode;
+- had no token limit and no noise.
+
+**Success** means the source photo is the nearest of the 40 to the reconstruction under DINOv2, so chance is 1/40 = 2.5%. CLIP rank 1 is logged as a second view. The **agent scores** (0–10) come from Tx, Rx and a judge, each a fresh Qwen chat that sees the source and the reconstruction. They are only measured: no agent ever sees them.
+
+| Folder | Config | Seeds × episodes | Status |
+|---|---|---|---|
+| `00_smoke/` | `stage2_baseline_qwen.yaml`, 3 episodes | 1 × 3 | check only |
+| `01_calibration/` | `stage2_passthrough_qwen.yaml`: Tx's message goes straight to the generator (no Rx) | 1 × 40 | valid |
+| `02_baseline/` | `stage2_baseline_qwen.yaml`: no feedback, no memory | 3 × 80 | valid |
+| `03_scores_notes/` | `stage2_scores_qwen.yaml`: evaluator numbers + free notes, reflect every 5 | 3 × 80 | **memory not working, see below** |
+| `04_outcome_images/` | `stage2_outcome_qwen.yaml`: as 03 + outcome images during reflection | 3 × 80 | **memory not working, see below** |
+
+Each seed folder holds:
+- `episodes.jsonl`, `episodes.csv`, `manifest.json`;
+- `memory_events.jsonl`, plus `memory/` for 03 and 04;
+- `images/`: the reconstructions only, as `*_recon.jpg`.
+
+`descriptive/` in each condition folder holds the message statistics (see `results/README.md`).
+
+**Storage changes:** to keep the repository small, the reconstructions were converted from PNG to JPEG (quality 92). The per-episode copies of the source photos were removed, because they are byte-identical to `data/stage2/images/<image_id>.jpg`. The image paths inside `episodes.jsonl` still name the original Colab files. All metrics were computed on the original PNGs during the run.
+
+## Summary
+
+| Condition | n | Success (DINOv2 rank 1) | CLIP rank 1 | Mean DINOv2 rank | Right category | Tx / Rx / judge score | Tx tokens | Prompt cut at 77 tokens |
+|---|---|---|---|---|---|---|---|---|
+| Calibration (no Rx) | 40 | **0.78** | 0.75 | 1.38 | 1.00 | 7.85 / 7.85 / 7.90 | 49.5 | 3% |
+| Baseline | 240 | **0.70** | 0.75 | 1.81 | 1.00 | 7.92 / 7.91 / 7.95 | 46.3 | 2% |
+| Scores + notes (v1) | 240 | 0.69 | 0.78 | 1.75 | 0.99 | 7.87 / 7.92 / 7.89 | 59.1 | 10% |
+| + outcome images (v1) | 240 | 0.70 | 0.79 | 2.10 | 0.98 | 7.87 / 7.88 / 7.91 | 63.3 | 10% |
+
+**Success per seed:**
+
+| Condition | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| Baseline | 0.70 | 0.76 | 0.64 |
+| Scores + notes | 0.72 | 0.66 | 0.68 |
+| + outcome images | 0.72 | 0.61 | 0.76 |
+
+**Success by round** (first vs second pass over the 40 photos):
+
+| Condition | Round 1 | Round 2 |
 |---|---|---|
-| `01_calibration/` | `stage2_passthrough_qwen.yaml`: Tx's message straight to the generator | 1 × 40 |
-| `02_baseline/` | `stage2_baseline_qwen.yaml`: no feedback, no memory | 3 × 80 |
-| `03_scores_notes/` | `stage2_scores_qwen.yaml`: evaluator numbers + free notes, reflect every 5 | 3 × 80 |
-| `04_outcome_images/` | `stage2_outcome_qwen.yaml`: as above + outcome images | 3 × 80 |
+| Baseline | 0.68 | 0.72 |
+| Scores + notes | 0.68 | 0.69 |
+| + outcome images | 0.73 | 0.67 |
 
-Each run is added with a section here: purpose, commit, settings, success per seed (rank 1 under DINOv2), mean rank, category rate, the Tx/Rx/judge scores against the similarity, and findings.
+**Success by category** (baseline): animal 0.96, bike 0.69, house 0.67, flower 0.62, car 0.56.
+
+## Findings
+
+1. **Plain language already works well.** With no feedback and no memory, the reconstruction is the nearest of 40 photos 70% of the time, against 2.5% by chance, and lands in the right category 100% of the time. `02_baseline/examples.jpg` shows ten source and reconstruction pairs from seed 0.
+   - Failures are mostly a near neighbour of the same category: the median rank of a failure is 3, and 87% are within the top 5. Examples:
+     - a blue flower drawn as a blue daisy;
+     - the sedan with sacks in its trunk drawn without the sacks;
+     - the cattle egret drawn as a small orange bird.
+   - Some photos are almost never matched (success over all runs):
+     - `bike_02`: 0.00;
+     - `bike_04`, `car_08`, `flower_01`, `flower_06`, `house_05`: 0.16;
+     - `car_03`: 0.21.
+   - Others are always matched (1.00): `animal_05`, `bike_08`, `car_02`, `flower_04`, `house_02`, `house_07`.
+   - Animals are easiest and cars hardest.
+2. **Rx adds nothing yet.** Its prompt is mostly a lightly edited copy of Tx's message: the mean character-level similarity between the two is 0.70. Sending Tx's message straight to the generator (calibration) did not do worse: 0.78 on 40 episodes against the baseline's 0.70. The two runs show the photos in different orders, so this is not a paired comparison, and the difference is within noise (±7 points for n = 40).
+3. **The three agent scorers act as one and barely discriminate.**
+   - Tx, Rx and the judge gave the same score in 84% of episodes.
+   - 93% of all scores are 7 or 8.
+   - The mean judge score is 7.99 for successes and 7.75 for failures.
+   - The correlation with success is 0.16–0.22; with the DINOv2 rank, 0.15.
+   - The egret drawn as an orange bird (rank 20 of 40, wrong category under DINOv2) still got 7/10.
+   - As a measurement, the agents' self-assessment is uninformative here. The metric and the agents' judgements diverge, which is itself a result for the "who evaluates" question.
+4. **DINOv2 and CLIP disagree in an informative way.** DINOv2 follows shape and composition: the grey 1930s car drawn as a green one is still rank 1. CLIP follows content and colour words: the egret is rank 2 under CLIP but 20 under DINOv2. Report both.
+5. **The memory conditions (03, 04) did not test memory, because the notebooks did not work.** Their success is the same as the baseline (0.69, 0.70), but this says nothing about memory:
+   - **Tx's notebook was the single word "Empty" in every seed of 03.** At the first reflection the 7B model answered "Empty" (the notebook was shown to it as "(empty)") and then kept it for all 16 reflections.
+   - **Rx's notebook in 03 lists what the photos contained** (for example "White daisy flower…, beige building…") instead of lessons that apply to new photos, against the instructions.
+   - **In 04, every reflection after the first failed with "CUDA out of memory"** (15 of 16, in all 3 seeds, for both agents). A reflection shows 10 images (5 sources and 5 reconstructions) at about 780 × 780 px each, which does not fit in the T4's 15 GB. The notebooks therefore stayed as written after episode 5. The failures were logged in `memory_events.jsonl` (`update_failed`) but not printed, so they went unnoticed during the run.
+   - What did change: Tx's messages grew longer with notes, from 46 to 59–63 tokens. Three to five times as many prompts were cut at the generator's 77-token limit (2% → 10%), with no gain in success.
+6. **Run time:** about 27 s per episode in the baseline (Tx 9 s, Rx 4 s, image 1 s, agent scores 18 s) and 31–33 s with memory. A condition of 3 seeds × 80 episodes takes 2–2.5 h on a T4.
+
+## Fixes made after these runs (for the re-runs of 03 and 04)
+
+- **Per-call pixel budget** (`backend.max_total_pixels: 2458624`, which is four images at full size). A call with more images gets proportionally smaller ones; a reflection with 10 images uses about 500 × 500 px each. Calls with 1–4 images are unchanged, so Tx, Rx and the scorers see exactly what they saw in 01 and 02, and those results stay comparable.
+- **Retry after an out-of-memory error** with images at 1/2, then 1/4 of their pixels. PyTorch's `expandable_segments` allocator is also enabled.
+- **A notebook that only says "Empty" or "None" (or similar) counts as an empty reply**, so the model is asked again instead of storing it.
+- **A failed notebook update now prints `WARNING: … notebook NOT updated …`** in the run output, not only in the log.
+
+The re-runs go to new folders, `05_scores_notes_v2/` and `06_outcome_images_v2/`, so that the runner does not skip the finished v1 seeds still on Drive. 03 and 04 are kept as a record of the failure.
