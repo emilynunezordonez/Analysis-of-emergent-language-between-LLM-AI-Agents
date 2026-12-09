@@ -49,7 +49,7 @@ _contact = "no contact given"
 CATEGORIES = {
     "car": ["car", "automobile"],
     "bike": ["bicycle"],
-    "house": ["house"],
+    "house": ["cottage", "farmhouse", "villa", "bungalow"],  # "house" alone matches house sparrows and interiors
     "flower": ["flower"],
     "animal": ["dog", "cat", "horse", "cow", "bird", "deer"],
 }
