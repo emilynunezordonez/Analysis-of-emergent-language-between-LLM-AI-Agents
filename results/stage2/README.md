@@ -18,8 +18,8 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `02_baseline/` | `stage2_baseline_qwen.yaml`: no feedback, no memory | 3 × 80 | valid |
 | `03_scores_notes/` | `stage2_scores_qwen.yaml`: evaluator numbers + free notes, reflect every 5 | 3 × 80 | **memory not working, see below** |
 | `04_outcome_images/` | `stage2_outcome_qwen.yaml`: as 03 + outcome images during reflection | 3 × 80 | **memory not working, see below** |
-| `07_limit5_control/` | `stage2_limit5_control_qwen.yaml`: 5-token limit, no feedback, no notes | 3 × 40 | planned |
-| `08_limit5_notes/` | `stage2_limit5_notes_qwen.yaml`: 5-token limit + scores + free notes + outcome images | 3 × 80 | planned |
+| `07_limit5_control/` | `stage2_limit5_control_qwen.yaml`: 5-token limit, no feedback, no notes | 3 × 40 | valid |
+| `08_limit5_notes/` | `stage2_limit5_notes_qwen.yaml`: 5-token limit + scores + free notes + outcome images | 3 × 80 | valid (memory working) |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;
@@ -102,3 +102,44 @@ The runs above put no pressure on the language: picking 1 photo out of 40 needs 
 - **08, with notes:** the same limit, plus evaluator numbers, free notes every 5 episodes and outcome images, 2 rounds.
 
 What 08 shows beyond 07 is what the agents developed through their notes, rather than what the limit alone forces. Tx, Rx and the judge score every 4th episode (`evaluation.agent_score_every: 4`), because in 02–04 they cost about 60% of each episode's time and were nearly constant.
+
+## Results: the 5-token limit (07, 08)
+
+These runs used commit `90633da` on a Colab T4, on 9 Dec 2026. Tx, Rx and the judge scored every 4th episode (n = 30 and 60). `07_limit5_control/examples.jpg` shows ten originals and reconstructions, each with the 5 tokens that arrived.
+
+| Condition | n | Success (DINOv2) | CLIP rank 1 | Mean rank | Right category | Tx / Rx / judge score | Tokens Tx wrote | Tokens that arrived | Rx prompt tokens | s / episode |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Baseline (no limit, for comparison) | 240 | 0.70 | 0.75 | 1.81 | 1.00 | 7.92 / 7.91 / 7.95 | 46.3 | 46.3 | 43.7 | 27 |
+| 07: limit only (control) | 120 | **0.58** | 0.66 | 2.94 | 0.94 | 7.63 / 7.63 / 7.60 | 12.3 | 5.0 | 24.1 | 10 |
+| 08: limit + notes, round 1 | 120 | 0.53 | 0.60 | 3.23 | 0.95 | 7.47 / 7.43 / 7.43 | 19.2 | 5.0 | 23.3 | 16 |
+| 08: limit + notes, round 2 | 120 | 0.58 | 0.62 | 3.77 | 0.94 | 7.83 / 7.77 / 7.73 | 20.4 | 5.0 | 23.5 | 16 |
+
+**Success per seed:**
+
+| Condition | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| 07 | 0.62 | 0.62 | 0.50 |
+| 08 | 0.57 | 0.60 | 0.50 |
+
+**Success per category:**
+
+| Condition | Animal | Bike | House | Flower | Car |
+|---|---|---|---|---|---|
+| Baseline | 0.96 | 0.69 | 0.67 | 0.62 | 0.56 |
+| 07 | 0.79 | 0.54 | 0.58 | 0.46 | 0.54 |
+| 08 | 0.83 | 0.35 | 0.52 | 0.60 | 0.48 |
+
+### Findings
+
+1. **Five tokens carry most of what is needed.** Cutting the message from about 46 tokens to 5 lowers success only from 0.70 to 0.58, against 0.025 by chance. The right category still holds in 94% of episodes. The first few words of Tx's message usually name the subject and one property ("Calico cat, green", "White Peugeot SUV,", "Field of red poppies"). That is enough for rank 1 among 40 photos most of the time. This fits Kharitonov et al. (2020): the task needs about 5.3 bits, far less than the baseline messages carry.
+2. **Tx does not adapt to the limit, even with notes.**
+   - Tx is told that only the first 5 tokens arrive. Still, it writes about 12 tokens in the control, and the channel cuts 96% of messages.
+   - With notes it writes longer messages, about 20 tokens, and 100% are cut.
+   - During reflection Tx is shown both what it sent and "The channel cut it to: <<<…>>>". Even so, its notes blame the receiver, in all 3 seeds. Seed 0's final notes: "The receiver tends to focus on the main subject but often omits specific details… This suggests a need for clearer, more detailed instructions".
+   - So the 7B model does not attribute the failures to the channel. It reacts by adding detail that never arrives. Its instructions also ask it to "describe the photo with as much detail as you can", which pulls against the limit.
+3. **The notes now work technically but bring no gain.** All 16 reflections per agent and seed succeeded: no out-of-memory errors and no retries. Success with notes (0.56 overall; 0.53 in round 1, 0.58 in round 2) is the same as the control (0.58) within noise: the standard error is about ±6 points for n = 120. Rx's notes are generic praise of Tx's "detailed descriptions", although Rx receives only 5 tokens.
+4. **Under the limit, Rx starts to do something: it fills in the gaps.** It expands 5 received tokens into a prompt of about 24 tokens. It adds plausible but invented context, for example "Calico cat, green" becomes "a calico cat with green eyes sitting on a windowsill, looking out into the distance". Without the limit it mostly copied Tx's message. Whether this helps would need a 5-token passthrough run, which has not been done.
+5. **The agent scores are still near-constant** (7.4–7.9) and do not track the drop in success.
+6. **Run time:** 10 s per episode without notes and 16 s with notes. Tx writes less, and 3 in 4 episodes skip the agent scores.
+
+So far there is no sign of an emergent convention. The bottleneck works on the channel, but the 7B model neither shortens its messages nor reorders what it says first, even though it can see the cut.

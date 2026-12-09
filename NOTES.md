@@ -338,3 +338,12 @@ Full numbers and findings are in `results/stage2/README.md`.
   - The 5-token runs come before the 05/06 re-runs.
   - Agent scores are taken on every 4th episode.
   - A soft per-token cost is the candidate second pair, to be decided after these results.
+
+## Stage 2, 5-token limit (T4, 2026-12-09, commit 90633da)
+
+Full numbers are in `results/stage2/README.md`.
+- **Results:** control 0.58, notes 0.56 (round 1 0.53, round 2 0.58), baseline without the limit 0.70. The right category still holds in 94% of episodes.
+- **The notes now work** (16/16 reflections, no out-of-memory errors). But Tx ignores the limit: it writes 12 tokens without notes and 20 with notes, and 96–100% of messages are cut. Its notes blame the receiver even though they show what the channel cut.
+- **Rx now fills in invented detail** around the 5 tokens it receives.
+- **Agent scores are still flat.**
+- **No emergent convention so far.**
