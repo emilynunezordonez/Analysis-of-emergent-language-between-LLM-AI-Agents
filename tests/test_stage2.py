@@ -296,3 +296,24 @@ def test_out_of_memory_is_retried_with_smaller_images():
     else:
         raise AssertionError("a text-only call has nothing to shrink and must raise")
     assert scales == [1.0]
+
+
+def test_agent_scores_every_nth_episode_and_5_token_limit(tmp_path):
+    cfg = _photo_cfg(tmp_path, "evaluation.agent_scores=[tx, rx, judge]", "evaluation.agent_score_every=4", "channel.token_budgets=[5]")
+    run = run_experiment(cfg, MockBackend())
+    episodes = [json.loads(line) for line in (run / "episodes.jsonl").open()]
+    assert [bool(e["agent_scores"]) for e in episodes] == [e["episode_index"] % 4 == 0 for e in episodes]
+    assert all(e["channel"]["received_token_count"] <= 5 for e in episodes)
+    rows = _read(run / "episodes.csv")
+    assert all((r["judge_score"] != "") == (int(r["episode_index"]) % 4 == 0) for r in rows)
+    assert json.loads((run / "manifest.json").read_text())["config"]["evaluation"]["agent_score_every"] == 4
+    assert episodes[0]["config"]["agent_score_every"] == 4
+    with pytest.raises(ValueError, match="agent_score_every"):
+        validate(load_config(None, ["dataset.name=photos", "evaluation.agent_scores=[judge]", "evaluation.agent_score_every=0"]))
+
+
+def test_stage2_limit5_configs_load():
+    for name in ("control", "notes"):
+        cfg = load_config(Path(f"configs/stage2_limit5_{name}_qwen.yaml"), [])
+        validate(cfg)
+        assert cfg["channel"]["token_budgets"] == [5] and cfg["evaluation"]["agent_score_every"] == 4 and cfg["tx"]["inform_budget"]

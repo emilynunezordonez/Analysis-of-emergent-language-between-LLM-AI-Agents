@@ -333,3 +333,8 @@ Full numbers and findings are in `results/stage2/README.md`.
   - placeholder notebooks ("Empty") count as empty replies;
   - failed updates are printed.
 - **Re-runs** go to `05_scores_notes_v2` and `06_outcome_images_v2`.
+- **Next (Emily, 2026-12-09): a 5-token limit, as a control/notes pair.**
+  - The pressure comes from the channel, not from anyone dictating the language (Kharitonov et al. 2020; Mordatch & Abbeel 2018).
+  - The 5-token runs come before the 05/06 re-runs.
+  - Agent scores are taken on every 4th episode.
+  - A soft per-token cost is the candidate second pair, to be decided after these results.

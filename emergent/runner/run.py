@@ -214,6 +214,9 @@ def validate(cfg: dict[str, Any]) -> None:
     if cfg["dataset"].get("name", "shapes") != "shapes" and any(m != "llm_free" for m in cfg["tx"]["modes"]):
         raise ValueError("the template Tx modes (natural_language, json, vector) only exist for the shapes dataset")
     ev = cfg["evaluation"]
+    every = ev.get("agent_score_every", 1)
+    if not isinstance(every, int) or isinstance(every, bool) or every < 1:
+        raise ValueError(f"evaluation.agent_score_every must be a whole number >= 1, not {every!r}")
     bad_roles = sorted(set(ev.get("agent_scores") or []) - set(SCORE_ROLES))
     if bad_roles:
         raise ValueError(f"evaluation.agent_scores: unknown roles {bad_roles}; use {SCORE_ROLES}")
@@ -251,6 +254,7 @@ def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mod
         "imagegen": (cfg["imagegen"].get("model_id") if cfg["imagegen"].get("type") != "mock" else "mock") if task.name == "photos" else None,
         "similarity": [s if isinstance(s, str) else s.get("name") for s in cfg["evaluation"].get("similarity") or []] if task.name == "photos" else None,
         "agent_scores": list(cfg["evaluation"].get("agent_scores") or []),
+        "agent_score_every": int(cfg["evaluation"].get("agent_score_every") or 1),
     }
 
 
@@ -568,7 +572,9 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
     judge_result = judge.score(item.image_path, recon_for_agents, item.target, reconstruction) if judge is not None else None
     agent_scores: dict[str, Any] = {}
     score_start = time.perf_counter()
-    for k, (role, scorer) in enumerate((scorers or {}).items()):  # measurement only: fresh chats, nothing is kept or shown later
+    score_every = int(cfg["evaluation"].get("agent_score_every") or 1)
+    scored = episode_index % score_every == 0  # every Nth episode of a game (N = evaluation.agent_score_every)
+    for k, (role, scorer) in enumerate((scorers or {}).items() if scored else ()):  # measurement only: fresh chats, nothing is kept or shown later
         agent_scores[role] = scorer.score(item.image_path, recon_for_agents, seed=episode_seed + 11 + k,
                                           hints={"similarity": metrics.get("similarity"), "rank": metrics.get("similarity_rank")})
     agent_score_seconds = time.perf_counter() - score_start

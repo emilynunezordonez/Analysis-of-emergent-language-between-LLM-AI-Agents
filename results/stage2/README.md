@@ -18,6 +18,8 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `02_baseline/` | `stage2_baseline_qwen.yaml`: no feedback, no memory | 3 × 80 | valid |
 | `03_scores_notes/` | `stage2_scores_qwen.yaml`: evaluator numbers + free notes, reflect every 5 | 3 × 80 | **memory not working, see below** |
 | `04_outcome_images/` | `stage2_outcome_qwen.yaml`: as 03 + outcome images during reflection | 3 × 80 | **memory not working, see below** |
+| `07_limit5_control/` | `stage2_limit5_control_qwen.yaml`: 5-token limit, no feedback, no notes | 3 × 40 | planned |
+| `08_limit5_notes/` | `stage2_limit5_notes_qwen.yaml`: 5-token limit + scores + free notes + outcome images | 3 × 80 | planned |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;
@@ -92,3 +94,11 @@ Each seed folder holds:
 - **A failed notebook update now prints `WARNING: … notebook NOT updated …`** in the run output, not only in the log.
 
 The re-runs go to new folders, `05_scores_notes_v2/` and `06_outcome_images_v2/`, so that the runner does not skip the finished v1 seeds still on Drive. 03 and 04 are kept as a record of the failure.
+
+## Next: the 5-token limit (07, 08)
+
+The runs above put no pressure on the language: picking 1 photo out of 40 needs about 5.3 bits, and Tx sends about 46 tokens of fluent English. Kharitonov et al. (2020) find that a protocol only moves towards the minimum information the task needs when the channel is a real bottleneck. Mordatch & Abbeel (2018) find that structure forms "out of necessity". So the next pair puts a 5-token limit on the channel. Tx is told about the limit; the channel enforces it.
+- **07, the control:** the limit alone, with no feedback and no notes, 1 round. Without notes nothing carries over between rounds, so a second round would only repeat the measurement.
+- **08, with notes:** the same limit, plus evaluator numbers, free notes every 5 episodes and outcome images, 2 rounds.
+
+What 08 shows beyond 07 is what the agents developed through their notes, rather than what the limit alone forces. Tx, Rx and the judge score every 4th episode (`evaluation.agent_score_every: 4`), because in 02–04 they cost about 60% of each episode's time and were nearly constant.

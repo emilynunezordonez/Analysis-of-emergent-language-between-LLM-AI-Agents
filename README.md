@@ -304,6 +304,20 @@ python -m emergent.runner.seeds --config configs/stage2_scores_qwen.yaml --seeds
 python -m emergent.runner.seeds --config configs/stage2_outcome_qwen.yaml --seeds 0 1 2 --out-root results/stage2/06_outcome_images_v2 --name stage2_outcome
 ```
 
+5-token limit (next): the channel carries only the first 5 tokens of Tx's message, and Tx is told so. There are two conditions:
+- **control:** the limit alone, with no feedback and no notes, 1 round;
+- **notes:** the same limit plus evaluator numbers, free notes and outcome images, 2 rounds.
+
+Tx, Rx and the judge score every 4th episode (`evaluation.agent_score_every: 4`).
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_limit5_control_qwen.yaml --seeds 0 1 2 --out-root results/stage2/07_limit5_control --name stage2_limit5_control
+```
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_limit5_notes_qwen.yaml --seeds 0 1 2 --out-root results/stage2/08_limit5_notes --name stage2_limit5_notes
+```
+
 On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage2_colab.ipynb).
 
 ### The photo dataset
