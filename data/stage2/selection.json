@@ -208,6 +208,110 @@
     "checked": false
   },
   {
+    "candidate_id": "house_06",
+    "image_id": "house_01",
+    "category": "house",
+    "attributes": {
+      "material": "stone",
+      "storeys": "two",
+      "setting": "rural"
+    },
+    "caption": "stone cottage with red doors and window frames, an old green pickup truck parked in front",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "house_07",
+    "image_id": "house_02",
+    "category": "house",
+    "attributes": {
+      "material": "stone",
+      "storeys": "one",
+      "setting": "rural"
+    },
+    "caption": "low thatched stone cottage with a red door and a stone wall",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "house_10",
+    "image_id": "house_03",
+    "category": "house",
+    "attributes": {
+      "material": "wood",
+      "storeys": "two",
+      "setting": "rural"
+    },
+    "caption": "grey two-storey farmhouse with a long front porch and brick chimneys",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "house_13",
+    "image_id": "house_04",
+    "category": "house",
+    "attributes": {
+      "material": "timber/brick",
+      "storeys": "two",
+      "setting": "village"
+    },
+    "caption": "black-and-white timber cottage with a lavender bush beside a road",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "house_14",
+    "image_id": "house_05",
+    "category": "house",
+    "attributes": {
+      "material": "render",
+      "storeys": "two",
+      "setting": "village"
+    },
+    "caption": "white cottage with a brown tiled roof, two chimneys and a front garden",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "house_16",
+    "image_id": "house_06",
+    "category": "house",
+    "attributes": {
+      "material": "brick",
+      "storeys": "two",
+      "setting": "village"
+    },
+    "caption": "red-brick house behind a stone wall with a white wooden gate",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "house_21",
+    "image_id": "house_07",
+    "category": "house",
+    "attributes": {
+      "material": "stone",
+      "storeys": "three",
+      "setting": "town"
+    },
+    "caption": "cream neoclassical villa with balconies behind tall green hedges",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "house_36",
+    "image_id": "house_08",
+    "category": "house",
+    "attributes": {
+      "material": "wood",
+      "storeys": "one",
+      "setting": "resort"
+    },
+    "caption": "row of brown Thai-style wooden bungalows with steep pointed roofs on gravel",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
     "candidate_id": "flower_01",
     "image_id": "flower_01",
     "category": "flower",
