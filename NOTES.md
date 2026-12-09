@@ -282,3 +282,35 @@ Emily closed stage 1 with the findings above. All runs reported in this file are
 - **Results are committed** under `results/`.
 - **Runs can be made on a local Linux (Ubuntu) GPU machine** as well as on Colab.
 - **Later stages:** a token limit on Tx's message, then a delay limit (definition pending, to be asked to the professor). Noise is out of scope for this project.
+
+# Design note: stage 2 (photos, generative reconstruction)
+
+## Decisions
+
+- **Rx answers in free text.** Rx writes a prompt, and SD-Turbo (`stabilityai/sd-turbo`, 512 px, 4 steps, guidance 0, seeded per episode) draws it.
+  - There is no answer vocabulary, the main lesson of stage 1.
+  - The generator is part of the receiving side, not of the language. It is fixed and deterministic: the same prompt and episode seed give the same image.
+  - Rx is told that the generator reads only about 60 words. That is true (75 CLIP tokens), and a real receiver would know its tools. Prompt length and truncation are logged.
+- **Objective anchor: image similarity, as a rank.**
+  - Cosine similarities between a photo and an unrelated photo are never 0, so raw values mislead.
+  - Every reconstruction is therefore compared with all 40 dataset photos. `success` means the source is rank 1. The floor (mean similarity to the other photos) and whether the nearest photo has the right category are also logged.
+  - DINOv2-small is primary (appearance); CLIP ViT-B/32 is logged too (semantics). Both ranks are in the CSV, so success can be recomputed with either.
+- **Tx's, Rx's and the judge's own scores** follow Emily's spec (both agents see source and reconstruction and evaluate; a third agent anchors).
+  - All three get the same instruction and images, with one different role sentence, in fresh chats.
+  - The scores are measurements only: they are not fed back, so they cannot shape the language.
+  - The judge is the same model by default (`evaluation.judge_model_id` can load another). A same-model judge may share the agents' biases; the embedding similarity is the model-free anchor.
+- **Memory as at the end of stage 1:** free-text notes, reflection every 5 episodes, no Coach (the config check refuses diagnostic/prescriptive for photos).
+  - With outcome images, Rx also sees the image generated from its own prompt. Rx never sees the generator's output during the exchange, and without it Rx could not learn what its prompts produce.
+- **Calibration:**
+  - `rx.mode: passthrough` sends Tx's message straight to the generator, which shows what Rx adds. It is not an emergent-language condition.
+  - Baseline seed 0 doubles as the first main seed.
+- **Same settings on Colab and on a local GPU:** 7B 4-bit, float16, `min_pixels` 784 px. Only the timing differs. `emergent.runner.seeds` runs the seeds of one config (one folder each, finished seeds skipped) and writes the descriptive statistics.
+- **Descriptive statistics** (`emergent.analysis.descriptive`) cover Tx's messages, Rx's prompts, and the received text when a token limit cuts it. They are plain counts; any information-theoretic measure is computed separately from `word_frequencies.csv` and `messages.csv`.
+
+## Limitations
+
+- **Untested on real models.** The real-model paths (diffusers SD-Turbo, the DINOv2/CLIP embedders, Qwen on photos) were written without a GPU or access to huggingface.co. Only the mock paths are tested. The smoke test in `notebooks/stage2_colab.ipynb` is the first real check.
+- **The judge shares the agents' model** unless another one is configured.
+- **Image similarity has biases of its own.** For example, CLIP rewards the right category even when the details are wrong. This is why two embedders and the rank are logged.
+- **40 photos.** Rank 1 among 40 is a coarse success criterion; `task_score` and the raw similarities give finer detail.
+- **Delay limit (later stage):** its definition is pending (Emily will ask the professor). Every episode already logs wall-clock times per step.

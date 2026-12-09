@@ -8,3 +8,5 @@ torchvision==0.21.0
 transformers==4.51.3
 accelerate==1.6.0
 qwen-vl-utils==0.0.10
+bitsandbytes==0.45.5    # the 7B model in 4 bits (stage-1 and stage-2 configs)
+diffusers==0.33.1       # stage 2: the SD-Turbo image generator

@@ -17,16 +17,19 @@ emergent/
   tx/               Tx adapters: the existing template modes plus the new free-form `llm_free` mode
   rx/               Rx agent, robust JSON parsing/validation/retries, renderer
   channel/          token-budget truncation + pluggable noise function (identity for now)
-  evaluation/       programmatic scorer (SSIM, MSE, dominant colour, attribute accuracy) + optional LLM judge
-  tasks/            pluggable dataset/task plugins: shapes (stage 1); photos (stage 2, stub only)
+  evaluation/       programmatic scorer (SSIM, MSE, dominant colour, attribute accuracy), optional LLM judge;
+                    stage 2: image similarity (DINOv2/CLIP, rank among all photos) and Tx/Rx/judge 0-10 scores
+  tasks/            pluggable dataset/task plugins: shapes (stage 1); photos (stage 2, generative reconstruction)
+  imagegen/         stage 2: text-to-image generators (SD-Turbo via diffusers; mock)
   feedback/         the Coach (feedback agent), feedback levels, Coach-vs-evaluator check, memory updater
   agent_memory.py   persistent, bounded, versioned notes for Tx and Rx
   memory.py         legacy sliding window of recent episodes (config section `history`)
   progress.py       debugging view: success per episode, success rate per game/condition/run
   runner/           config loading and the episode loop
-  analysis/         entropy estimators, measures, English baselines, report + figures
+  analysis/         entropy estimators, measures, English baselines, report + figures; descriptive.py: message statistics
 configs/            YAML experiment configs (mock and Qwen)
-data/               20-image dataset (seed 7), data/stage1/ (30 single-shape images, seed 11) and data/reference/ English corpus
+data/               20-image dataset (seed 7), data/stage1/ (30 single-shape images, seed 11), data/stage2/ (40 photos) and data/reference/ English corpus
+scripts/            stage2_photos.py: builds the photo dataset from Wikimedia Commons
 runs/               logs and analysis of the committed sample runs (mock)
 results/            raw outputs of the real (GPU) runs, one README per stage
 tests/              pytest suite (runs without GPU or network)
@@ -237,6 +240,155 @@ One notebook per agent: `tx.json` / `rx.json` (+ a `.md` rendering), with sectio
 - `per_run`: `runs/<run>/memory/<condition>/seed<s>/live/`, reset at the start of each game.
 - `persistent_across_runs`: `<store_dir>/<namespace>/<condition>/seed<s>/`, so the same pair (condition, seed) continues in the next run.
 - Snapshots after every episode: `runs/<run>/memory/<condition>/seed<s>/snapshots/ep0003_tx_v0004.json` with `episode_id`, `timestamp_utc`, `version`, `token_count`, `content`, `rendered`.
+
+## Stage 2: photos and generative reconstruction
+
+This is the task as the project defines it.
+- Tx describes a photo with as much detail as it can.
+- Rx reconstructs the photo from the description alone.
+- Both agents then see the source and the reconstruction and score the result, and a third agent scores it as an anchor.
+
+Rx reconstructs by writing a prompt for an image generator: Rx's answer is free text, with no answer vocabulary. In stage 1, the answer vocabulary (the 5-cell grid) caused most failures and framed the language.
+
+### Pipeline per episode
+
+1. **Tx** sees the photo (40 openly licensed photos, `data/stage2/`) and writes a message.
+2. **Channel**: unchanged; token limits apply here in a later stage.
+3. **Rx** reads the message and writes a prompt. It is told that the generator reads only about the first 60 words.
+4. **Image generator**: SD-Turbo, 512 × 512, 4 steps. It is fixed and seeded per episode, so the same prompt gives the same image. It reads at most 75 CLIP tokens; the log records how many the prompt had and what was read.
+5. **Evaluation**, four independent measurements:
+   - **Image similarity.** DINOv2 (primary) and CLIP embeddings give the cosine similarity between source and reconstruction. They also give the **rank** of the source among all 40 photos, the chance-level **floor**, and whether the most similar photo has the right **category**.
+     - `success` means rank 1: the reconstruction is closer to its own source than to any other photo.
+     - `task_score` = 1 − (rank − 1)/39.
+   - **Tx's own score**, **Rx's own score** and a **judge's score**, each 0–10. They use the same instruction and the same two images; only one role sentence differs. Each is a fresh chat: no notes, and nothing is kept or shown to anyone afterwards. When an agent's own score is consistently above the judge and the similarity, it is over-rating its work (the "lying" signal).
+6. **Feedback and memory**, as at the end of stage 1: free-text notes, rewritten every 5 episodes, and no Coach.
+   - With `outcome_as: image`, Tx sees each source photo next to the image generated from Rx's prompt.
+   - Rx sees the source photo and the image generated from its own prompt. Rx never saw the generator's output during the exchange, so this is how it can learn what its prompts produce.
+
+### Conditions and calibration
+
+| Config | What | Seeds × episodes |
+|---|---|---|
+| `stage2_passthrough_qwen.yaml` | Calibration: Tx's message goes straight to the generator, with no Rx model (`rx.mode: passthrough`) | 1 × 40 |
+| `stage2_baseline_qwen.yaml` | 1. Baseline: no feedback, no memory | 3 × 80 |
+| `stage2_scores_qwen.yaml` | 2. The evaluator's numbers + free notes, reflect every 5 | 3 × 80 |
+| `stage2_outcome_qwen.yaml` | 3. As 2, plus outcome images while the notes are rewritten | 3 × 80 |
+
+80 episodes = 40 photos × 2 rounds. All configs use the same models and precision (Qwen2.5-VL-7B 4-bit, float16), so runs on Colab and on a local GPU compare. Only the timing differs.
+
+The Coach and the stage-1 shapes judge (`evaluation.llm_judge`) are not available for photos, and the config check refuses them.
+
+### Commands
+
+The mock check runs on CPU in seconds and needs `data/stage2`:
+
+```bash
+python -m emergent.runner.run --config configs/stage2_mock.yaml --output-dir runs/stage2_mock --overwrite
+```
+
+On a GPU, run the calibration first. This is one command per condition; each seed goes to its own folder, and finished seeds are skipped:
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_passthrough_qwen.yaml --seeds 0 --out-root results/stage2/01_calibration --name stage2_passthrough
+```
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_baseline_qwen.yaml --seeds 0 1 2 --out-root results/stage2/02_baseline --name stage2_baseline
+```
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_scores_qwen.yaml --seeds 0 1 2 --out-root results/stage2/03_scores_notes --name stage2_scores
+```
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_outcome_qwen.yaml --seeds 0 1 2 --out-root results/stage2/04_outcome_images --name stage2_outcome
+```
+
+On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage2_colab.ipynb).
+
+### The photo dataset
+
+`data/stage2/` holds the photos, built by `scripts/stage2_photos.py` (search → contact sheets → hand selection → build; Wikimedia's robot policy requires `--contact` with a URL or email):
+- `images/*.jpg`: centred square crops, 512 × 512.
+- `metadata.json`: category, a few attributes and a caption per photo, plus the license data.
+- `ATTRIBUTION.md`: author, license and source of every photo.
+
+All photos come from Wikimedia Commons, licensed public domain, CC0, CC BY or CC BY-SA. The labels are used only to analyse errors; the agents never see them. `"checked": false` marks labels nobody has verified yet.
+
+### Descriptive statistics
+
+```bash
+python -m emergent.analysis.descriptive results/stage2/02_baseline/stage2_baseline_seed* --out results/stage2/02_baseline/descriptive
+```
+
+The command writes per-message, per-condition/seed/round and word-frequency tables for Tx's messages and Rx's prompts: length, vocabulary, repetition and frequencies. `emergent.runner.seeds` writes them automatically at the end. See `results/README.md`.
+
+## Running on your own GPU (Linux / Ubuntu)
+
+The same configs run on any machine with an NVIDIA GPU of at least about 12 GB. Smaller GPUs may run out of memory in the 10-image reflections. You need:
+- an NVIDIA driver (`nvidia-smi` must work);
+- Python 3.10–3.12;
+- access to huggingface.co, to download about 22 GB of models the first time.
+
+1. Get the code and create an environment:
+
+```bash
+git clone -b staging-Emily https://github.com/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents.git
+```
+
+```bash
+cd Analysis-of-emergent-language-between-LLM-AI-Agents
+```
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+source .venv/bin/activate
+```
+
+2. Install. `requirements-model.txt` pins torch 2.6.0, whose default wheel is for CUDA 12.4. If `nvidia-smi` shows an older CUDA version, first install the matching torch wheel from https://pytorch.org, then remove the torch and torchvision lines from the file.
+
+```bash
+pip install -r requirements.txt -r requirements-model.txt
+```
+
+```bash
+pip install -e . --no-deps
+```
+
+3. Check the install and the GPU. The tests use mock models and take about 40 s:
+
+```bash
+python -m pytest -q
+```
+
+```bash
+python -m emergent.gpu_check
+```
+
+4. Run the calibration and the conditions with the `emergent.runner.seeds` commands above. They write straight into `results/stage2/`. A run takes hours, so start it in `tmux` or with `nohup` so that closing the terminal does not stop it:
+
+```bash
+nohup python -m emergent.runner.seeds --config configs/stage2_baseline_qwen.yaml --seeds 0 1 2 --out-root results/stage2/02_baseline --name stage2_baseline > baseline.log 2>&1 &
+```
+
+5. Commit the results with your name and push them:
+
+```bash
+git add results/stage2
+```
+
+```bash
+git commit -m "Stage 2: baseline runs"
+```
+
+```bash
+git push origin staging-Emily
+```
+
+**Do not change** `torch_dtype` or `quantization`, even if your GPU has room for more. Keeping the configs the same keeps your runs comparable with Colab runs.
 
 ## Outputs
 

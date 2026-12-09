@@ -26,7 +26,9 @@ DEFAULTS: dict[str, Any] = {
                 "quantization": None, "min_pixels": None, "max_pixels": None, "mock": {"malformed_rate": 0.0}},
     "tx": {"modes": ["llm_free"], "extractor": "backend", "inform_budget": True, "max_retries": 2, "generation": {"temperature": 0.7, "top_p": 0.9, "max_new_tokens": 256}},
     "channel": {"token_budgets": [None], "noise": {"name": "identity", "params": {}}},
-    "rx": {"max_retries": 2, "max_objects": 10, "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 256}},
+    # mode: llm = Rx reads the message and answers (default); passthrough = stage 2 calibration only: the received message
+    # itself is the image prompt (no Rx model), which shows what the generator makes of Tx's words alone
+    "rx": {"mode": "llm", "max_retries": 2, "max_objects": 10, "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 256}},
     # none | scores_only | diagnostic | prescriptive
     # outcome_as: how tx_sees_reconstruction / rx_sees_ground_truth are shown.
     #   text  = in the evaluator's words ("large red circle @ lower-right"): this hands the agents the grid vocabulary;

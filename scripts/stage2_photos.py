@@ -16,12 +16,14 @@ are never shown to the agents. ``"checked": false`` marks labels nobody has veri
 
 Usage::
 
-    python scripts/stage2_photos.py candidates --out /tmp/cands --per-category 40
+    python scripts/stage2_photos.py --contact <your URL or email> candidates --out /tmp/cands --per-category 30
     python scripts/stage2_photos.py contact --candidates /tmp/cands
-    python scripts/stage2_photos.py build --candidates /tmp/cands --selection data/stage2/selection.json --out data/stage2
+    python scripts/stage2_photos.py --contact <your URL or email> build --candidates /tmp/cands --selection data/stage2/selection.json --out data/stage2
 
-Commons asks automated clients to identify themselves and not to hammer the servers:
-requests carry a descriptive User-Agent and are paced (``--pause``).
+Wikimedia's robot policy (https://w.wiki/4wJS) asks automated clients to identify themselves
+with contact information and not to hammer the servers: pass ``--contact`` (a URL or email of
+the person running the script; it goes into the User-Agent header). Without it, Commons stops
+serving images after a few dozen requests (HTTP 429). Requests are paced (``--pause``).
 """
 
 from __future__ import annotations
@@ -41,7 +43,8 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageOps
 
 API = "https://commons.wikimedia.org/w/api.php"
-USER_AGENT = "EmergentLanguageDatasetBuilder/0.1 (academic research project; contact via repository)"
+USER_AGENT = "EmergentLanguageDatasetBuilder/0.1 (academic research; {contact})"
+_contact = "no contact given"
 CATEGORIES = {
     "car": ["car", "automobile"],
     "bike": ["bicycle"],
@@ -58,7 +61,7 @@ def _get(url: str, pause: float, tries: int = 5) -> bytes:
     for attempt in range(tries):
         time.sleep(pause * (2 ** attempt if attempt else 1))
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60) as response:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT.format(contact=_contact)}), timeout=60) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504) or attempt == tries - 1:
@@ -213,7 +216,13 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--pause", type=float, default=1.5)
     p.set_defaults(func=cmd_build)
+    parser.add_argument("--contact", help="URL or email for the User-Agent header (Wikimedia robot policy)")
     args = parser.parse_args(argv)
+    global _contact
+    if args.contact:
+        _contact = args.contact
+    else:
+        print("note: no --contact given; Wikimedia may refuse the downloads (HTTP 429, robot policy)")
     args.func(args)
 
 

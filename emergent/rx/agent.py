@@ -54,13 +54,15 @@ class RxOutput:
 class RxAgent:
     """Asks the shared backend for a reconstruction, validating and retrying."""
 
-    def __init__(self, backend: LLMBackend, max_retries: int = 2, max_objects: int = 10, system_prompt_path: Path = _SYSTEM_PROMPT, task: Any = None) -> None:
+    def __init__(self, backend: LLMBackend, max_retries: int = 2, max_objects: int = 10, system_prompt_path: Path = _SYSTEM_PROMPT, task: Any = None, mode: str = "llm") -> None:
+        """``mode="passthrough"`` (stage-2 calibration): no model call; the received message itself is parsed as the reconstruction."""
         if task is None:
             from emergent.tasks.shapes import ShapesTask
 
             task = ShapesTask(max_objects)
         self.backend = backend
         self.task = task
+        self.mode = mode
         self.max_retries = max_retries
         self.max_objects = max_objects
         self.system_prompt = task.rx_system_prompt() if system_prompt_path == _SYSTEM_PROMPT else system_prompt_path.read_text(encoding="utf-8")
@@ -76,6 +78,10 @@ class RxAgent:
 
     def receive(self, message: str, *, memory: SharedMemory | None = None, generation: GenerationConfig, context: AgentContext | None = None) -> RxOutput:
         """Never raises on bad model output; failures are recorded in the result."""
+        if self.mode == "passthrough":
+            outcome = self.task.parse(message)
+            value = outcome.value if outcome.value is not None else self.task.empty_reconstruction()
+            return RxOutput([], value, outcome.valid, 0, list(outcome.errors), None if outcome.valid else "empty", 0.0, "(passthrough: no Rx model)", [], [])
         user_prompt = self.build_user_prompt(message, memory, context, getattr(self.task, "rx_reply_instruction", "Reply with the JSON object only."))
         backend_task = getattr(self.task, "rx_backend_task", "rx")
         last_tokens: int | None = None

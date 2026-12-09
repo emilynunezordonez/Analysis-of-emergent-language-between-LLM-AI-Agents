@@ -72,6 +72,7 @@ CSV_FIELDS = [
     "tx_latency", "rx_latency", "coach_latency", "memory_latency", "episode_wall_seconds",
     # stage 2 (photos): similarity of the primary embedder, what the image generator read, and the agents' and judge's 0-10 scores
     "similarity", "similarity_rank", "similarity_floor", "category_accuracy", "rx_output_token_count", "prompt_tokens", "prompt_truncated", "imagegen_seconds",
+    "clip_similarity", "clip_rank", "clip_category_match", "dinov2_similarity", "dinov2_rank", "dinov2_category_match", "colour_similarity", "colour_rank", "colour_category_match",
     "tx_self_score", "rx_self_score", "judge_score", "agent_score_seconds",
 ]
 
@@ -93,11 +94,12 @@ def seed_everything(seed: int) -> None:
 
 
 def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none", outcome: str | None = None,
-                 reflect_every: int = 1, notes_format: str = "sections") -> str:
+                 reflect_every: int = 1, notes_format: str = "sections", rx_mode: str = "llm") -> str:
     cid = f"{mode}__budget-{'inf' if budget is None else budget}__fb-{feedback_level}__mem-{memory_mode}"
     return (cid + ("__hist-on" if history else "") + (f"__outcome-{outcome}" if outcome else "")
             + (f"__reflect-{reflect_every}" if reflect_every > 1 and memory_mode != "none" else "")
-            + (f"__notes-{notes_format}" if notes_format != "sections" and memory_mode != "none" else ""))
+            + (f"__notes-{notes_format}" if notes_format != "sections" and memory_mode != "none" else "")
+            + (f"__rx-{rx_mode}" if rx_mode != "llm" else ""))
 
 
 def outcome_tag(cfg: dict[str, Any], memory_mode: str) -> str | None:
@@ -222,6 +224,14 @@ def validate(cfg: dict[str, Any]) -> None:
             raise ValueError("evaluation.llm_judge is the stage-1 shapes judge; for photos use evaluation.agent_scores: [tx, rx, judge]")
     elif ev.get("agent_scores"):
         raise ValueError("evaluation.agent_scores is for the photos task (stage 2); stage 1 uses evaluation.llm_judge")
+    rx_mode = cfg["rx"].get("mode", "llm")
+    if rx_mode not in ("llm", "passthrough"):
+        raise ValueError("rx.mode must be 'llm' or 'passthrough'")
+    if rx_mode == "passthrough":
+        if cfg["dataset"].get("name", "shapes") != "photos":
+            raise ValueError("rx.mode=passthrough (the message is the image prompt) only exists for the photos task")
+        if any(c[3] != "none" for c in conditions) or any(h for *_, h in conditions):
+            raise ValueError("rx.mode=passthrough is a calibration without an Rx model: use memory.modes=[none] and no history")
 
 
 def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mode: str, budget: int | None, level: str, memory_mode: str, history: bool) -> dict[str, Any]:
@@ -325,7 +335,8 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         "agent_scores": {role: sc.backend.model_id for role, sc in scorers.items()},
         "task_setup": task.describe_setup() if hasattr(task, "describe_setup") else None,
         "dataset": {"data_dir": _relative(Path(cfg["dataset"]["data_dir"])), "n_items": len(dataset), "item_ids": [i.item_id for i in dataset]},
-        "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections")) for m, b, lv, mm, h in conditions],
+        "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections"),
+                                    cfg["rx"].get("mode", "llm")) for m, b, lv, mm, h in conditions],
         "git_commit": _git_commit(),
         "python": sys.version,
         "platform": platform.platform(),
@@ -345,9 +356,10 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
     n_written = 0
     try:
         for mode, budget, level, memory_mode, history_on in conditions:
-            cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections"))
+            cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections"),
+                                cfg["rx"].get("mode", "llm"))
             tx = build_tx(mode, backend, cfg["tx"], task.tx_system_prompt())
-            rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]), task=task)
+            rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]), task=task, mode=cfg["rx"].get("mode", "llm"))
             channel = Channel(backend.tokenizer, budget, cfg["channel"]["noise"]["name"], cfg["channel"]["noise"].get("params"))
             fb_cfg, coach_cfg, mem_cfg = cfg["feedback"], cfg["coach"], cfg["memory"]
             coach = None
@@ -745,7 +757,8 @@ def flatten(record: dict[str, Any]) -> dict[str, Any]:
     }
     for key in ("shape", "colour", "position", "size"):
         row[f"{key}_accuracy"] = m.get(f"{key}_accuracy")
-    for key in ("similarity", "similarity_rank", "similarity_floor", "category_accuracy", "prompt_tokens", "prompt_truncated", "imagegen_seconds"):
+    for key in ("similarity", "similarity_rank", "similarity_floor", "category_accuracy", "prompt_tokens", "prompt_truncated", "imagegen_seconds",
+                *(f"{e}_{k}" for e in ("clip", "dinov2", "colour") for k in ("similarity", "rank", "category_match"))):
         row[key] = m.get(key)
     scores = record.get("agent_scores") or {}
     for role, column in (("tx", "tx_self_score"), ("rx", "rx_self_score"), ("judge", "judge_score")):

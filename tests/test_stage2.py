@@ -182,3 +182,29 @@ def test_agent_scorer_retries_once_then_gives_none():
 
     result = AgentScorer(Bad(), "judge").score(Path("a.jpg"), Path("b.png"))
     assert result["score"] is None and not result["parse_ok"] and len(result["raw_outputs"]) == 2
+
+
+def test_rx_passthrough_sends_the_message_to_the_generator(tmp_path):
+    cfg = _photo_cfg(tmp_path, "rx.mode=passthrough", "evaluation.agent_scores=[judge]")
+    episodes = [json.loads(line) for line in (run_experiment(cfg, MockBackend()) / "episodes.jsonl").read_text().splitlines()]
+    assert all(e["condition_id"].endswith("__rx-passthrough") for e in episodes)
+    for e in episodes:
+        assert e["rx"]["attempts"] == 0 and e["rx"]["raw_outputs"] == []
+        assert e["rx"]["reconstruction"] == clean_prompt(e["channel"]["received_message"])
+    with pytest.raises(ValueError, match="passthrough"):
+        validate(load_config(None, ["rx.mode=passthrough"]))
+
+
+def test_seed_runner_skips_finished_seeds_and_writes_descriptive(tmp_path):
+    from emergent.runner.seeds import finished, main as run_seeds
+
+    make_photos(tmp_path / "photos")
+    cfg = tmp_path / "cfg.yaml"
+    cfg.write_text(f"dataset: {{name: photos, stage: 2, data_dir: {tmp_path / 'photos'}}}\nbackend: {{type: mock}}\nevaluation: {{similarity: [colour], agent_scores: [judge]}}\n")
+    args = ["--config", str(cfg), "--seeds", "0", "1", "--out-root", str(tmp_path / "out"), "--name", "t"]
+    run_seeds(args)
+    assert finished(tmp_path / "out" / "t_seed0") and finished(tmp_path / "out" / "t_seed1")
+    assert (tmp_path / "out" / "descriptive" / "summary.csv").exists()
+    stamp = (tmp_path / "out" / "t_seed0" / "manifest.json").read_text()
+    run_seeds(args)  # both finished: nothing is re-run
+    assert (tmp_path / "out" / "t_seed0" / "manifest.json").read_text() == stamp
