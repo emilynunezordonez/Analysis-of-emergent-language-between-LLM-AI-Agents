@@ -33,6 +33,7 @@ import html
 import http.client
 import io
 import json
+import random
 import re
 import time
 import urllib.parse
@@ -57,18 +58,23 @@ THUMB_WIDTH = 960
 SIZE = 512
 
 
-def _get(url: str, pause: float, tries: int = 5) -> bytes:
+def _get(url: str, pause: float, tries: int = 10) -> bytes:
+    """GET with pacing; on 429/5xx waits for ``Retry-After`` (or an exponential backoff, at most 2 min) and retries."""
+    wait = pause
     for attempt in range(tries):
-        time.sleep(pause * (2 ** attempt if attempt else 1))
+        time.sleep(wait)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT.format(contact=_contact)}), timeout=60) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504) or attempt == tries - 1:
                 raise
+            retry_after = error.headers.get("Retry-After", "")
+            wait = min(120.0, max(float(retry_after) if retry_after.isdigit() else 0.0, pause * 2 ** (attempt + 1))) + random.uniform(0, 3)
         except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, ConnectionError):
             if attempt == tries - 1:
                 raise
+            wait = min(120.0, pause * 2 ** (attempt + 1))
     raise RuntimeError("unreachable")
 
 
@@ -78,7 +84,8 @@ def _text(value: str | None) -> str:
 
 
 def search(term: str, limit: int, pause: float, quality_only: bool = True) -> list[dict[str, Any]]:
-    query = f"{term} incategory:Quality_images" if quality_only else term
+    # intitle: the subject is named in the file title, so it is usually the main subject, not a detail of a street scene
+    query = f"intitle:{term} incategory:Quality_images" if quality_only else f"intitle:{term}"
     params = {"action": "query", "format": "json", "generator": "search", "gsrsearch": query, "gsrnamespace": 6, "gsrlimit": min(limit, 50),
               "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": THUMB_WIDTH}
     data = json.loads(_get(API + "?" + urllib.parse.urlencode(params), pause))
