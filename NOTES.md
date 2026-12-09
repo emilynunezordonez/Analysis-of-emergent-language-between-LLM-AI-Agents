@@ -309,8 +309,27 @@ Emily closed stage 1 with the findings above. All runs reported in this file are
 
 ## Limitations
 
-- **Untested on real models.** The real-model paths (diffusers SD-Turbo, the DINOv2/CLIP embedders, Qwen on photos) were written without a GPU or access to huggingface.co. Only the mock paths are tested. The smoke test in `notebooks/stage2_colab.ipynb` is the first real check.
+- **Real-model paths now run** (Colab T4, 9 Dec 2026; see the first-runs section below). The unit tests still use mocks only.
 - **The judge shares the agents' model** unless another one is configured.
 - **Image similarity has biases of its own.** For example, CLIP rewards the right category even when the details are wrong. This is why two embedders and the rank are logged.
 - **40 photos.** Rank 1 among 40 is a coarse success criterion; `task_score` and the raw similarities give finer detail.
 - **Delay limit (later stage):** its definition is pending (Emily will ask the professor). Every episode already logs wall-clock times per step.
+
+## Stage 2, first runs (T4, 2026-12-09, commit 4bb74f3)
+
+Full numbers and findings are in `results/stage2/README.md`.
+- **Communication works without any adaptation:**
+  - baseline success 0.70 (DINOv2 rank 1 of 40, chance 0.025), right category 1.00;
+  - calibration without Rx: 0.78 on 40 episodes;
+  - Rx mostly copies Tx's message.
+- **The Tx/Rx/judge scores are near-constant** (93% are 7 or 8) and agree with each other in 84% of episodes. They correlate with success at only 0.16–0.22.
+- **03 (scores + notes) and 04 (+ outcome images) did not test memory:**
+  - Tx's notebook was "Empty" all run;
+  - Rx's notes listed photo contents;
+  - in 04, 15 of 16 reflections ran out of GPU memory (10 images at 784 px), so the notebooks froze after episode 5.
+- **Fixes:**
+  - per-call pixel budget (`max_total_pixels`), so calls with 1–4 images are unchanged;
+  - retry at smaller image sizes after an out-of-memory error;
+  - placeholder notebooks ("Empty") count as empty replies;
+  - failed updates are printed.
+- **Re-runs** go to `05_scores_notes_v2` and `06_outcome_images_v2`.

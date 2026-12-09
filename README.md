@@ -297,11 +297,11 @@ python -m emergent.runner.seeds --config configs/stage2_baseline_qwen.yaml --see
 ```
 
 ```bash
-python -m emergent.runner.seeds --config configs/stage2_scores_qwen.yaml --seeds 0 1 2 --out-root results/stage2/03_scores_notes --name stage2_scores
+python -m emergent.runner.seeds --config configs/stage2_scores_qwen.yaml --seeds 0 1 2 --out-root results/stage2/05_scores_notes_v2 --name stage2_scores
 ```
 
 ```bash
-python -m emergent.runner.seeds --config configs/stage2_outcome_qwen.yaml --seeds 0 1 2 --out-root results/stage2/04_outcome_images --name stage2_outcome
+python -m emergent.runner.seeds --config configs/stage2_outcome_qwen.yaml --seeds 0 1 2 --out-root results/stage2/06_outcome_images_v2 --name stage2_outcome
 ```
 
 On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage2_colab.ipynb).

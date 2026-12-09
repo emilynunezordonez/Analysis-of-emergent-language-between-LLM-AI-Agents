@@ -54,6 +54,14 @@ TASK_TEXT = {
 _RX_NO_TRUTH = "The RECEIVER must not learn the true image content from these notes: do not write true shape types, colours, positions, sizes or object names that the receiver did not read in the message."
 
 
+_PLACEHOLDERS = {"empty", "none", "nothing", "n/a", "na", "no notes", "no notes yet", "empty notebook", "notebook", "notes"}
+
+
+def _placeholder(text: str) -> bool:
+    """A notebook that only says it is empty ("Empty", "(empty)", "None", ...) counts as an empty reply."""
+    return text.strip().strip("()[]<>{}\"'`*.:- ").lower() in _PLACEHOLDERS
+
+
 def _strip_fences(text: str) -> str:
     """A free notebook reply without surrounding code fences or whitespace."""
     lines = text.strip().splitlines()
@@ -137,11 +145,11 @@ class MemoryUpdater:
             raws.append(result.text)
             if self.notes_format == "free":
                 text = _strip_fences(result.text)
-                if text:
+                if text and not _placeholder(text):
                     sections = {s: [] for s in SECTIONS}
                     sections["notes"] = [text]
                     return UpdateResult(kind, self.updater, chat_to_log(chat), raws, True, errors, sections, latency)
-                errors.append(f"attempt {attempt}: empty notebook")
+                errors.append(f"attempt {attempt}: empty notebook" + (f" ({text!r})" if text else ""))
                 chat = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", "Your reply was empty. " + _FREE_FORMAT)]
                 continue
             block = extract_json_object(result.text)

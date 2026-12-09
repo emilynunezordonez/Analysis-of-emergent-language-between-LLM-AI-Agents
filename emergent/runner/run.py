@@ -452,6 +452,7 @@ def _update_memory(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, f
         logs.event(event="update", **base, updater=updater.updater, version_before=version_before, version_after=memory.version, token_count=memory.token_count())
     else:
         logs.event(event="update_failed", **base, updater=updater.updater, errors=result.errors, raw_outputs=result.raw_outputs, version=memory.version)
+        _warn_failed_update(agent, base, result.errors)
     if memory.token_count() > memory.max_tokens:
         entry["prune_events"] = prune(memory, updater, agent, seed, base, logs)
     return entry
@@ -479,9 +480,16 @@ def _update_memory_batch(agent: str, *, memory: AgentMemory, updater: MemoryUpda
     else:
         logs.event(event="update_failed", **base, updater=updater.updater, errors=result.errors, raw_outputs=result.raw_outputs, version=memory.version,
                    batch_episode_ids=entry["batch_episode_ids"])
+        _warn_failed_update(agent, base, result.errors)
     if memory.token_count() > memory.max_tokens:
         entry["prune_events"] = prune(memory, updater, agent, seed, base, logs)
     return entry
+
+
+def _warn_failed_update(agent: str, base: dict[str, Any], errors: list[str]) -> None:
+    """Printed as well as logged: a notebook that silently stops changing invalidates a memory condition."""
+    last = errors[-1] if errors else "no reply"
+    print(f"WARNING: {agent} notebook NOT updated at {base.get('episode_id')}: {last[:200]}", flush=True)
 
 
 def prune(memory: AgentMemory, updater: MemoryUpdater, agent: str, seed: int, base: dict[str, Any], logs: RunLogs) -> list[dict[str, Any]]:

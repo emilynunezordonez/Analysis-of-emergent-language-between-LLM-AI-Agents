@@ -42,10 +42,15 @@ class QwenBackend:
     """Chat generation with Qwen2.5-VL; supports text-only and image turns."""
 
     def __init__(self, model_id: str = "Qwen/Qwen2.5-VL-3B-Instruct", device_map: str = "auto", torch_dtype: str = "auto",
-                 quantization: str | None = None, min_pixels: int | None = None, max_pixels: int | None = None) -> None:
+                 quantization: str | None = None, min_pixels: int | None = None, max_pixels: int | None = None,
+                 max_total_pixels: int | None = None) -> None:
         """``quantization``: None or "4bit" (bitsandbytes NF4, e.g. the 7B model on a 16 GB T4).
         ``min_pixels`` / ``max_pixels``: image resizing bounds for qwen-vl-utils. Small images (256x256) are otherwise
-        seen as ~81 visual tokens; e.g. ``min_pixels: 614656`` (784x784) gives the model ~784 tokens per image."""
+        seen as ~81 visual tokens; e.g. ``min_pixels: 614656`` (784x784) gives the model ~784 tokens per image.
+        ``max_total_pixels``: pixel budget for all the images of one call. A call whose images would exceed it at
+        ``min_pixels`` each (e.g. a reflection over 5 episodes with 2 images each) gets proportionally smaller images;
+        calls within the budget are unchanged. If a call still runs out of GPU memory, it is retried with images at
+        half and then a quarter of their pixels."""
         try:
             import torch
             from qwen_vl_utils import process_vision_info
@@ -66,16 +71,33 @@ class QwenBackend:
         elif quantization not in (None, "none"):
             raise ValueError(f"unknown quantization {quantization!r}; use null or '4bit'")
         self.image_options = {k: int(v) for k, v in (("min_pixels", min_pixels), ("max_pixels", max_pixels)) if v}
+        self.max_total_pixels = int(max_total_pixels) if max_total_pixels else None
         self._model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, **kwargs)
         self._model.eval()
         self.tokenizer = HFTokenizer(self._processor.tokenizer, model_id)
         self.device = str(self._model.device)
 
-    def _to_chat(self, messages: Sequence[ChatMessage]) -> list[dict[str, Any]]:
+    def image_options_for(self, n_images: int, scale: float = 1.0) -> dict[str, int]:
+        """Resizing bounds for each image of a call with ``n_images`` images (see ``max_total_pixels``)."""
+        options = dict(self.image_options)
+        cap = None
+        if self.max_total_pixels and n_images * options.get("min_pixels", 0) > self.max_total_pixels:
+            cap = self.max_total_pixels // n_images
+        if scale < 1.0:
+            cap = int((cap or options.get("max_pixels") or options.get("min_pixels") or 1003520) * scale)
+        if cap is not None:
+            cap = max(cap, 28 * 28 * 4)
+            options["max_pixels"] = min(cap, options.get("max_pixels", cap))
+            if "min_pixels" in options:
+                options["min_pixels"] = min(options["min_pixels"], options["max_pixels"])
+        return options
+
+    def _to_chat(self, messages: Sequence[ChatMessage], scale: float = 1.0) -> list[dict[str, Any]]:
+        options = self.image_options_for(sum(len(m.images) for m in messages), scale)
         chat = []
         for message in messages:
             if message.images:
-                content: Any = [{"type": "image", "image": str(path), **self.image_options} for path in message.images]
+                content: Any = [{"type": "image", "image": str(path), **options} for path in message.images]
                 content.append({"type": "text", "text": message.content})
             else:
                 content = [{"type": "text", "text": message.content}]
@@ -91,7 +113,22 @@ class QwenBackend:
         hints: Mapping[str, Any] | None = None,
     ) -> Generation:
         del task, hints  # the real model only sees the chat
-        chat = self._to_chat(messages)
+        has_images = any(m.images for m in messages)
+        oom = getattr(self._torch, "OutOfMemoryError", None) or self._torch.cuda.OutOfMemoryError
+        scales = (1.0, 0.5, 0.25) if has_images else (1.0,)
+        for i, scale in enumerate(scales):
+            try:
+                return self._generate(messages, config, scale)
+            except oom:
+                if self._torch.cuda.is_available():
+                    self._torch.cuda.empty_cache()
+                if i == len(scales) - 1:
+                    raise
+                print(f"warning: CUDA out of memory; retrying with images at {scales[i + 1]:.0%} of their pixels", flush=True)
+        raise RuntimeError("unreachable")
+
+    def _generate(self, messages: Sequence[ChatMessage], config: GenerationConfig, scale: float) -> Generation:
+        chat = self._to_chat(messages, scale)
         text = self._processor.apply_chat_template(chat, tokenize=False, add_generation_prompt=True)
         image_inputs, video_inputs = self._process_vision_info(chat)
         inputs = self._processor(text=[text], images=image_inputs, videos=video_inputs, padding=True, return_tensors="pt").to(self._model.device)

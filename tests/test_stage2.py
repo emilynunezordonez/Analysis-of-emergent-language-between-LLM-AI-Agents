@@ -208,3 +208,91 @@ def test_seed_runner_skips_finished_seeds_and_writes_descriptive(tmp_path):
     stamp = (tmp_path / "out" / "t_seed0" / "manifest.json").read_text()
     run_seeds(args)  # both finished: nothing is re-run
     assert (tmp_path / "out" / "t_seed0" / "manifest.json").read_text() == stamp
+
+
+# ---------- fixes after the first stage-2 runs ----------
+
+def test_placeholder_notebook_counts_as_empty(tmp_path):
+    from emergent.agent_memory import AgentMemory
+    from emergent.feedback.reflection import MemoryUpdater
+    from emergent.llm.base import Generation, GenerationConfig
+    from emergent.llm.mock import MockTokenizer
+
+    class Writer:
+        def __init__(self, replies):
+            self.replies = list(replies)
+
+        def generate(self, messages, config, task="", hints=None):
+            return Generation(self.replies.pop(0), 0.0)
+
+    memory = AgentMemory.load("tx", tmp_path / "tx.json", MockTokenizer(), 400, "free")
+    updater = MemoryUpdater("self", Writer(["Empty", "Name the main subject first."]), None, GenerationConfig(0.0, 1.0, 64), max_retries=1, notes_format="free")
+    result = updater.update("tx", memory, episode_text="You sent: <<<x>>>", feedback_text=None, tags=[], success=False, image_path=None)
+    assert result.parse_ok and result.sections["notes"] == ["Name the main subject first."]
+    assert "empty notebook ('Empty')" in result.errors[0]
+    # only placeholders: the update fails instead of storing "Empty"
+    updater = MemoryUpdater("self", Writer(["(empty)", "None."]), None, GenerationConfig(0.0, 1.0, 64), max_retries=1, notes_format="free")
+    assert not updater.update("tx", memory, episode_text="x", feedback_text=None, tags=[], success=None, image_path=None).parse_ok
+
+
+def _bare_qwen(**attrs):
+    from emergent.llm.qwen import QwenBackend
+
+    backend = object.__new__(QwenBackend)  # no weights: only the image-size logic
+    backend.image_options, backend.max_total_pixels = {"min_pixels": 614656}, 2458624
+    backend.__dict__.update(attrs)
+    return backend
+
+
+def test_pixel_budget_only_shrinks_calls_with_many_images():
+    backend = _bare_qwen()
+    assert backend.image_options_for(1) == {"min_pixels": 614656}  # Tx, Rx: unchanged
+    assert backend.image_options_for(2) == {"min_pixels": 614656}  # agent scores: unchanged
+    assert backend.image_options_for(4) == {"min_pixels": 614656}
+    ten = backend.image_options_for(10)  # reflection over 5 episodes with outcome images
+    assert ten == {"min_pixels": 245862, "max_pixels": 245862} and 10 * ten["max_pixels"] <= 2458624
+    assert backend.image_options_for(2, 0.5) == {"min_pixels": 307328, "max_pixels": 307328}
+    assert _bare_qwen(max_total_pixels=None).image_options_for(10) == {"min_pixels": 614656}
+
+
+def test_out_of_memory_is_retried_with_smaller_images():
+    from emergent.llm.base import ChatMessage, Generation, GenerationConfig
+
+    class OOM(Exception):
+        pass
+
+    class Cuda:
+        OutOfMemoryError = OOM
+        emptied = 0
+
+        @classmethod
+        def is_available(cls):
+            return True
+
+        @classmethod
+        def empty_cache(cls):
+            cls.emptied += 1
+
+    class Torch:
+        OutOfMemoryError = OOM
+        cuda = Cuda
+
+    scales = []
+
+    def fake_generate(messages, config, scale):
+        scales.append(scale)
+        if scale > 0.5:
+            raise OOM("CUDA out of memory")
+        return Generation("ok", 0.0)
+
+    backend = _bare_qwen(_torch=Torch, _generate=fake_generate)
+    images = ChatMessage("user", "look", (Path("a.jpg"), Path("b.jpg")))
+    assert backend.generate([images], GenerationConfig(), task="x").text == "ok" and scales == [1.0, 0.5] and Cuda.emptied == 1
+    scales.clear()
+    try:
+        backend.generate([ChatMessage("user", "text only")], GenerationConfig(), task="x")
+    except OOM:
+        pass
+    else:
+        raise AssertionError("a text-only call has nothing to shrink and must raise")
+    assert scales == [1.0]

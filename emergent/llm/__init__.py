@@ -21,7 +21,7 @@ def build_backend(cfg: Mapping[str, Any]) -> LLMBackend:
         from .qwen import QwenBackend
 
         return QwenBackend(cfg.get("model_id", "Qwen/Qwen2.5-VL-3B-Instruct"), cfg.get("device_map", "auto"), cfg.get("torch_dtype", "auto"),
-                           cfg.get("quantization"), cfg.get("min_pixels"), cfg.get("max_pixels"))
+                           cfg.get("quantization"), cfg.get("min_pixels"), cfg.get("max_pixels"), cfg.get("max_total_pixels"))
     raise ValueError(f"unknown backend type {kind!r}")
 
 
