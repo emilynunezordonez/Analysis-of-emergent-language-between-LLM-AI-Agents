@@ -1,0 +1,418 @@
+[
+  {
+    "candidate_id": "car_03",
+    "image_id": "car_01",
+    "category": "car",
+    "attributes": {
+      "colour": "yellow",
+      "era": "classic",
+      "setting": "outdoor"
+    },
+    "caption": "1950s yellow sedan with white roof, parked on a road with autumn trees",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "car_04",
+    "image_id": "car_02",
+    "category": "car",
+    "attributes": {
+      "colour": "blue",
+      "era": "vintage",
+      "setting": "indoor"
+    },
+    "caption": "blue vintage racing car with a horseshoe grille on a display stand in a dark showroom",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "car_12",
+    "image_id": "car_03",
+    "category": "car",
+    "attributes": {
+      "colour": "grey",
+      "era": "vintage",
+      "setting": "outdoor"
+    },
+    "caption": "grey 1930s saloon car with round headlights on a gravel road",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "car_14",
+    "image_id": "car_04",
+    "category": "car",
+    "attributes": {
+      "colour": "rust",
+      "era": "modern",
+      "setting": "outdoor"
+    },
+    "caption": "burnt-out wrecked hatchback with red-and-white tape in a frosty forest",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "car_16",
+    "image_id": "car_05",
+    "category": "car",
+    "attributes": {
+      "colour": "beige",
+      "era": "modern",
+      "setting": "indoor"
+    },
+    "caption": "champagne BMW convertible, front three-quarter view, in front of a white wall",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "car_19",
+    "image_id": "car_06",
+    "category": "car",
+    "attributes": {
+      "colour": "white",
+      "era": "modern",
+      "setting": "indoor"
+    },
+    "caption": "white Peugeot crossover on a dark floor with a red stripe at a car show",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "car_21",
+    "image_id": "car_07",
+    "category": "car",
+    "attributes": {
+      "colour": "silver",
+      "era": "vintage",
+      "setting": "indoor"
+    },
+    "caption": "silver 1940s streamlined coupe on a red carpet",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "car_22",
+    "image_id": "car_08",
+    "category": "car",
+    "attributes": {
+      "colour": "blue",
+      "era": "1980s",
+      "setting": "outdoor"
+    },
+    "caption": "blue 1980s sedan seen from behind with its trunk open and full of sacks",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_03",
+    "image_id": "bike_01",
+    "category": "bike",
+    "attributes": {
+      "colour": "dark",
+      "setting": "outdoor",
+      "people": "yes"
+    },
+    "caption": "silhouette of a man standing with a bicycle against a sunset sky",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_05",
+    "image_id": "bike_02",
+    "category": "bike",
+    "attributes": {
+      "colour": "black/red",
+      "setting": "indoor",
+      "people": "no"
+    },
+    "caption": "black and red electric bicycle on a shiny white floor in a showroom",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_06",
+    "image_id": "bike_03",
+    "category": "bike",
+    "attributes": {
+      "colour": "cream",
+      "setting": "indoor",
+      "people": "no"
+    },
+    "caption": "cream step-through electric bicycle on a white platform at a trade show",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_07",
+    "image_id": "bike_04",
+    "category": "bike",
+    "attributes": {
+      "colour": "orange",
+      "setting": "outdoor",
+      "people": "no"
+    },
+    "caption": "rusty orange bicycle sculpture with a basket in long grass",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_10",
+    "image_id": "bike_05",
+    "category": "bike",
+    "attributes": {
+      "colour": "black/yellow",
+      "setting": "outdoor",
+      "people": "no"
+    },
+    "caption": "black mountain bike with yellow details leaning on a low wall by a beach",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_14",
+    "image_id": "bike_06",
+    "category": "bike",
+    "attributes": {
+      "colour": "mixed",
+      "setting": "outdoor",
+      "people": "yes"
+    },
+    "caption": "bike polo players with mallets on an asphalt court, an old airliner behind",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_21",
+    "image_id": "bike_07",
+    "category": "bike",
+    "attributes": {
+      "colour": "blue",
+      "setting": "outdoor",
+      "people": "no"
+    },
+    "caption": "blue shared bicycle with a basket and a grey e-scooter on a waterfront path",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "bike_22",
+    "image_id": "bike_08",
+    "category": "bike",
+    "attributes": {
+      "colour": "black-and-white",
+      "setting": "outdoor",
+      "people": "yes"
+    },
+    "caption": "black-and-white photo of a woman cycling, framed by a round tunnel opening",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_01",
+    "image_id": "flower_01",
+    "category": "flower",
+    "attributes": {
+      "colour": "red",
+      "count": "one",
+      "view": "close-up"
+    },
+    "caption": "red desert rose flower close-up, blurred background",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_02",
+    "image_id": "flower_02",
+    "category": "flower",
+    "attributes": {
+      "colour": "blue",
+      "count": "few",
+      "view": "close-up"
+    },
+    "caption": "deep blue star-shaped borage-like flowers close-up",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_03",
+    "image_id": "flower_03",
+    "category": "flower",
+    "attributes": {
+      "colour": "blue/yellow",
+      "count": "one",
+      "view": "close-up"
+    },
+    "caption": "pale blue and yellow water lily with a honeybee on it, dark background",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_14",
+    "image_id": "flower_04",
+    "category": "flower",
+    "attributes": {
+      "colour": "red",
+      "count": "many",
+      "view": "landscape"
+    },
+    "caption": "field of red poppies with mountains and a hazy sky behind",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_15",
+    "image_id": "flower_05",
+    "category": "flower",
+    "attributes": {
+      "colour": "pink",
+      "count": "many",
+      "view": "close-up"
+    },
+    "caption": "bunch of pink roses inside a yellow Michelin tyre",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_18",
+    "image_id": "flower_06",
+    "category": "flower",
+    "attributes": {
+      "colour": "orange-red",
+      "count": "one",
+      "view": "close-up"
+    },
+    "caption": "orange-red lily with water drops, green background",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_21",
+    "image_id": "flower_07",
+    "category": "flower",
+    "attributes": {
+      "colour": "white/yellow",
+      "count": "one",
+      "view": "close-up"
+    },
+    "caption": "white daisy with yellow centre, dark background",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "flower_22",
+    "image_id": "flower_08",
+    "category": "flower",
+    "attributes": {
+      "colour": "orange",
+      "count": "one",
+      "view": "close-up"
+    },
+    "caption": "spotted orange tiger lily against a blue sky",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_03",
+    "image_id": "animal_01",
+    "category": "animal",
+    "attributes": {
+      "species": "dog",
+      "colour": "black",
+      "setting": "plain background"
+    },
+    "caption": "black Labrador with a green collar looking up, side view",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_05",
+    "image_id": "animal_02",
+    "category": "animal",
+    "attributes": {
+      "species": "dog",
+      "colour": "white",
+      "setting": "outdoor"
+    },
+    "caption": "small fluffy white dog with tongue out sitting on a wooden deck",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_12",
+    "image_id": "animal_03",
+    "category": "animal",
+    "attributes": {
+      "species": "cat",
+      "colour": "calico",
+      "setting": "outdoor"
+    },
+    "caption": "calico cat lying on a stone step by a wooden door",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_14",
+    "image_id": "animal_04",
+    "category": "animal",
+    "attributes": {
+      "species": "cat",
+      "colour": "pink",
+      "setting": "indoor"
+    },
+    "caption": "hairless Sphynx kitten with blue eyes on a white fluffy rug",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_22",
+    "image_id": "animal_05",
+    "category": "animal",
+    "attributes": {
+      "species": "horse",
+      "colour": "white",
+      "setting": "outdoor"
+    },
+    "caption": "white horse standing on a ridge with blue mountains and sky behind",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_30",
+    "image_id": "animal_06",
+    "category": "animal",
+    "attributes": {
+      "species": "cow",
+      "colour": "ginger",
+      "setting": "outdoor"
+    },
+    "caption": "shaggy ginger Highland cow with long horns on green grass",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_49",
+    "image_id": "animal_07",
+    "category": "animal",
+    "attributes": {
+      "species": "bird",
+      "colour": "white/orange",
+      "setting": "outdoor"
+    },
+    "caption": "cattle egret with orange breeding plumage among green shrubs",
+    "shift": 0.0,
+    "checked": false
+  },
+  {
+    "candidate_id": "animal_53",
+    "image_id": "animal_08",
+    "category": "animal",
+    "attributes": {
+      "species": "deer",
+      "colour": "brown",
+      "setting": "outdoor"
+    },
+    "caption": "mule deer buck with antlers walking through grass by pine trees",
+    "shift": 0.0,
+    "checked": false
+  }
+]
