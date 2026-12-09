@@ -313,7 +313,7 @@ On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com
 - `metadata.json`: category, a few attributes and a caption per photo, plus the license data.
 - `ATTRIBUTION.md`: author, license and source of every photo.
 
-All photos come from Wikimedia Commons, licensed public domain, CC0, CC BY or CC BY-SA. The labels are used only to analyse errors; the agents never see them. `"checked": false` marks labels nobody has verified yet.
+All photos come from Wikimedia Commons, licensed public domain, CC0, CC BY or CC BY-SA. The labels are used only to analyse errors; the agents never see them. The 40 photos in `data/stage2` (8 per category) have hand-checked labels (`"checked": true`); see `data/stage2/README.md`.
 
 ### Descriptive statistics
 

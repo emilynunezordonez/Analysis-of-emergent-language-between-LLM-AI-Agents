@@ -10,7 +10,7 @@
     },
     "caption": "1950s yellow sedan with white roof, parked on a road with autumn trees",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "car_04",
@@ -23,7 +23,7 @@
     },
     "caption": "blue vintage racing car with a horseshoe grille on a display stand in a dark showroom",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "car_12",
@@ -36,7 +36,7 @@
     },
     "caption": "grey 1930s saloon car with round headlights on a gravel road",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "car_14",
@@ -49,7 +49,7 @@
     },
     "caption": "burnt-out wrecked hatchback with red-and-white tape in a frosty forest",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "car_16",
@@ -62,7 +62,7 @@
     },
     "caption": "champagne BMW convertible, front three-quarter view, in front of a white wall",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "car_19",
@@ -75,7 +75,7 @@
     },
     "caption": "white Peugeot crossover on a dark floor with a red stripe at a car show",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "car_21",
@@ -88,7 +88,7 @@
     },
     "caption": "silver 1940s streamlined coupe on a red carpet",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "car_22",
@@ -101,7 +101,7 @@
     },
     "caption": "blue 1980s sedan seen from behind with its trunk open and full of sacks",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_03",
@@ -114,7 +114,7 @@
     },
     "caption": "silhouette of a man standing with a bicycle against a sunset sky",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_05",
@@ -127,7 +127,7 @@
     },
     "caption": "black and red electric bicycle on a shiny white floor in a showroom",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_06",
@@ -140,7 +140,7 @@
     },
     "caption": "cream step-through electric bicycle on a white platform at a trade show",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_07",
@@ -153,7 +153,7 @@
     },
     "caption": "rusty orange bicycle sculpture with a basket in long grass",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_10",
@@ -166,7 +166,7 @@
     },
     "caption": "black mountain bike with yellow details leaning on a low wall by a beach",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_14",
@@ -179,7 +179,7 @@
     },
     "caption": "bike polo players with mallets on an asphalt court, an old airliner behind",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_21",
@@ -192,7 +192,7 @@
     },
     "caption": "blue shared bicycle with a basket and a grey e-scooter on a waterfront path",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "bike_22",
@@ -205,7 +205,7 @@
     },
     "caption": "black-and-white photo of a woman cycling, framed by a round tunnel opening",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_06",
@@ -218,7 +218,7 @@
     },
     "caption": "stone cottage with red doors and window frames, an old green pickup truck parked in front",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_07",
@@ -231,7 +231,7 @@
     },
     "caption": "low thatched stone cottage with a red door and a stone wall",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_10",
@@ -244,7 +244,7 @@
     },
     "caption": "grey two-storey farmhouse with a long front porch and brick chimneys",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_13",
@@ -257,7 +257,7 @@
     },
     "caption": "black-and-white timber cottage with a lavender bush beside a road",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_14",
@@ -270,7 +270,7 @@
     },
     "caption": "white cottage with a brown tiled roof, two chimneys and a front garden",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_16",
@@ -283,7 +283,7 @@
     },
     "caption": "red-brick house behind a stone wall with a white wooden gate",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_21",
@@ -296,7 +296,7 @@
     },
     "caption": "cream neoclassical villa with balconies behind tall green hedges",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "house_36",
@@ -309,7 +309,7 @@
     },
     "caption": "row of brown Thai-style wooden bungalows with steep pointed roofs on gravel",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_01",
@@ -322,7 +322,7 @@
     },
     "caption": "red desert rose flower close-up, blurred background",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_02",
@@ -335,7 +335,7 @@
     },
     "caption": "deep blue star-shaped borage-like flowers close-up",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_03",
@@ -348,7 +348,7 @@
     },
     "caption": "pale blue and yellow water lily with a honeybee on it, dark background",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_14",
@@ -361,7 +361,7 @@
     },
     "caption": "field of red poppies with mountains and a hazy sky behind",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_15",
@@ -374,7 +374,7 @@
     },
     "caption": "bunch of pink roses inside a yellow Michelin tyre",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_18",
@@ -387,7 +387,7 @@
     },
     "caption": "orange-red lily with water drops, green background",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_21",
@@ -400,7 +400,7 @@
     },
     "caption": "white daisy with yellow centre, dark background",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "flower_22",
@@ -413,7 +413,7 @@
     },
     "caption": "spotted orange tiger lily against a blue sky",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_03",
@@ -426,7 +426,7 @@
     },
     "caption": "black Labrador with a green collar looking up, side view",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_05",
@@ -439,7 +439,7 @@
     },
     "caption": "small fluffy white dog with tongue out sitting on a wooden deck",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_12",
@@ -452,7 +452,7 @@
     },
     "caption": "calico cat lying on a stone step by a wooden door",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_14",
@@ -465,7 +465,7 @@
     },
     "caption": "hairless Sphynx kitten with blue eyes on a white fluffy rug",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_22",
@@ -478,7 +478,7 @@
     },
     "caption": "white horse standing on a ridge with blue mountains and sky behind",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_30",
@@ -491,7 +491,7 @@
     },
     "caption": "shaggy ginger Highland cow with long horns on green grass",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_49",
@@ -504,7 +504,7 @@
     },
     "caption": "cattle egret with orange breeding plumage among green shrubs",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   },
   {
     "candidate_id": "animal_53",
@@ -517,6 +517,6 @@
     },
     "caption": "mule deer buck with antlers walking through grass by pine trees",
     "shift": 0.0,
-    "checked": false
+    "checked": true
   }
 ]

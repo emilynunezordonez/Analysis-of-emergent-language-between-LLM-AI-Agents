@@ -8,9 +8,9 @@
 
 How they were chosen: `scripts/stage2_photos.py candidates` searched Commons *Quality images* whose title names the subject (cars: car, automobile; bikes: bicycle; houses: cottage, farmhouse, villa, bungalow; flowers: flower; animals: dog, cat, horse, cow, bird, deer), kept JPEGs of at least 800 px under CC0, public domain, CC BY or CC BY-SA, and 8 per category were picked by eye for a clear main subject and variety (colour, setting, era, number of objects).
 
-## Labels (to check)
+## Labels
 
-The categories, captions and labels are proposals, not yet verified (`"checked": false`). They are used **only to analyse errors** (for example whether a reconstruction lands in the right category); the agents never see them. To confirm one, fix it in `selection.json` if needed, set `"checked": true`, and rebuild (or edit `metadata.json` the same way).
+The categories, captions and labels were checked by hand (`"checked": true`). They are used **only to analyse errors** (for example whether a reconstruction lands in the right category); the agents never see them. To change one, edit `selection.json` and rebuild (or edit `metadata.json` the same way).
 
 | Image | Category | Caption | Labels |
 |---|---|---|---|

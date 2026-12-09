@@ -9,7 +9,7 @@
       "setting": "outdoor"
     },
     "caption": "1950s yellow sedan with white roof, parked on a road with autumn trees",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Chevrolet car in Quebec city.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Chevrolet_car_in_Quebec_city.jpg",
@@ -33,7 +33,7 @@
       "setting": "indoor"
     },
     "caption": "blue vintage racing car with a horseshoe grille on a display stand in a dark showroom",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Dülmen, Wiesmann Sports Cars, Wiesmann Spyder Concept -- 2018 -- 9978.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Wiesmann_Sports_Cars,_Wiesmann_Spyder_Concept_--_2018_--_9978.jpg",
@@ -57,7 +57,7 @@
       "setting": "outdoor"
     },
     "caption": "grey 1930s saloon car with round headlights on a gravel road",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Automobile Mathis EMY4 grise.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Automobile_Mathis_EMY4_grise.jpg",
@@ -81,7 +81,7 @@
       "setting": "outdoor"
     },
     "caption": "burnt-out wrecked hatchback with red-and-white tape in a frosty forest",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Burned Alfa Romeo automobile (Saint-Just-d'Avray, 2018) 1.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Burned_Alfa_Romeo_automobile_(Saint-Just-d%27Avray,_2018)_1.jpg",
@@ -105,7 +105,7 @@
       "setting": "indoor"
     },
     "caption": "champagne BMW convertible, front three-quarter view, in front of a white wall",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Festival automobile international 2011 - BMW 650i - 01.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Festival_automobile_international_2011_-_BMW_650i_-_01.jpg",
@@ -129,7 +129,7 @@
       "setting": "indoor"
     },
     "caption": "white Peugeot crossover on a dark floor with a red stripe at a car show",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Festival automobile international 2012 - Peugeot 508 RHX - 004.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Festival_automobile_international_2012_-_Peugeot_508_RHX_-_004.jpg",
@@ -153,7 +153,7 @@
       "setting": "indoor"
     },
     "caption": "silver 1940s streamlined coupe on a red carpet",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Festival automobile international 2017 - Voisin C28 Aérosport - 005.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Festival_automobile_international_2017_-_Voisin_C28_A%C3%A9rosport_-_005.jpg",
@@ -177,7 +177,7 @@
       "setting": "outdoor"
     },
     "caption": "blue 1980s sedan seen from behind with its trunk open and full of sacks",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Fish bags in Automobile.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Fish_bags_in_Automobile.jpg",
@@ -201,7 +201,7 @@
       "people": "yes"
     },
     "caption": "silhouette of a man standing with a bicycle against a sunset sky",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:A boy with a bicycle.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:A_boy_with_a_bicycle.jpg",
@@ -225,7 +225,7 @@
       "people": "no"
     },
     "caption": "black and red electric bicycle on a shiny white floor in a showroom",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Bicycle, IAA Summit 2023, Munich (P1110758).jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Bicycle,_IAA_Summit_2023,_Munich_(P1110758).jpg",
@@ -249,7 +249,7 @@
       "people": "no"
     },
     "caption": "cream step-through electric bicycle on a white platform at a trade show",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Bicycle, IAA Summit 2023, Munich (P1110794).jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Bicycle,_IAA_Summit_2023,_Munich_(P1110794).jpg",
@@ -273,7 +273,7 @@
       "people": "no"
     },
     "caption": "rusty orange bicycle sculpture with a basket in long grass",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Bicycle Art - La Digue - Seychelles.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Bicycle_Art_-_La_Digue_-_Seychelles.jpg",
@@ -297,7 +297,7 @@
       "people": "no"
     },
     "caption": "black mountain bike with yellow details leaning on a low wall by a beach",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Bicycle parked at the Lower Agoda Fort.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Bicycle_parked_at_the_Lower_Agoda_Fort.jpg",
@@ -321,7 +321,7 @@
       "people": "yes"
     },
     "caption": "bike polo players with mallets on an asphalt court, an old airliner behind",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Bicycle polo, Velo 24, Berlin (VB243617).jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Bicycle_polo,_Velo_24,_Berlin_(VB243617).jpg",
@@ -345,7 +345,7 @@
       "people": "no"
     },
     "caption": "blue shared bicycle with a basket and a grey e-scooter on a waterfront path",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Bird Global scooter and bicycle at riverfront, Windsor, Ontario, 2025-05-30.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Bird_Global_scooter_and_bicycle_at_riverfront,_Windsor,_Ontario,_2025-05-30.jpg",
@@ -369,7 +369,7 @@
       "people": "yes"
     },
     "caption": "black-and-white photo of a woman cycling, framed by a round tunnel opening",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Commuting by bicycle.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Commuting_by_bicycle.jpg",
@@ -393,7 +393,7 @@
       "setting": "rural"
     },
     "caption": "stone cottage with red doors and window frames, an old green pickup truck parked in front",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Ireland Molly Gallivan's Cottage BW 2025-09-13 10-55-30.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Ireland_Molly_Gallivan%27s_Cottage_BW_2025-09-13_10-55-30.jpg",
@@ -417,7 +417,7 @@
       "setting": "rural"
     },
     "caption": "low thatched stone cottage with a red door and a stone wall",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Ireland Molly Gallivan's Cottage BW 2025-09-13 10-58-59.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Ireland_Molly_Gallivan%27s_Cottage_BW_2025-09-13_10-58-59.jpg",
@@ -441,7 +441,7 @@
       "setting": "rural"
     },
     "caption": "grey two-storey farmhouse with a long front porch and brick chimneys",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Abandoned Virginia farmhouse in Creeds LR.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Abandoned_Virginia_farmhouse_in_Creeds_LR.jpg",
@@ -465,7 +465,7 @@
       "setting": "village"
     },
     "caption": "black-and-white timber cottage with a lavender bush beside a road",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Ashtree Farmhouse, Willaston - front elev.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Ashtree_Farmhouse,_Willaston_-_front_elev.jpg",
@@ -489,7 +489,7 @@
       "setting": "village"
     },
     "caption": "white cottage with a brown tiled roof, two chimneys and a front garden",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Benty Heath farmhouse.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Benty_Heath_farmhouse.jpg",
@@ -513,7 +513,7 @@
       "setting": "village"
     },
     "caption": "red-brick house behind a stone wall with a white wooden gate",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Cherry Farmhouse, Hinderton.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Cherry_Farmhouse,_Hinderton.jpg",
@@ -537,7 +537,7 @@
       "setting": "town"
     },
     "caption": "cream neoclassical villa with balconies behind tall green hedges",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Baden Villa Epstein 2019.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Baden_Villa_Epstein_2019.jpg",
@@ -561,7 +561,7 @@
       "setting": "resort"
     },
     "caption": "row of brown Thai-style wooden bungalows with steep pointed roofs on gravel",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Row of five red wooden bungalows on stilts with terraces and steep roofs Otherside guesthouse Vang Vieng Laos.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Row_of_five_red_wooden_bungalows_on_stilts_with_terraces_and_steep_roofs_Otherside_guesthouse_Vang_Vieng_Laos.jpg",
@@ -585,7 +585,7 @@
       "view": "close-up"
     },
     "caption": "red desert rose flower close-up, blurred background",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Adenium Obesum Flower Side Macro Mar22 D72 23052-58 ZS P.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Adenium_Obesum_Flower_Side_Macro_Mar22_D72_23052-58_ZS_P.jpg",
@@ -609,7 +609,7 @@
       "view": "close-up"
     },
     "caption": "deep blue star-shaped borage-like flowers close-up",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Anchusa officinalis.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Anchusa_officinalis.jpg",
@@ -633,7 +633,7 @@
       "view": "close-up"
     },
     "caption": "pale blue and yellow water lily with a honeybee on it, dark background",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Apis mellifera scutellata on a Nymphaea flower in the Jardim Botânico de São Paulo.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Apis_mellifera_scutellata_on_a_Nymphaea_flower_in_the_Jardim_Bot%C3%A2nico_de_S%C3%A3o_Paulo.jpg",
@@ -657,7 +657,7 @@
       "view": "landscape"
     },
     "caption": "field of red poppies with mountains and a hazy sky behind",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Field of Iceland poppies in the flower garden near Cheomseongdae Observatory in Gyeongju South Korea.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Field_of_Iceland_poppies_in_the_flower_garden_near_Cheomseongdae_Observatory_in_Gyeongju_South_Korea.jpg",
@@ -681,7 +681,7 @@
       "view": "close-up"
     },
     "caption": "bunch of pink roses inside a yellow Michelin tyre",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Flower decorations at a wedding in India 04.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Flower_decorations_at_a_wedding_in_India_04.jpg",
@@ -705,7 +705,7 @@
       "view": "close-up"
     },
     "caption": "orange-red lily with water drops, green background",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Gladiolus dalenii flower Ooty Jul25 A7CR 06187-224 zsp.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Gladiolus_dalenii_flower_Ooty_Jul25_A7CR_06187-224_zsp.jpg",
@@ -729,7 +729,7 @@
       "view": "close-up"
     },
     "caption": "white daisy with yellow centre, dark background",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Leucanthemum vulgare 'Filigran' Flower 2200px.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Leucanthemum_vulgare_%27Filigran%27_Flower_2200px.jpg",
@@ -753,7 +753,7 @@
       "view": "close-up"
     },
     "caption": "spotted orange tiger lily against a blue sky",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Lily Lilium 'Citronella' Flower.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Lily_Lilium_%27Citronella%27_Flower.jpg",
@@ -777,7 +777,7 @@
       "setting": "plain background"
     },
     "caption": "black Labrador with a green collar looking up, side view",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:DSC09611a Search and Rescue Dog, Austrian Red Cross Perchtoldsdorf, 2024-10.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:DSC09611a_Search_and_Rescue_Dog,_Austrian_Red_Cross_Perchtoldsdorf,_2024-10.jpg",
@@ -801,7 +801,7 @@
       "setting": "outdoor"
     },
     "caption": "small fluffy white dog with tongue out sitting on a wooden deck",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Dog at Nørre Vorupør Strand.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Dog_at_N%C3%B8rre_Vorup%C3%B8r_Strand.jpg",
@@ -825,7 +825,7 @@
       "setting": "outdoor"
     },
     "caption": "calico cat lying on a stone step by a wooden door",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Calico cat, - Assisi, Italy.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Calico_cat,_-_Assisi,_Italy.jpg",
@@ -849,7 +849,7 @@
       "setting": "indoor"
     },
     "caption": "hairless Sphynx kitten with blue eyes on a white fluffy rug",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Cat Sphynx. Kittens. img 11.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Cat_Sphynx._Kittens._img_11.jpg",
@@ -873,7 +873,7 @@
       "setting": "outdoor"
     },
     "caption": "white horse standing on a ridge with blue mountains and sky behind",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Domestic horse at Suryachaur and the mountains in the back1.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Domestic_horse_at_Suryachaur_and_the_mountains_in_the_back1.jpg",
@@ -897,7 +897,7 @@
       "setting": "outdoor"
     },
     "caption": "shaggy ginger Highland cow with long horns on green grass",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:2011-05-30 008 Young Highland cow, Denmark.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:2011-05-30_008_Young_Highland_cow,_Denmark.jpg",
@@ -921,7 +921,7 @@
       "setting": "outdoor"
     },
     "caption": "cattle egret with orange breeding plumage among green shrubs",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Eastern cattle egret (Ardea coromanda) in Kuala Lumpur Bird Park, 20250820 1210 2367.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Eastern_cattle_egret_(Ardea_coromanda)_in_Kuala_Lumpur_Bird_Park,_20250820_1210_2367.jpg",
@@ -945,7 +945,7 @@
       "setting": "outdoor"
     },
     "caption": "mule deer buck with antlers walking through grass by pine trees",
-    "checked": false,
+    "checked": true,
     "source": {
       "title": "File:Columbian black-tailed deer (Odocoileus hemionus columbianus) male Mt Rainier.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Columbian_black-tailed_deer_(Odocoileus_hemionus_columbianus)_male_Mt_Rainier.jpg",
