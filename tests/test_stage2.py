@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from pathlib import Path
 
 from emergent.analysis.descriptive import describe, jaccard, words
 from emergent.llm.mock import MockBackend
@@ -51,3 +52,133 @@ def test_descriptive_statistics_include_received_text_when_cut(tmp_path):
     out = describe([run_experiment(cfg, MockBackend())], tmp_path / "desc")
     texts = {m["text"] for m in _read(out / "messages.csv")}
     assert texts == {"tx", "received"}
+
+
+# ---------------------------------------------------------------- stage 2: photos
+from PIL import Image, ImageDraw  # noqa: E402
+import pytest  # noqa: E402
+
+from emergent.evaluation.agent_scores import AgentScorer, parse_score  # noqa: E402
+from emergent.evaluation.similarity import ColourEmbedder, SimilarityIndex  # noqa: E402
+from emergent.imagegen import MockImageGenerator  # noqa: E402
+from emergent.runner.run import validate  # noqa: E402
+from emergent.tasks.photos import clean_prompt  # noqa: E402
+
+PHOTOS = [("car_a", "car", "red", "street"), ("car_b", "car", "blue", "street"), ("flower_a", "flower", "yellow", "garden"),
+          ("flower_b", "flower", "pink", "garden"), ("house_a", "house", "white", "sky"), ("house_b", "house", "brown", "sky")]
+_RGB = {"red": (200, 40, 40), "blue": (50, 90, 200), "yellow": (240, 210, 50), "pink": (235, 130, 180), "white": (245, 245, 245), "brown": (130, 85, 50)}
+
+
+def make_photos(root):
+    """A tiny synthetic stand-in for data/stage2 (same layout as scripts/stage2_photos.py writes)."""
+    (root / "images").mkdir(parents=True, exist_ok=True)
+    records = []
+    for image_id, category, colour, setting in PHOTOS:
+        im = Image.new("RGB", (512, 512), (110, 160, 220) if setting == "sky" else (120, 120, 120))
+        d = ImageDraw.Draw(im)
+        d.rectangle((0, 330, 512, 512), fill=(90, 130, 70) if setting == "garden" else (120, 120, 120))
+        d.ellipse((150, 150, 362, 362), fill=_RGB[colour])
+        im.save(root / "images" / f"{image_id}.jpg", quality=92)
+        records.append({"image_id": image_id, "file": f"images/{image_id}.jpg", "category": category, "attributes": {"main_colour": colour, "setting": setting},
+                        "caption": f"a {colour} {category} in a {setting}", "checked": True, "source": {"license": "CC0"}})
+    (root / "metadata.json").write_text(json.dumps(records), encoding="utf-8")
+    return root
+
+
+def _photo_cfg(tmp_path, *extra):
+    make_photos(tmp_path / "photos")
+    return load_config(None, ["dataset.name=photos", "dataset.stage=2", f"dataset.data_dir={tmp_path / 'photos'}", f"experiment.output_dir={tmp_path / 'run'}",
+                              "evaluation.similarity=[colour]", "evaluation.agent_scores=[tx, rx, judge]", *extra])
+
+
+def test_clean_prompt_and_parse_score():
+    assert clean_prompt('```\nPrompt: "a red car on a street"\n```') == "a red car on a street"
+    assert clean_prompt("Image prompt - a  dog\nin snow") == "a dog in snow"
+    assert parse_score('{"score": 7, "reason": "close"}')[:2] == (7.0, "close")
+    assert parse_score("I'd give it 6/10.")[0] == 6.0
+    assert parse_score("between 3 and 5")[0] is None and parse_score('{"score": 14}')[0] is None
+
+
+def test_similarity_rank_floor_and_category():
+    ims = {pid: Image.new("RGB", (64, 64), _RGB[col]) for pid, _, col, _ in PHOTOS}
+    index = SimilarityIndex.build([ColourEmbedder()], [(pid, cat, ims[pid]) for pid, cat, _, _ in PHOTOS])
+    exact = index.score(ims["car_a"], "car_a")
+    assert exact["colour_rank"] == 1 and exact["colour_similarity"] == pytest.approx(1.0) and exact["colour_category_match"]
+    wrong = index.score(ims["flower_a"], "car_a")
+    assert wrong["colour_rank"] > 1 and wrong["colour_nearest"] == "flower_a" and not wrong["colour_category_match"]
+    assert exact["n_candidates"] == 6 and exact["colour_floor"] < exact["colour_similarity"]
+
+
+def test_mock_generator_is_deterministic_and_reports_truncation():
+    gen = MockImageGenerator()
+    a, b = gen.generate("a red car", 3, (64, 64)), gen.generate("a red car", 3, (64, 64))
+    assert a.image.tobytes() == b.image.tobytes() and not a.truncated
+    long = gen.generate("word " * 100, 3, (64, 64))
+    assert long.truncated and long.prompt_tokens == 100 and len(long.prompt_used.split()) == 77
+
+
+def test_photos_end_to_end_with_scores_and_logs(tmp_path):
+    cfg = _photo_cfg(tmp_path, "experiment.rounds=2", "experiment.seeds=[0, 1]", "tx.generation.temperature=0.7")
+    out = run_experiment(cfg, MockBackend())
+    episodes = [json.loads(line) for line in (out / "episodes.jsonl").read_text().splitlines()]
+    assert len(episodes) == 2 * 2 * 6
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["task"]["name"] == "photos" and manifest["task_setup"]["n_candidates"] == 6 and manifest["task_setup"]["primary_similarity"] == "colour"
+    for e in episodes:
+        assert isinstance(e["rx"]["reconstruction"], str) and not e["rx"]["reconstruction"].lower().startswith("prompt")
+        m = e["metrics"]
+        assert 1 <= m["similarity_rank"] <= 6 and m["success"] == (m["similarity_rank"] == 1) and 0 <= m["task_score"] <= 1
+        assert m["prompt_tokens"] > 0 and m["imagegen_seed"] == e["episode_seed"] + 6
+        assert set(e["agent_scores"]) == {"tx", "rx", "judge"}
+        for role, s in e["agent_scores"].items():
+            assert s["parse_ok"] and 0 <= s["score"] <= 10 and len(s["images"]) == 2 and "notebook" not in s["prompt"].lower()
+        assert e["agent_scores"]["tx"]["score"] >= e["agent_scores"]["judge"]["score"]  # the mock over-rates its own work
+        assert e["source_image_path"].endswith("_source.jpg")
+    rows = list(csv.DictReader((out / "episodes.csv").open()))
+    assert rows[0]["similarity_rank"] and rows[0]["tx_self_score"] and rows[0]["judge_score"] and rows[0]["prompt_tokens"]
+    # same seed, same prompt -> same reconstruction: a second run reproduces every episode
+    again = run_experiment({**cfg, "experiment": {**cfg["experiment"], "output_dir": str(tmp_path / "run2")}}, MockBackend())
+    second = [json.loads(line) for line in (again / "episodes.jsonl").read_text().splitlines()]
+    assert [(e["tx"]["message"], e["rx"]["reconstruction"], e["metrics"]["similarity"]) for e in episodes] == \
+           [(e["tx"]["message"], e["rx"]["reconstruction"], e["metrics"]["similarity"]) for e in second]
+    desc = describe([out], tmp_path / "desc")
+    assert {r["text"] for r in _read(desc / "messages.csv")} == {"tx", "rx"}  # Rx's prompts are text too
+
+
+def test_photos_outcome_images_show_rx_its_generated_image(tmp_path):
+    cfg = _photo_cfg(tmp_path, "feedback.levels=[scores_only]", "memory.modes=[per_run]", "memory.format=free", "memory.reflect_every=3",
+                     "feedback.tx_sees_reconstruction=true", "feedback.rx_sees_ground_truth=true", "feedback.outcome_as=image", "logging.save_images=0",
+                     "evaluation.agent_scores=[]")
+    episodes = [json.loads(line) for line in (run_experiment(cfg, MockBackend()) / "episodes.jsonl").read_text().splitlines()]
+    reflected = [e for e in episodes if e["memory"]["rx"]["update"] is not None]
+    assert [e["episode_index"] for e in reflected] == [2, 5]
+    for e in reflected:
+        for agent in ("tx", "rx"):
+            user = e["memory"][agent]["update"]["prompt_messages"][1]
+            assert len(user["images"]) == 6 and len(set(user["images"])) == 6  # 3 episodes x (source, generated image), none overwritten
+            assert "photo" in e["memory"][agent]["update"]["prompt_messages"][0]["content"]
+        assert "image generator" in e["memory"]["rx"]["update"]["prompt_messages"][1]["content"]
+        assert "shapes, colours, sizes or positions" not in e["memory"]["tx"]["update"]["prompt_messages"][1]["content"]
+
+
+def test_photos_validation():
+    with pytest.raises(ValueError, match="Coach"):
+        validate(load_config(None, ["dataset.name=photos", "feedback.levels=[diagnostic]"]))
+    with pytest.raises(ValueError, match="agent_scores"):
+        validate(load_config(None, ["dataset.name=photos", "evaluation.llm_judge=true"]))
+    with pytest.raises(ValueError, match="photos"):
+        validate(load_config(None, ["evaluation.agent_scores=[judge]"]))
+    with pytest.raises(ValueError, match="unknown roles"):
+        validate(load_config(None, ["dataset.name=photos", "evaluation.agent_scores=[coach]"]))
+
+
+def test_agent_scorer_retries_once_then_gives_none():
+    class Bad:
+        model_id = "bad"
+
+        def generate(self, messages, config, *, task, hints=None):
+            from emergent.llm.base import Generation
+            return Generation("no idea", 0.0, 2)
+
+    result = AgentScorer(Bad(), "judge").score(Path("a.jpg"), Path("b.png"))
+    assert result["score"] is None and not result["parse_ok"] and len(result["raw_outputs"]) == 2

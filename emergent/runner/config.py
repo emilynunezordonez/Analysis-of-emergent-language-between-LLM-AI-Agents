@@ -43,7 +43,13 @@ DEFAULTS: dict[str, Any] = {
                "reset": False, "max_retries": 1, "reflect_every": 1, "format": "sections", "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 512}},
     # legacy sliding window of raw recent episodes (formerly memory.enabled)
     "history": {"enabled": [False], "window": 5, "tx_feedback": "score", "rx_feedback": "ground_truth"},
-    "evaluation": {"llm_judge": False, "judge_model_id": None},
+    # stage 1: llm_judge = the optional shapes judge. Stage 2 (photos):
+    #   similarity: image embedders (colour | clip | dinov2, or {name, model_id}); the first one defines success (rank 1) and task_score
+    #   agent_scores: who scores each reconstruction from 0 to 10 after seeing source and reconstruction: any of tx, rx, judge
+    #   judge_model_id: a different model for the judge (default: the shared Tx/Rx model)
+    "evaluation": {"llm_judge": False, "judge_model_id": None, "similarity": ["colour"], "agent_scores": [], "agent_score_max_new_tokens": 96},
+    # stage 2: the text-to-image model that turns Rx's prompt into the reconstruction (mock | diffusers)
+    "imagegen": {"type": "mock", "model_id": "stabilityai/sd-turbo", "steps": 1, "guidance_scale": 0.0, "torch_dtype": "float16", "device": None},
     "logging": {"save_images": -1},  # images saved per game; -1 = all
     "analysis": {"reference_corpus": "data/reference/carroll-alice.txt", "bootstrap": 1000, "baseline_messages": 200},
 }

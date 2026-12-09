@@ -31,11 +31,17 @@ def _photos(**params: Any) -> Task:
     return PhotosTask(**params)  # type: ignore[return-value]
 
 
-def build_task(dataset_cfg: Mapping[str, Any], rx_cfg: Mapping[str, Any] | None = None) -> Task:
+def build_task(dataset_cfg: Mapping[str, Any], rx_cfg: Mapping[str, Any] | None = None, cfg: Mapping[str, Any] | None = None) -> Task:
+    """``cfg`` (the whole config) gives the photos task its ``imagegen`` and ``evaluation.similarity`` sections."""
     name = dataset_cfg.get("name", "shapes")
     if name not in TASK_REGISTRY:
         raise ValueError(f"unknown dataset {name!r}; registered: {sorted(TASK_REGISTRY)}")
-    params = {"max_objects": int((rx_cfg or {}).get("max_objects", 10))} if name == "shapes" else {}
+    if name == "shapes":
+        params: dict[str, Any] = {"max_objects": int((rx_cfg or {}).get("max_objects", 10))}
+    elif name == "photos":
+        params = {"imagegen": (cfg or {}).get("imagegen"), "similarity": ((cfg or {}).get("evaluation") or {}).get("similarity")}
+    else:
+        params = {}
     return TASK_REGISTRY[name](**params)
 
 

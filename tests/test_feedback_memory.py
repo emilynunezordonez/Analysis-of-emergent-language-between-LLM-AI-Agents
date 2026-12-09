@@ -235,10 +235,11 @@ def test_shapes_generator_options(tmp_path):
     assert generate_shapes(tmp_path / "b", count=10, seed=3, min_objects=2, max_objects=3) == records  # deterministic
 
 
-def test_task_registry():
+def test_task_registry(tmp_path):
     assert build_task({"name": "shapes"}).name == "shapes"
-    with pytest.raises(NotImplementedError):
-        build_task({"name": "photos"}).load({})
+    assert build_task({"name": "photos"}).name == "photos"
+    with pytest.raises(FileNotFoundError):  # no metadata.json: the dataset must be built first
+        build_task({"name": "photos"}).load({"data_dir": str(tmp_path)})
     with pytest.raises(ValueError):
         build_task({"name": "sounds"})
 

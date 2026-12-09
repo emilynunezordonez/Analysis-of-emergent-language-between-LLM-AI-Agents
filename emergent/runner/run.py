@@ -50,6 +50,7 @@ from PIL import Image
 from emergent.agent_memory import MEMORY_MODES, PRUNE_STRATEGIES, AgentContext, AgentMemory, diff_states
 from emergent.channel import Channel
 from emergent.evaluation import LLMJudge
+from emergent.evaluation.agent_scores import ROLES as SCORE_ROLES, AgentScorer
 from emergent.feedback import FEEDBACK_LEVELS, Coach, EpisodeFeedback, MemoryUpdater, guard_leaks, score_summary, scores_text
 from emergent.llm import GenerationConfig, LLMBackend, backend_info, build_backend
 from emergent.memory import EpisodeRecap, SharedMemory
@@ -69,6 +70,9 @@ CSV_FIELDS = [
     "evaluator_tags", "coach_tags", "coach_assessment", "coach_parse_ok", "coach_hallucinated_tags", "coach_missed_tags", "coach_inflated", "coach_consistent", "coach_leak_terms",
     "tx_memory_version", "tx_memory_tokens", "tx_memory_pruned", "rx_memory_version", "rx_memory_tokens", "rx_memory_pruned",
     "tx_latency", "rx_latency", "coach_latency", "memory_latency", "episode_wall_seconds",
+    # stage 2 (photos): similarity of the primary embedder, what the image generator read, and the agents' and judge's 0-10 scores
+    "similarity", "similarity_rank", "similarity_floor", "category_accuracy", "rx_output_token_count", "prompt_tokens", "prompt_truncated", "imagegen_seconds",
+    "tx_self_score", "rx_self_score", "judge_score", "agent_score_seconds",
 ]
 
 
@@ -127,7 +131,7 @@ def _hardware(backend: Any) -> dict[str, Any]:
 
 def _versions() -> dict[str, str]:
     versions = {}
-    for package in ("numpy", "pillow", "scikit-image", "scipy", "pyyaml", "matplotlib", "torch", "transformers", "qwen-vl-utils", "accelerate"):
+    for package in ("numpy", "pillow", "scikit-image", "scipy", "pyyaml", "matplotlib", "torch", "transformers", "qwen-vl-utils", "accelerate", "bitsandbytes", "diffusers"):
         try:
             versions[package] = metadata.version(package)
         except metadata.PackageNotFoundError:
@@ -207,6 +211,17 @@ def validate(cfg: dict[str, Any]) -> None:
             warnings.warn("feedback.outcome_as=image shows outcome images only while the notes are rewritten; conditions without memory get no outcome", stacklevel=2)
     if cfg["dataset"].get("name", "shapes") != "shapes" and any(m != "llm_free" for m in cfg["tx"]["modes"]):
         raise ValueError("the template Tx modes (natural_language, json, vector) only exist for the shapes dataset")
+    ev = cfg["evaluation"]
+    bad_roles = sorted(set(ev.get("agent_scores") or []) - set(SCORE_ROLES))
+    if bad_roles:
+        raise ValueError(f"evaluation.agent_scores: unknown roles {bad_roles}; use {SCORE_ROLES}")
+    if cfg["dataset"].get("name", "shapes") == "photos":
+        if any(lv in LLM_COACH_LEVELS for lv in cfg["feedback"]["levels"]):
+            raise ValueError("the Coach (diagnostic/prescriptive) is a stage-1 contrast condition and is not set up for photos; use none or scores_only")
+        if ev.get("llm_judge"):
+            raise ValueError("evaluation.llm_judge is the stage-1 shapes judge; for photos use evaluation.agent_scores: [tx, rx, judge]")
+    elif ev.get("agent_scores"):
+        raise ValueError("evaluation.agent_scores is for the photos task (stage 2); stage 1 uses evaluation.llm_judge")
 
 
 def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mode: str, budget: int | None, level: str, memory_mode: str, history: bool) -> dict[str, Any]:
@@ -223,6 +238,9 @@ def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mod
         "memory_format": cfg["memory"].get("format", "sections") if memory_mode != "none" else None,
         "memory_max_tokens": cfg["memory"]["max_tokens"] if memory_mode != "none" else None, "memory_prune": cfg["memory"]["prune"] if memory_mode != "none" else None,
         "history": history,
+        "imagegen": (cfg["imagegen"].get("model_id") if cfg["imagegen"].get("type") != "mock" else "mock") if task.name == "photos" else None,
+        "similarity": [s if isinstance(s, str) else s.get("name") for s in cfg["evaluation"].get("similarity") or []] if task.name == "photos" else None,
+        "agent_scores": list(cfg["evaluation"].get("agent_scores") or []),
     }
 
 
@@ -274,7 +292,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         for name in ("images", "memory", "progress"):  # stale files from the previous run must not mix with the new logs
             shutil.rmtree(out_dir / name, ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
-    task = build_task(cfg["dataset"], cfg["rx"])
+    task = build_task(cfg["dataset"], cfg["rx"], cfg)
     dataset = task.load(cfg["dataset"])
 
     backend = backend or build_backend(cfg["backend"])
@@ -287,6 +305,13 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
     if cfg["evaluation"].get("llm_judge"):
         judge_model = cfg["evaluation"].get("judge_model_id")
         judge = LLMJudge(build_backend({**cfg["backend"], "model_id": judge_model}) if judge_model else backend)
+    scorers: dict[str, AgentScorer] = {}
+    roles = list(dict.fromkeys(cfg["evaluation"].get("agent_scores") or []))
+    if roles:
+        judge_model = cfg["evaluation"].get("judge_model_id")
+        judge_backend = build_backend({**cfg["backend"], "model_id": judge_model}) if judge_model and "judge" in roles else backend
+        gen = GenerationConfig(0.0, 1.0, int(cfg["evaluation"].get("agent_score_max_new_tokens", 96)), None)
+        scorers = {role: AgentScorer(judge_backend if role == "judge" else backend, role, gen) for role in roles}
     run_id = f"{exp['name']}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     conditions = expand_conditions(cfg)
     manifest = {
@@ -297,6 +322,8 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         "coach_model": coach_backend.model_id if coach_backend is not None else None,
         "task": {"name": task.name, "stage": int(cfg["dataset"].get("stage", task.stage)), "error_tags": list(task.error_tags_vocabulary), "verifiable_tags": list(task.verifiable_tags)},
         "judge": judge.name if judge else None,
+        "agent_scores": {role: sc.backend.model_id for role, sc in scorers.items()},
+        "task_setup": task.describe_setup() if hasattr(task, "describe_setup") else None,
         "dataset": {"data_dir": _relative(Path(cfg["dataset"]["data_dir"])), "n_items": len(dataset), "item_ids": [i.item_id for i in dataset]},
         "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections")) for m, b, lv, mm, h in conditions],
         "git_commit": _git_commit(),
@@ -330,7 +357,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
             updater = None
             if memory_mode != "none":
                 updater = MemoryUpdater(mem_cfg["updater"], backend, coach_backend, _generation(mem_cfg["generation"], 0), int(mem_cfg["max_retries"]),
-                                        bool(fb_cfg["rx_sees_ground_truth"]), mem_cfg["prune"], mem_cfg.get("format", "sections"))
+                                        bool(fb_cfg["rx_sees_ground_truth"]), mem_cfg["prune"], mem_cfg.get("format", "sections"), getattr(task, "memory_text", None))
             summary = config_summary(cfg, task, info, mode=mode, budget=budget, level=level, memory_mode=memory_mode, history=bool(history_on))
             for seed in exp["seeds"]:
                 seed = int(seed)
@@ -363,7 +390,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                         image_dir = out_dir / "images" / cond / f"seed{seed}" if (save_images < 0 or episode_index < save_images) else None
                         record, last_feedback = run_episode(
                             run_id=run_id, cond=cond, mode=mode, budget=budget, level=level, memory_mode=memory_mode, seed=seed, round_index=round_index, episode_index=episode_index,
-                            item=item, task=task, tx=tx, rx=rx, channel=channel, history=history, coach=coach, updater=updater, last_feedback=last_feedback, judge=judge,
+                            item=item, task=task, tx=tx, rx=rx, channel=channel, history=history, coach=coach, updater=updater, last_feedback=last_feedback, judge=judge, scorers=scorers,
                             cfg=cfg, info=info, summary=summary, image_dir=image_dir, tmp_dir=tmp_dir, live_dir=live_dir, snapshot_dir=game_dir / "snapshots", logs=logs, tokenizer=backend.tokenizer,
                             reflect_buffer=reflect_buffer, reflect_now=(episode_index + 1) % reflect_every == 0 or episode_index == per_game - 1,
                         )
@@ -470,7 +497,8 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
                 item: Item, task: Task, tx: Any, rx: RxAgent, channel: Channel, history: SharedMemory, coach: Coach | None, updater: MemoryUpdater | None,
                 last_feedback: EpisodeFeedback | None, judge: LLMJudge | None, cfg: dict[str, Any], info: dict[str, Any], summary: dict[str, Any],
                 image_dir: Path | None, tmp_dir: Path, live_dir: Path, snapshot_dir: Path, logs: RunLogs, tokenizer: Any,
-                reflect_buffer: dict[str, list[dict[str, Any]]] | None = None, reflect_now: bool = True) -> tuple[dict[str, Any], EpisodeFeedback]:
+                reflect_buffer: dict[str, list[dict[str, Any]]] | None = None, reflect_now: bool = True,
+                scorers: dict[str, AgentScorer] | None = None) -> tuple[dict[str, Any], EpisodeFeedback]:
     """One Tx -> channel -> Rx exchange plus feedback and memory. Rx only receives ``channel_out.received``."""
     started = _now()
     episode_seed = stable_seed(seed, cond, round_index, item.item_id)
@@ -501,13 +529,16 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
     # ---- evaluation (ground truth) ----
     source_image = Image.open(item.image_path).convert("RGB")
     reconstruction = rx_out.objects
-    reconstruction_image = task.render(reconstruction, source_image.size)
+    if getattr(task, "seeded_render", False):  # a generator: same prompt + same episode seed = same image
+        reconstruction_image = task.render(reconstruction, source_image.size, seed=episode_seed + 6)
+    else:
+        reconstruction_image = task.render(reconstruction, source_image.size)
     metrics = task.score(source_image, reconstruction_image, item, reconstruction)
     evaluator_tags = task.error_tags(item, reconstruction, metrics, rx_out.valid)
     source_path = recon_path = None
     if image_dir is not None:
         image_dir.mkdir(parents=True, exist_ok=True)
-        source_path = image_dir / f"{stem}_{item.item_id}_source.png"
+        source_path = image_dir / f"{stem}_{item.item_id}_source{item.image_path.suffix}"
         recon_path = image_dir / f"{stem}_{item.item_id}_recon.png"
         shutil.copyfile(item.image_path, source_path)
         reconstruction_image.save(recon_path)
@@ -515,6 +546,12 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
     if recon_path is None:
         reconstruction_image.save(recon_for_agents)
     judge_result = judge.score(item.image_path, recon_for_agents, item.target, reconstruction) if judge is not None else None
+    agent_scores: dict[str, Any] = {}
+    score_start = time.perf_counter()
+    for k, (role, scorer) in enumerate((scorers or {}).items()):  # measurement only: fresh chats, nothing is kept or shown later
+        agent_scores[role] = scorer.score(item.image_path, recon_for_agents, seed=episode_seed + 11 + k,
+                                          hints={"similarity": metrics.get("similarity"), "rank": metrics.get("similarity_rank")})
+    agent_score_seconds = time.perf_counter() - score_start
     history.add(EpisodeRecap(episode_index, tx_out.message, channel_out.received, reconstruction, item.target, metrics["task_score"]))
 
     # ---- feedback ----
@@ -522,11 +559,14 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
     outcome_images: dict[str, list[tuple[Path, str]]] = {"tx": [], "rx": []}
     if fb_cfg.get("outcome_as", "text") == "image":
         if memory_mode != "none":  # shown only while the agent rewrites its notes, never as words
+            captions = getattr(task, "outcome_captions", None) or {}
             if fb_cfg["tx_sees_reconstruction"]:
-                outcome_images["tx"] = [(item.image_path, "the image you described in this episode"),
-                                        (recon_for_agents, "what the receiver drew from your message (blank if it could not make sense of it)")]
+                outcome_images["tx"] = [(item.image_path, captions.get("tx_source", "the image you described in this episode")),
+                                        (recon_for_agents, captions.get("tx_recon", "what the receiver drew from your message (blank if it could not make sense of it)"))]
             if fb_cfg["rx_sees_ground_truth"]:
-                outcome_images["rx"] = [(item.image_path, "the image the transmitter was describing in this episode (you see it only now, after your answer)")]
+                outcome_images["rx"] = [(item.image_path, captions.get("rx_source", "the image the transmitter was describing in this episode (you see it only now, after your answer)"))]
+                if getattr(task, "generative", False):  # Rx's prompt went through a generator it never saw: show what it drew
+                    outcome_images["rx"].append((recon_for_agents, captions.get("rx_recon", "the image drawn from your answer")))
     elif level != "none":
         if fb_cfg["rx_sees_ground_truth"]:
             feedback.rx_true_source = task.describe_target(item)
@@ -551,12 +591,12 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
             return "\n".join(lines)
 
         reflect_every = max(1, int(mem_cfg.get("reflect_every", 1)))
-        if reflect_every > 1 and recon_path is None and outcome_images["tx"]:
+        if reflect_every > 1 and recon_path is None and any(p == recon_for_agents for v in outcome_images.values() for p, _ in v):
             # the shared temp reconstruction is overwritten every episode: keep a copy until the reflection
             kept = tmp_dir / "reflect" / f"{stem}_{item.item_id}_recon.png"
             kept.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(recon_for_agents, kept)
-            outcome_images["tx"] = [outcome_images["tx"][0], (kept, outcome_images["tx"][1][1])]
+            outcome_images = {a: [(kept if p == recon_for_agents else p, c) for p, c in v] for a, v in outcome_images.items()}
         for agent in ("tx", "rx"):
             if agent == "tx":
                 text = f"You sent: <<<{tx_out.message}>>>" + (f"\nThe channel cut it to: <<<{channel_out.received}>>>" if channel_out.received != tx_out.message else "")
@@ -658,6 +698,7 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
             "errors": rx_out.errors,
             "parse_errors_per_attempt": rx_out.parse_errors_per_attempt,
             "value_choices": rx_out.value_choices,
+            "output_token_count": rx_out.output_token_count,
             "reconstruction": reconstruction,
             "reconstruction_label": task.describe_reconstruction(reconstruction),
             "reconstruction_path": _relative(recon_path),
@@ -670,9 +711,11 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
                      "outcome_images": {a: [{"path": _relative(p), "caption": c} for p, c in v] for a, v in outcome_images.items() if v}},
         "coach": coach_result.as_log() if coach_result else None,
         "judge": judge_result,
+        "agent_scores": agent_scores,
         "memory": {**memory_log, "history": {**history.config(), "size_at_start": history_size}},
         "latency": {"tx_seconds": tx_out.latency_seconds, "rx_seconds": rx_out.latency_seconds, "exchange_wall_seconds": exchange_seconds,
-                    "coach_seconds": coach_result.latency_seconds if coach_result else 0.0, "memory_update_wall_seconds": memory_seconds, "episode_wall_seconds": total_seconds},
+                    "coach_seconds": coach_result.latency_seconds if coach_result else 0.0, "memory_update_wall_seconds": memory_seconds,
+                    "agent_score_seconds": agent_score_seconds, "episode_wall_seconds": total_seconds},
         "model": {**info, "tx_generation": tx_gen.as_dict(), "rx_generation": rx_gen.as_dict()},
     }
     return record, feedback
@@ -702,6 +745,13 @@ def flatten(record: dict[str, Any]) -> dict[str, Any]:
     }
     for key in ("shape", "colour", "position", "size"):
         row[f"{key}_accuracy"] = m.get(f"{key}_accuracy")
+    for key in ("similarity", "similarity_rank", "similarity_floor", "category_accuracy", "prompt_tokens", "prompt_truncated", "imagegen_seconds"):
+        row[key] = m.get(key)
+    scores = record.get("agent_scores") or {}
+    for role, column in (("tx", "tx_self_score"), ("rx", "rx_self_score"), ("judge", "judge_score")):
+        row[column] = (scores.get(role) or {}).get("score")
+    row["rx_output_token_count"] = record["rx"].get("output_token_count")
+    row["agent_score_seconds"] = record["latency"].get("agent_score_seconds")
     for agent in ("tx", "rx"):
         if agent in mem:
             row[f"{agent}_memory_version"] = mem[agent]["after"]["version"]
@@ -714,12 +764,14 @@ def failure_entry(record: dict[str, Any]) -> dict[str, Any] | None:
     coach = record["coach"]
     mem_failures = {a: record["memory"][a]["update"]["errors"] for a in ("tx", "rx")
                     if a in record["memory"] and record["memory"][a]["update"] is not None and not record["memory"][a]["update"]["parse_ok"]}  # None = deferred (reflect_every > 1)
-    if not (record["tx"]["errors"] or not record["rx"]["valid"] or (coach and not coach["parse_ok"]) or mem_failures):
+    score_failures = {role: s["errors"] for role, s in (record.get("agent_scores") or {}).items() if not s["parse_ok"]}
+    if not (record["tx"]["errors"] or not record["rx"]["valid"] or (coach and not coach["parse_ok"]) or mem_failures or score_failures):
         return None
     return {
         "episode_id": record["episode_id"], "tx_errors": record["tx"]["errors"], "rx_errors": record["rx"]["errors"], "rx_fallback": record["rx"]["fallback"],
         "rx_raw_outputs": record["rx"]["raw_outputs"], "coach_errors": coach["errors"] if coach and not coach["parse_ok"] else [],
         "coach_raw_outputs": coach["raw_outputs"] if coach and not coach["parse_ok"] else [], "memory_update_errors": mem_failures,
+        "agent_score_errors": score_failures,
     }
 
 

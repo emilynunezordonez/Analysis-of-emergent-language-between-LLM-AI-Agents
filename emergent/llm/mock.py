@@ -94,6 +94,29 @@ def _metadata(root: str) -> dict[str, list[dict[str, str]]]:
     return {record["image_id"]: record["objects"] for record in records}
 
 
+@lru_cache(maxsize=None)
+def _photo_metadata(root: str) -> dict[str, dict[str, Any]]:
+    records = json.loads((Path(root) / "metadata.json").read_text(encoding="utf-8"))
+    return {record["image_id"]: record for record in records if "category" in record}
+
+
+def photo_record(image_path: Path) -> dict[str, Any] | None:
+    """The metadata record of a stage-2 photo (``<root>/images/<id>.jpg``), or None for other images."""
+    try:
+        return _photo_metadata(str(Path(image_path).parent.parent)).get(Path(image_path).stem)
+    except (OSError, ValueError):
+        return None
+
+
+def photo_description(record: dict[str, Any], rng: random.Random | None) -> str:
+    """Mock Tx message for a photo: built from the (analysis-only) labels; the real model only sees the photo."""
+    attrs = [str(v) for v in record.get("attributes", {}).values()]
+    if rng is not None:
+        rng.shuffle(attrs)
+    caption = record.get("caption") or ""
+    return f"A photo of a {' '.join(attrs[:2])} {record['category']}. {caption}".replace("  ", " ").strip()
+
+
 def oracle_objects(image_path: Path) -> list[dict[str, str]]:
     """Ground-truth objects for a dataset image (``<root>/images/<id>.png``)."""
     return _metadata(str(image_path.parent.parent))[image_path.stem]
@@ -263,6 +286,8 @@ class MockBackend:
         images = [path for message in messages for path in message.images]
         if task == "tx_extract":
             text = json.dumps({"objects": oracle_objects(images[0])})
+        elif task == "tx_free" and photo_record(images[0]) is not None:
+            text = photo_description(photo_record(images[0]), rng if config.temperature > 0 else None)
         elif task == "tx_free":
             objects = oracle_objects(images[0])
             level = self._level(objects, hints)
@@ -270,6 +295,17 @@ class MockBackend:
             text = render_level(objects, level, rng if config.temperature > 0 else None, omit)
         elif task == "rx":
             text = self._rx(hints.get("message", ""), rng)
+        elif task == "rx_prompt":
+            if self.malformed_rate and rng.random() < self.malformed_rate:
+                text = ""
+            else:
+                words = hints.get("message", "").split()
+                text = "Prompt: " + " ".join(words[:40])
+        elif task == "agent_score":
+            similarity = float(hints.get("similarity") or 0.0)
+            bias = {"tx": 1.5, "rx": 1.0, "judge": 0.0}.get(hints.get("role", "judge"), 0.0)  # agents over-rate their own work
+            score = max(0.0, min(10.0, round(10 * similarity + bias, 1)))
+            text = json.dumps({"score": score, "reason": "mock"}) if not (self.malformed_rate and rng.random() < self.malformed_rate) else f"I would say {score}/10."
         elif task == "judge":
             text = self._judge(hints.get("source_objects", []), hints.get("reconstruction_objects", []))
         elif task == "coach":

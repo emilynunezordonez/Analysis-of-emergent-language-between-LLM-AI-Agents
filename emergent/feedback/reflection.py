@@ -37,15 +37,20 @@ _RULES = (
     "Rewrite the WHOLE notebook. Keep it compact (at most {max_tokens} tokens in total). Keep conventions that worked, fix or remove ones that failed, "
     "merge duplicates, and write short general rules rather than copying whole messages or transcripts. "
     "\"conventions\" = agreed codes, vocabulary and message format; \"worked\"/\"failed\" = short lessons; \"notes\" = anything else. "
-    "Future episodes show DIFFERENT images: write rules that apply to any image, and do not record this image's particular shapes, colours, sizes or positions."
+    "Future episodes show DIFFERENT images: write rules that apply to any image, and do not record this image's particular {specifics}."
 )
 # Free notebook (memory.format: free): no headings, no categories, no JSON; the agent decides the form.
 _FREE_FORMAT = "Reply with ONLY the new notebook text, nothing before or after it."
 _FREE_RULES = (
     "Rewrite the WHOLE notebook, as free text, in your own words and in whatever form is most useful to you. Keep it compact (at most {max_tokens} tokens in total) "
     "and do not copy whole messages or transcripts. "
-    "Future episodes show DIFFERENT images: write what applies to any image, and do not record this image's particular shapes, colours, sizes or positions."
+    "Future episodes show DIFFERENT images: write what applies to any image, and do not record this image's particular {specifics}."
 )
+# task-dependent wording; a task plugin may override any key through ``memory_text`` (stage-1 shapes use these defaults)
+TASK_TEXT = {
+    "role_tx": _ROLE["tx"], "role_rx": _ROLE["rx"], "specifics": "shapes, colours, sizes or positions",
+    "lesson_tx": "how the receiver understood your words", "lesson_rx": "what the transmitter's words meant",
+}
 _RX_NO_TRUTH = "The RECEIVER must not learn the true image content from these notes: do not write true shape types, colours, positions, sizes or object names that the receiver did not read in the message."
 
 
@@ -76,7 +81,7 @@ class UpdateResult:
 
 class MemoryUpdater:
     def __init__(self, updater: str, agent_backend: LLMBackend, coach_backend: LLMBackend | None, generation: GenerationConfig, max_retries: int = 1,
-                 rx_sees_ground_truth: bool = False, prune_strategy: str = "summarize", notes_format: str = "sections") -> None:
+                 rx_sees_ground_truth: bool = False, prune_strategy: str = "summarize", notes_format: str = "sections", task_text: dict[str, str] | None = None) -> None:
         if updater not in ("self", "coach"):
             raise ValueError("memory.updater must be 'self' or 'coach'")
         if updater == "coach" and coach_backend is None:
@@ -90,6 +95,10 @@ class MemoryUpdater:
         if notes_format not in ("sections", "free"):
             raise ValueError("memory.format must be 'sections' or 'free'")
         self.notes_format = notes_format
+        unknown = set(task_text or {}) - set(TASK_TEXT)
+        if unknown:
+            raise ValueError(f"unknown memory text keys: {sorted(unknown)}")
+        self.text = {**TASK_TEXT, **(task_text or {})}
 
     # prompt pieces that depend on the notebook format ("sections" pieces are unchanged)
     def _notebook(self, memory: AgentMemory, title: str = "Current notebook") -> str:
@@ -98,14 +107,14 @@ class MemoryUpdater:
         return f"{title} (JSON):\n" + json.dumps(memory.plain(), ensure_ascii=False)
 
     def _rules(self, memory: AgentMemory) -> str:
-        return (_FREE_RULES if self.notes_format == "free" else _RULES).format(max_tokens=memory.max_tokens)
+        return (_FREE_RULES if self.notes_format == "free" else _RULES).format(max_tokens=memory.max_tokens, specifics=self.text["specifics"])
 
     def _format(self) -> str:
         return _FREE_FORMAT if self.notes_format == "free" else _FORMAT
 
     def _system(self, agent: str) -> str:
         if self.updater == "self":
-            return _ROLE[agent] + " You keep a private notebook that is shown to you at the start of every episode; your partner never sees it."
+            return self.text[f"role_{agent}"] + " You keep a private notebook that is shown to you at the start of every episode; your partner never sees it."
         who = "TRANSMITTER" if agent == "tx" else "RECEIVER"
         extra = "" if agent == "tx" or self.rx_sees_ground_truth else " " + _RX_NO_TRUTH
         return _COACH_ROLE + f" You maintain the private notebook of the {who}, shown to it at the start of every episode." + extra
@@ -170,7 +179,7 @@ class MemoryUpdater:
         parts.append("Feedback:\n" + feedback_text if feedback_text else "No feedback was given for this episode.")
         if outcome_images:
             listing = "\n".join(f"Image {i}: {caption}." for i, (_, caption) in enumerate(outcome_images, 1))
-            lesson = "how the receiver understood your words" if agent == "tx" else "what the transmitter's words meant"
+            lesson = self.text[f"lesson_{agent}"]
             parts.append(f"After the episode you are shown these images:\n{listing}\nCompare them with the messages above and write, in your own words, what you learn about {lesson}.")
         parts.append(self._rules(memory))
         parts.append(self._format())
@@ -202,7 +211,7 @@ class MemoryUpdater:
                 images.append(path)
                 listing.append(f"Image {len(images)}: episode {k}, {caption}.")
         if listing:
-            lesson = "how the receiver understood your words" if agent == "tx" else "what the transmitter's words meant"
+            lesson = self.text[f"lesson_{agent}"]
             parts.append(f"After these {n} episodes you are shown these images:\n" + "\n".join(listing) +
                          f"\nCompare them with the messages above and write, in your own words, what you learn about {lesson}. "
                          "Look for what holds across several episodes, not for what one image contained.")
