@@ -357,3 +357,17 @@ Under the 5-token limit, Tx kept writing 12–20 tokens and almost every message
 - 0.01 is an arbitrary first value: a 100-token message would cost as much as a success is worth. It can be changed with `--set evaluation.token_cost=...`.
 
 There are two conditions. `09_cost_control` has the cost only, 1 round. `10_cost_notes` adds notes and runs 4 rounds, to see whether anything builds up over a longer run. The memory is unchanged from 08: the whole notebook is rewritten every 5 episodes, max 400 tokens, with outcome images.
+
+### Results (2026-12-10, commit 62e7e2f)
+
+Details in `results/stage2/README.md`.
+- 09 (cost only) reached 0.59 success; 10 (cost + notes, 4 rounds) reached 0.64. The baseline is 0.70.
+- The median length did not drop (38–43 tokens, against 43 in the baseline).
+- The cost made Tx try emoji and Chinese (about 12% of messages). These never appeared without the cost. Emoji-only messages almost always fail, and 20 of them ran away to 400 repeated tokens.
+- The notes never reason about the cost. Success over the 4 rounds is flat.
+- The 7B model, prompted, does not turn scalar feedback into a change of protocol, under either a hard limit or a soft cost.
+
+Possible next steps, not decided:
+- Show each agent a table of its own recent messages with their numbers. That is still numbers only, but it lets the model compare what worked.
+- Use `repetition_penalty` or a lower Tx `max_new_tokens` to stop the runaway loops. That is a generation setting, not a constraint on the language.
+- Ask the professor whether a stronger model is in scope.

@@ -20,8 +20,8 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `04_outcome_images/` | `stage2_outcome_qwen.yaml`: as 03 + outcome images during reflection | 3 × 80 | **memory not working, see below** |
 | `07_limit5_control/` | `stage2_limit5_control_qwen.yaml`: 5-token limit, no feedback, no notes | 3 × 40 | valid |
 | `08_limit5_notes/` | `stage2_limit5_notes_qwen.yaml`: 5-token limit + scores + free notes + outcome images | 3 × 80 | valid (memory working) |
-| `09_cost_control/` | `stage2_cost_control_qwen.yaml`: no limit, 0.01 points per token, no feedback, no notes | 3 × 40 | planned |
-| `10_cost_notes/` | `stage2_cost_notes_qwen.yaml`: as 09 + scores + free notes + outcome images, 4 rounds | 3 × 160 | planned |
+| `09_cost_control/` | `stage2_cost_control_qwen.yaml`: no limit, 0.01 points per token, no feedback, no notes | 3 × 40 | valid |
+| `10_cost_notes/` | `stage2_cost_notes_qwen.yaml`: as 09 + scores + free notes + outcome images, 4 rounds | 3 × 160 | valid (memory working) |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;
@@ -145,3 +145,56 @@ These runs used commit `90633da` on a Colab T4, on 9 Dec 2026. Tx, Rx and the ju
 6. **Run time:** 10 s per episode without notes and 16 s with notes. Tx writes less, and 3 in 4 episodes skip the agent scores.
 
 So far there is no sign of an emergent convention. The bottleneck works on the channel, but the 7B model neither shortens its messages nor reorders what it says first, even though it can see the cut.
+
+## Results: the token cost (09, 10)
+
+These runs used commit `62e7e2f` on a Colab T4, on 9–10 Dec 2026. The channel had no limit. Tx was told that every token costs 0.01 points: an episode scores 1 if the reconstruction is correct (0 if not) minus 0.01 per token (`reward`). 09 is the control: the cost alone, 1 round. 10 adds evaluator numbers (including `message_tokens` and `reward`), free notes every 5 episodes and outcome images, over 4 rounds. Tx, Rx and the judge scored every 4th episode.
+
+| Condition | n | Success (DINOv2) | CLIP rank 1 | Mean rank | Right category | Tx / Rx / judge score | Tx tokens, mean / median | Runaway messages (400 tokens) | Rx prompt tokens | Rx prompt cut at 75 tokens | Mean reward | s / episode |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Baseline 02 (no cost, for comparison) | 240 | 0.70 | 0.75 | 1.81 | 1.00 | 7.92 / 7.91 / 7.95 | 46.3 / 43 | 0 | 43.7 | 0.02 | – | 27 |
+| 09: cost only (control) | 120 | **0.59** | 0.64 | 3.98 | 0.92 | 7.47 / 7.40 / 7.37 | 67.1 / 38 | 8 | 55.0 | 0.11 | −0.080 | 14 |
+| 10: cost + notes, round 1 | 120 | 0.65 | 0.67 | 2.03 | 0.98 | 7.87 / 7.83 / 7.80 | 47.1 / 40 | 1 | 44.2 | 0.05 | 0.179 | 19 |
+| 10: round 2 | 120 | 0.63 | 0.78 | 2.81 | 0.97 | 7.87 / 7.90 / 7.97 | 57.4 / 42 | 3 | 52.0 | 0.10 | 0.059 | 20 |
+| 10: round 3 | 120 | 0.67 | 0.66 | 3.36 | 0.93 | 7.80 / 7.93 / 8.00 | 63.2 / 45 | 4 | 47.9 | 0.07 | 0.035 | 20 |
+| 10: round 4 | 120 | 0.62 | 0.68 | 3.04 | 0.97 | 7.70 / 7.60 / 7.67 | 57.1 / 43 | 4 | 48.1 | 0.07 | 0.054 | 19 |
+| 10: all rounds | 480 | **0.64** | 0.70 | 2.81 | 0.96 | 7.81 / 7.82 / 7.86 | 56.2 / 43 | 12 | 48.0 | 0.07 | 0.082 | 19 |
+
+**Success per seed:** 09: 0.53 / 0.62 / 0.62. 10: 0.64 / 0.64 / 0.65.
+
+**Success per category:**
+
+| Condition | Animal | Bike | House | Flower | Car |
+|---|---|---|---|---|---|
+| Baseline | 0.96 | 0.69 | 0.67 | 0.62 | 0.56 |
+| 09 | 0.75 | 0.67 | 0.62 | 0.42 | 0.50 |
+| 10 | 0.81 | 0.67 | 0.59 | 0.56 | 0.58 |
+
+**Message style.** A message counts as emoji-only if it has emoji and fewer than 3 Latin letters, and as Chinese if it has any Chinese characters. Success is in brackets.
+
+| Condition | Words only | Emoji + words | Emoji only | Chinese |
+|---|---|---|---|---|
+| 02 baseline, 07, 08 (no cost; 600 messages) | 596 | 0 | 0 | 4 |
+| 09 | 103 (0.62) | 3 (0.67) | 11 (0.18) | 3 (1.00) |
+| 10 | 391 (0.68) | 49 (0.55) | 14 (0.00) | 26 (0.65) |
+
+### Findings
+
+1. **The cost changes the form of the messages, not their length.**
+   - The median message is about as long as in the baseline: 38 tokens in 09 and 43 in 10, against 43 in 02. Tx does not trade detail for points, although a 40-token message gives away 0.4 of the point a success is worth.
+   - What is new is that Tx tries other "codes". Emoji never appeared in the 600 messages without a cost. With the cost, 12% of messages in 09 and 13% in 10 contain emoji, and some are in Chinese. Examples: "🟩🚲📦🍴💡⚡️🔵⚫️⚪️" for a bike, "🟩MICHELIN🟥" for roses on a tyre, "🟩轮胎上的粉色玫瑰花簇" ("cluster of pink roses on a tyre"). Many emoji messages start with 🟩, in 2 of 3 seeds of both runs.
+   - It looks like an attempt to compress, but it does not save tokens: an emoji costs 1–3 tokens, more than many words. Emoji-only messages almost always fail (2 of 25 correct). Rx turns them into a list of objects or copies them. Chinese messages work about as well as English (Rx translates them), and cost about the same.
+2. **Some emoji messages run away.** Twenty messages are 400 tokens long or more: the whole Tx limit filled with a repeated emoji ("🚀🌹🌹🌹…", "🟩🟨🟩🟨…"), in 8 of 120 episodes in 09 and 12 of 480 in 10. All but one failed. Rx usually copies them. They make the mean length (56–67) much higher than the median and push the mean reward below zero in 09. This is a sampling loop of the 7B model at temperature 0.7, set off by the emoji, not a strategy. Without these episodes, success is 0.63 (09) and 0.66 (10).
+3. **Success drops in the control and recovers with notes, but there is no learning over 4 rounds.**
+   - 09 (0.59) is clearly below the baseline (0.70). The cost alone makes Tx experiment, and the experiments fail.
+   - 10 (0.64) is better than 09 and has fewer runaways in round 1, but success by round is flat: 0.65, 0.63, 0.67, 0.62. The token count grows slightly from round 1 to round 3 (median 40 → 45), the opposite of what the cost asks for. The reward falls from 0.18 to about 0.05.
+   - The standard error is about ±4–5 points per round (n = 120), so the rounds do not differ.
+4. **The notes ignore the cost.**
+   - All 32 updates per agent and seed succeeded, with no out-of-memory retries.
+   - Tx and Rx see `message_tokens` and `reward` after every episode and during every reflection. Still, in 2 of 3 seeds no note mentions tokens, cost or reward once. In seed 1, six of Tx's last notes say "The number of message tokens used tends to be low, suggesting efficient communication", while the median message there is 43 tokens.
+   - The notes keep describing and blaming the receiver, as in 08. In seed 0 Tx rewrote essentially the same paragraph 32 times (4 distinct versions), from episode 4 to the end of round 4.
+   - So the emoji and Chinese attempts are not something the agents developed through their notes: they appear just as often in 09, which has no notes. They are what the instruction about the cost alone triggers.
+5. **The agent scores are still near-constant** (7.4–8.0). They do not react to the failures or to the runaway messages.
+6. **Run time:** 14 s per episode in 09 and 19 s in 10, so about 9 min and 50 min per seed, faster than the 40 min / 3–3.5 h estimated.
+
+**In short:** a soft cost makes the 7B model try non-English codes (emoji, Chinese), the first behaviour in this project that was not present without pressure. But the codes are not shared with Rx, do not save tokens and are not refined: over 160 episodes per seed, neither the messages nor the notes respond to the numbers. As with the 5-token limit, the model does not use scalar feedback to change how it communicates.
