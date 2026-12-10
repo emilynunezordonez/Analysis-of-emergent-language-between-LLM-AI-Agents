@@ -249,7 +249,7 @@ These runs used commit `cd4031a` on a Colab T4, on 10 Dec 2026.
 
 ### Findings
 
-1. **The loop stop works.** Run 11 has no runaway messages: the longest Tx message has 89 tokens, against 400 in 09–10. The one loop it flagged stopped early. Messages that did not loop are unaffected: the median length and success of ordinary messages are as before.
+1. **The loop stop works.** Run 11 has no runaway messages: the longest Tx message has 89 tokens, against 400 in 09–10. The one loop it flagged stopped early. The stop only triggers on a repeated unit at the end of a message; on the 600 messages of 02, 07 and 08 it never triggered.
 2. **With the table, the messages are shorter and the score after the cost is much higher, but success is about the same.**
    - Run 11: median 37 tokens against 43 in run 10; mean score after the cost 0.29 against 0.08; success 0.68 against 0.64.
    - Most of the gain in score comes from the missing runaways and the shorter messages. The success difference (4 points) is about the size of the noise: the standard error is about 2 points for n = 480. Without its runaways, run 10 reached 0.66.
