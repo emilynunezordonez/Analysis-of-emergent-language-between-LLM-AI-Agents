@@ -22,8 +22,8 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `08_limit5_notes/` | `stage2_limit5_notes_qwen.yaml`: 5-token limit + scores + free notes + outcome images | 3 × 80 | valid (memory working) |
 | `09_cost_control/` | `stage2_cost_control_qwen.yaml`: no limit, 0.01 points per token, no feedback, no notes | 3 × 40 | valid |
 | `10_cost_notes/` | `stage2_cost_notes_qwen.yaml`: as 09 + scores + free notes + outcome images, 4 rounds | 3 × 160 | valid (memory working) |
-| `11_cost_table_notes/` | `stage2_cost_table_notes_qwen.yaml`: as 10 + table of each agent's last 10 episodes with numbers + loop stop | 3 × 160 | planned |
-| `12_cost_table/` | `stage2_cost_table_qwen.yaml`: as 11 without notes | 3 × 160 | planned |
+| `11_cost_table_notes/` | `stage2_cost_table_notes_qwen.yaml`: as 10 + table of each agent's last 10 episodes with numbers + loop stop | 3 × 160 | valid (memory working) |
+| `12_cost_table/` | `stage2_cost_table_qwen.yaml`: as 11 without notes | 1 × 129 | **partial**: seed 0 only, stopped at episode 129 of 160 |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;
@@ -216,3 +216,63 @@ In 09–10 the agents saw only the numbers of the previous episode, plus their o
    - The loop up to that point stays in the message, so it is still counted and logged. Each episode now records `tx_loop` (the message ends in a loop).
 
 Conditions: **11** is run 10 plus the table, 4 rounds. **12** is the table without notes, 4 rounds. What 11 shows beyond 12 is what the notes add.
+
+## Results: the score table and the loop stop (11, 12)
+
+These runs used commit `cd4031a` on a Colab T4, on 10 Dec 2026.
+- **11 is complete:** 3 seeds × 160 episodes, all 32 reflections per agent and seed succeeded.
+- **12 is partial:** the session ended during seed 0, after 129 of 160 episodes (round 4 has only 9 episodes), and seeds 1 and 2 never started. Seed 0 has no `finished_utc` in its manifest, so `emergent.runner.seeds` would start it again from scratch. Read 12 as one seed, 3¼ rounds.
+
+| Condition | n | Success (DINOv2) | CLIP rank 1 | Mean rank | Right category | Tx / Rx / judge score | Tx tokens, mean / median | Loops | Messages with emoji | Chinese | Mean reward | s / episode |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Baseline 02 (no cost) | 240 | 0.70 | 0.75 | 1.81 | 1.00 | 7.92 / 7.91 / 7.95 | 46.3 / 43 | 0 | 0 | 2 | – | 27 |
+| 09: cost only | 120 | 0.59 | 0.64 | 3.98 | 0.92 | 7.47 / 7.40 / 7.37 | 67.1 / 38 | 10 | 14 | 3 | −0.080 | 14 |
+| 10: cost + notes | 480 | 0.64 | 0.70 | 2.81 | 0.96 | 7.81 / 7.82 / 7.86 | 56.2 / 43 | 15 | 63 | 26 | 0.082 | 19 |
+| 11: cost + notes + table, round 1 | 120 | 0.72 | 0.80 | 2.31 | 1.00 | 7.80 / 7.83 / 7.97 | 35.6 / 34 | 0 | 3 | 2 | 0.361 | 21 |
+| 11: round 2 | 120 | 0.68 | 0.72 | 2.25 | 0.98 | 7.70 / 7.67 / 7.63 | 37.6 / 37 | 0 | 40 | 3 | 0.299 | 21 |
+| 11: round 3 | 120 | 0.63 | 0.74 | 2.61 | 1.00 | 7.83 / 7.93 / 7.87 | 40.3 / 38 | 0 | 41 | 3 | 0.230 | 22 |
+| 11: round 4 | 120 | 0.69 | 0.74 | 1.93 | 1.00 | 8.07 / 8.07 / 8.10 | 42.5 / 39 | 1 | 76 | 6 | 0.267 | 22 |
+| 11: all rounds | 480 | **0.68** | 0.75 | 2.27 | 1.00 | 7.85 / 7.88 / 7.89 | 39.0 / 37 | 1 | 160 | 14 | **0.289** | 21 |
+| 12: cost + table, no notes (seed 0, partial) | 129 | 0.69 | 0.71 | 2.88 | 0.98 | 7.70 / 7.79 / 7.85 | 35.0 / 34 | 0 | 0 | 1 | 0.340 | 14 |
+
+"Loops" counts messages that end in a repeated unit (`repeating_tail`). For 09 and 10 they were counted afterwards on the logged tokens; they include the 20 runaways of 400 tokens.
+
+**Success per seed:** 11: 0.69 / 0.68 / 0.68. 10, for comparison: 0.64 / 0.64 / 0.65.
+
+**Success per category:**
+
+| Condition | Animal | Bike | House | Flower | Car |
+|---|---|---|---|---|---|
+| 10 | 0.81 | 0.67 | 0.59 | 0.56 | 0.58 |
+| 11 | 0.84 | 0.62 | 0.69 | 0.66 | 0.58 |
+| 12 (partial) | 0.80 | 0.69 | 0.76 | 0.76 | 0.46 |
+
+### Findings
+
+1. **The loop stop works.** Run 11 has no runaway messages: the longest Tx message has 89 tokens, against 400 in 09–10. The one loop it flagged stopped early. Messages that did not loop are unaffected: the median length and success of ordinary messages are as before.
+2. **With the table, the messages are shorter and the score after the cost is much higher, but success is about the same.**
+   - Run 11: median 37 tokens against 43 in run 10; mean score after the cost 0.29 against 0.08; success 0.68 against 0.64.
+   - Most of the gain in score comes from the missing runaways and the shorter messages. The success difference (4 points) is about the size of the noise: the standard error is about 2 points for n = 480. Without its runaways, run 10 reached 0.66.
+   - Success is back at the baseline level (0.70) while Tx sends about 6 fewer tokens.
+3. **The table shortens the messages from round 1, but they do not keep getting shorter.**
+   - In round 1 of 11 the median is 34 tokens, against 40 in round 1 of 10. That is an immediate effect of seeing the token counts, not something that builds up.
+   - Over the rounds the messages get slightly longer again (34 → 37 → 38 → 39) and the score falls (0.36 → 0.27). Success is flat (0.72, 0.68, 0.63, 0.69).
+   - As in 09–10, the 7B model reacts to the numbers it sees but does not optimise them over time.
+4. **One seed developed a stable message convention: "➡️".**
+   - In seed 1, from episode 42 on, Tx started every single message with "➡️": 118 of 118 messages, through the end of round 4, for all five categories. For example: "➡️ White horse with flowing mane, standing on grassy hillside…".
+   - Before episode 42 it never used it. In runs 09–10 "➡" appears in 2 of 600 messages.
+   - It carries no information: it is the same for every photo, Rx always drops it, and success is unchanged (0.67 after, 0.69 before). It costs tokens, and messages in that period are longer (median 43.5 against 32 before).
+   - It is still the first convention in the project that persists. It is transmitted through the table only: neither Tx's nor Rx's notes ever mention it. Tx sees its own last 10 messages, all starting with ➡️, and continues the pattern. This is in-context imitation of its own past output, not an agreement with Rx.
+5. **In seeds 0 and 2, round 4 brings a leading emoji that often names the subject:** "🏠 Two-story old house…", "🐱 Calico cat…", "🌼 Bright yellow lily…", "🚲", "🐶".
+   - Seed 0 has 21 such messages and seed 2 has 15. The mapping from emoji to category is not stable: flowers get 🌼, 🔴 and ❄️; cars get 🚀, ⚪ and 🔍.
+   - Rx ignores the emoji and reads the words. These messages succeed about as often as the others (0.70 and 0.59).
+   - Unlike 09–10, there are no emoji-only messages, which almost always failed there. Here the emoji is a prefix to an ordinary description.
+6. **The notes still ignore the cost and the emoji.** 192 updates in total, all successful. The notes keep describing the receiver ("The receiver demonstrates a high level of accuracy…"). They never mention ➡️, emoji, tokens or the score, although all of that is in the table they see while rewriting.
+7. **Without notes (12, partial):** one seed, 129 episodes. Success is 0.69, the median is 34 tokens and the score 0.34, about the same as 11. There were no emoji at all, against 14 of 120 in 09. That suggests that the table, not the notes, shortens the messages; the notes add nothing measurable. With one partial seed this is only an indication.
+8. **The agent scores are still near-constant** (7.6–8.1).
+9. **Run time:** 21 s per episode in 11 and 14 s in 12. The table adds about 2 s per episode to 10's 19 s.
+
+**In short:**
+- The table is the first change that improved the score after the cost: shorter messages at the same success, with no runaways.
+- In one seed it produced a stable convention, a fixed "➡️" prefix. It comes from Tx copying the shape of its own recent messages, carries no information, and is not shared with Rx.
+- Nothing shows the agents reasoning about the numbers: the notes never mention them, and the messages do not keep improving over the rounds.

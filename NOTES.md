@@ -381,3 +381,12 @@ Following the token-cost results, two changes were made:
 The runs are `11_cost_table_notes` (run 10 + table, 4 rounds) and `12_cost_table` (table, no notes, 4 rounds). The cost stays at 0.01.
 
 Not changed: the memory (rewrite every 5 episodes) and the instruction "as much detail as possible" (still pending with the professor).
+
+### Results (2026-12-10, commit cd4031a)
+
+Details in `results/stage2/README.md`.
+- **11 (cost + notes + table, 4 rounds, complete):** success 0.68 (run 10: 0.64), median 37 tokens (43), score after the cost 0.29 (0.08). No runaways: the loop stop worked.
+- **The table shortens the messages from round 1,** but nothing improves over the rounds.
+- **In seed 1, Tx began every message with "➡️" from episode 42 to the end** (118 of 118). It is a stable but empty convention, carried only through the table (Tx copies the shape of its own recent messages). The notes never mention it.
+- **In round 4 of seeds 0 and 2, a leading emoji often names the subject** (🏠, 🐱, 🌼), without a stable mapping.
+- **12 (table, no notes) is partial:** seed 0, 129 of 160 episodes. Success 0.69, median 34 tokens, no emoji. It suggests the table alone does what 11 does. Re-running 12 would restart seed 0 from scratch.
