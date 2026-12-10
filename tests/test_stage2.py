@@ -436,3 +436,71 @@ def test_stage2_cost_table_configs_load():
         validate(cfg)
         assert cfg["feedback"]["recent_table"] == 10 and cfg["tx"]["generation"]["stop_loops"] and cfg["rx"]["generation"]["stop_loops"]
         assert cfg["experiment"]["rounds"] == 4 and cfg["experiment"]["conditions"][0]["memory_mode"] == memory and cfg["evaluation"]["token_cost"] == 0.01
+
+
+def test_score_table_shows_what_arrived_when_cut():
+    from emergent.score_table import ScoreTable
+
+    table = ScoreTable(3, 40)
+    table.add(episode_index=0, sent="Calico cat on stone steps", received="Calico cat on", reconstruction="a cat", tokens=6,
+              metrics={"success": True, "similarity_rank": 1, "similarity": 0.7})
+    text = table.tx_text()
+    assert "what reached the receiver" in text and "| 1 | Calico cat on stone steps | Calico cat on | 6 | yes | 1 of 40 | 0.70 |" in text
+
+
+def test_detail_within_limit_table_pointer_and_reasoning(tmp_path):
+    from emergent.tx.agents import split_reasoning
+
+    assert split_reasoning("THINKING: cats worked\nMESSAGE: <<<Calico cat>>>") == ("cats worked", "Calico cat")
+    assert split_reasoning("just a message") == (None, None)
+    cfg = _photo_cfg(tmp_path, "channel.token_budgets=[5]", "feedback.levels=[scores_only]", "feedback.recent_table=3", "feedback.table_pointer=true",
+                     "memory.modes=[per_run]", "memory.reflect_every=5", "memory.format=free", "tx.detail_within_limit=true", "tx.reason_first=true")
+    run = run_experiment(cfg, MockBackend())
+    episodes = [json.loads(line) for line in (run / "episodes.jsonl").open()]
+    e = episodes[4]
+    system = e["tx"]["prompt_messages"][0]["content"]
+    assert "as much detail as you can within the limit: only the first 5 tokens" in system and "Reply with the message only" not in system
+    prompt = e["tx"]["prompt"]
+    assert prompt.index("Your recent messages") > prompt.index("Feedback on your previous message")
+    assert "compare the messages in the table that were correct" in prompt and "MESSAGE:" in prompt
+    assert "compare the episodes in the table that were correct" in e["rx"]["prompt"]
+    assert e["tx"]["reasoning"] and "THINKING" not in e["tx"]["message"] and "MESSAGE" not in e["channel"]["sent_message"]
+    assert e["config"]["reason_first"] and e["config"]["table_pointer"] and e["config"]["detail_within_limit"]
+    reflection = e["memory"]["tx"]["update"]["prompt_messages"][1]["content"]
+    assert "write what the correct messages in the table have in common" in reflection
+    plain = _photo_cfg(tmp_path / "plain", "channel.token_budgets=[5]")
+    first = json.loads((run_experiment(plain, MockBackend()) / "episodes.jsonl").open().readline())
+    assert "Describe the photo with as much detail as you can, so that" in first["tx"]["prompt_messages"][0]["content"] and first["tx"]["reasoning"] is None
+    with pytest.raises(ValueError, match="table_pointer"):
+        validate(load_config(None, ["dataset.name=photos", "feedback.levels=[scores_only]", "feedback.table_pointer=true"]))
+
+
+def test_stage2_limit5_table_configs_load():
+    for name, reason in (("table", False), ("table_reason", True)):
+        cfg = load_config(Path(f"configs/stage2_limit5_{name}_qwen.yaml"), [])
+        validate(cfg)
+        assert cfg["channel"]["token_budgets"] == [5] and cfg["experiment"]["rounds"] == 4 and cfg["feedback"]["table_pointer"]
+        assert cfg["tx"]["detail_within_limit"] and cfg["tx"]["reason_first"] == reason and cfg["feedback"]["recent_table"] == 10
+
+
+def test_reasoning_without_message_line_is_asked_again_then_falls_back(tmp_path):
+    from emergent.llm.base import Generation, GenerationConfig
+    from emergent.memory import SharedMemory
+    from emergent.tx.agents import LLMFreeTx
+
+    class Scripted:
+        def __init__(self, replies):
+            self.replies, self.calls = list(replies), []
+
+        def generate(self, messages, config, *, task, hints=None):
+            self.calls.append(messages)
+            return Generation(self.replies.pop(0), 0.1, 7)
+
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"x")
+    tx = LLMFreeTx(Scripted(["I think cats work", "MESSAGE: Calico cat"]), system_prompt="sys", reason_first=True)
+    out = tx.transmit(image, None, token_budget=5, memory=SharedMemory(), generation=GenerationConfig())
+    assert out.message == "Calico cat" and len(out.raw_outputs) == 2 and out.output_token_count == 14 and "asked again" in out.errors[0]
+    tx = LLMFreeTx(Scripted(["still thinking", "Calico\ncat on steps"]), system_prompt="sys", reason_first=True)
+    out = tx.transmit(image, None, token_budget=5, memory=SharedMemory(), generation=GenerationConfig())
+    assert out.message == "cat on steps" and "last line" in out.errors[-1]

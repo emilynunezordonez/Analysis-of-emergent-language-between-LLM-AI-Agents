@@ -346,6 +346,21 @@ python -m emergent.runner.seeds --config configs/stage2_cost_table_notes_qwen.ya
 python -m emergent.runner.seeds --config configs/stage2_cost_table_qwen.yaml --seeds 0 1 2 --out-root results/stage2/12_cost_table --name stage2_cost_table
 ```
 
+5-token limit + score table (next): run 08 plus:
+- the instruction "as much detail as you can **within the limit**" (`tx.detail_within_limit`);
+- the score table, last in the prompt, with a neutral pointer to compare correct and incorrect rows, also during reflection (`feedback.table_pointer`);
+- the loop stop; 4 rounds.
+
+Run 14 adds private reasoning before the message (`tx.reason_first`).
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_limit5_table_qwen.yaml --seeds 0 1 2 --out-root results/stage2/13_limit5_table --name stage2_limit5_table
+```
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_limit5_table_reason_qwen.yaml --seeds 0 1 2 --out-root results/stage2/14_limit5_table_reason --name stage2_limit5_table_reason
+```
+
 On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage2_colab.ipynb).
 
 ### The photo dataset

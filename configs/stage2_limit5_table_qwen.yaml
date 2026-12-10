@@ -1,0 +1,27 @@
+# Stage 2, 5-token limit + score table + notes: run 08 (stage2_limit5_notes_qwen.yaml) with three changes:
+#   - tx.detail_within_limit: Tx's instruction "Describe the photo with as much detail as you can, so that your partner can
+#     recreate it" becomes "... as much detail as you can within the limit: only the first 5 tokens of your message reach
+#     your partner, who must recreate the photo from them" (the two instructions no longer pull in opposite directions);
+#   - feedback.recent_table: 10 + feedback.table_pointer: each agent sees its own last 10 episodes with the evaluator's
+#     numbers, placed last in the prompt with "Before writing, compare the messages in the table that were correct with
+#     those that were not"; when rewriting its notes: "write what the correct messages in the table have in common that
+#     the incorrect ones do not". Neutral: where to look, not what to conclude;
+#   - stop_loops, as in run 11.
+# 4 rounds (160 episodes and 32 reflections per seed). Compare with 07 (limit only) and 08 (limit + notes).
+#   python -m emergent.runner.seeds --config configs/stage2_limit5_table_qwen.yaml --seeds 0 1 2 --out-root results/stage2/13_limit5_table --name stage2_limit5_table
+experiment:
+  name: stage2-limit5-table-qwen
+  output_dir: runs/stage2_limit5_table_qwen
+  seeds: [0, 1, 2]
+  rounds: 4
+  conditions:
+    - {name: "5-token limit (detail within the limit) + scores + table of last 10 with pointer + free notes + outcome images, 4 rounds", token_budget: 5, feedback_level: scores_only, memory_mode: per_run}
+dataset: {name: photos, stage: 2, data_dir: data/stage2}
+backend: {type: qwen, model_id: Qwen/Qwen2.5-VL-7B-Instruct, device_map: auto, torch_dtype: float16, quantization: 4bit, min_pixels: 614656, max_total_pixels: 2458624}
+tx: {modes: [llm_free], inform_budget: true, detail_within_limit: true, generation: {temperature: 0.7, top_p: 0.9, max_new_tokens: 64, stop_loops: true}}
+rx: {mode: llm, max_retries: 2, generation: {temperature: 0.0, max_new_tokens: 160, stop_loops: true}}
+channel: {token_budgets: [5], noise: {name: identity}}
+imagegen: {type: diffusers, model_id: stabilityai/sd-turbo, steps: 4, guidance_scale: 0.0, torch_dtype: float16}
+evaluation: {similarity: [dinov2, clip], agent_scores: [tx, rx, judge], agent_score_every: 4, judge_model_id: null, agent_score_max_new_tokens: 96}
+feedback: {show_last: true, rx_sees_ground_truth: true, tx_sees_reconstruction: true, outcome_as: image, recent_table: 10, table_pointer: true}
+memory: {updater: self, reflect_every: 5, format: free, max_tokens: 400, prune: summarize, generation: {temperature: 0.0, max_new_tokens: 512}}

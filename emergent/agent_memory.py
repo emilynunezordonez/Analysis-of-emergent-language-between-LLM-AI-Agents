@@ -215,15 +215,19 @@ class AgentContext:
     notes: str | None = None
     feedback: str | None = None
     table: str | None = None  # feedback.recent_table: the agent's own recent episodes with the evaluator's numbers
+    table_pointer: bool = False  # feedback.table_pointer: the table comes last, with a neutral pointer to compare its rows
 
     def tx_block(self) -> list[str]:
         parts = []
         if self.notes:
             parts.append("Your private notes from earlier episodes (general lessons from OTHER images; the receiver never sees them):\n" + self.notes)
-        if self.table:
+        if self.table and not self.table_pointer:
             parts.append("Your recent messages and the evaluator's numbers (each one was about a DIFFERENT image):\n" + self.table)
         if self.feedback:
             parts.append("Feedback on your previous message (it was about a DIFFERENT image; use it only as a lesson on how to describe):\n" + self.feedback)
+        if self.table and self.table_pointer:
+            parts.append("Your recent messages and the evaluator's numbers (each one was about a DIFFERENT image):\n" + self.table +
+                         "\nBefore writing, compare the messages in the table that were correct with those that were not.")
         if parts:
             parts.append("Now look carefully at the image you are shown in THIS episode and describe what you actually see in it.")
         return parts
@@ -232,10 +236,13 @@ class AgentContext:
         parts = []
         if self.notes:
             parts.append("Your private notes from earlier episodes (general lessons from OTHER messages; the transmitter never sees them):\n" + self.notes)
-        if self.table:
+        if self.table and not self.table_pointer:
             parts.append("Your recent episodes and the evaluator's numbers (each one was about a DIFFERENT message):\n" + self.table)
         if self.feedback:
             parts.append("Feedback on your previous reconstruction (it was about a DIFFERENT message; use it only as a lesson on how to read messages):\n" + self.feedback)
+        if self.table and self.table_pointer:
+            parts.append("Your recent episodes and the evaluator's numbers (each one was about a DIFFERENT message):\n" + self.table +
+                         "\nBefore writing, compare the episodes in the table that were correct with those that were not.")
         return parts
 
     def text(self) -> str:

@@ -198,7 +198,7 @@ class MemoryUpdater:
         return self._run("update", agent, "\n\n".join(parts), images, hints, seed)
 
     def update_batch(self, agent: str, memory: AgentMemory, episodes: Sequence[dict[str, Any]], *, seed: int | None = None,
-                     table_text: str | None = None) -> UpdateResult:
+                     table_text: str | None = None, table_pointer: bool = False) -> UpdateResult:
         """Rewrite the notes once after several episodes (``memory.reflect_every`` > 1).
 
         Each entry of ``episodes``: ``episode_text``, ``feedback_text``, ``coach_view``, ``tags``, ``success`` and
@@ -214,7 +214,9 @@ class MemoryUpdater:
         parts = [self._notebook(memory),
                  f"{who} in the last {n} episodes (each one showed a DIFFERENT image):\n\n" + "\n\n".join(blocks)]
         if table_text:
-            parts.append("Your recent episodes and the evaluator's numbers, including the ones above:\n" + table_text)
+            what = "messages" if agent == "tx" else "episodes"
+            parts.append("Your recent episodes and the evaluator's numbers, including the ones above:\n" + table_text +
+                         (f"\nIn your notes, write what the correct {what} in the table have in common that the incorrect ones do not." if table_pointer else ""))
         images: list[Path] = []
         listing = []
         for k, ep in enumerate(episodes, 1):

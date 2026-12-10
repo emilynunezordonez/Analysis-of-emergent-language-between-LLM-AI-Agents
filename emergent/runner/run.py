@@ -233,6 +233,8 @@ def validate(cfg: dict[str, Any]) -> None:
         window = 0
     if not isinstance(window, int) or isinstance(window, bool) or window < 0:
         raise ValueError(f"feedback.recent_table must be a whole number >= 0 (rows; 0 = off), not {window!r}")
+    if fb.get("table_pointer") and not window:
+        raise ValueError("feedback.table_pointer points the agents at the score table; set feedback.recent_table > 0")
     if window and any(c[2] == "none" for c in conditions):
         raise ValueError("feedback.recent_table shows the evaluator's numbers, so it needs a feedback level other than none (e.g. scores_only)")
     ev = cfg["evaluation"]
@@ -282,6 +284,9 @@ def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mod
         "agent_score_every": int(cfg["evaluation"].get("agent_score_every") or 1),
         "token_cost": _token_cost(cfg),
         "recent_table": _table_window(cfg),
+        "table_pointer": bool(cfg["feedback"].get("table_pointer")),
+        "detail_within_limit": bool(cfg["tx"].get("detail_within_limit")),
+        "reason_first": bool(cfg["tx"].get("reason_first")),
         "stop_loops": {"tx": bool(cfg["tx"]["generation"].get("stop_loops", False)), "rx": bool(cfg["rx"]["generation"].get("stop_loops", False))},
     }
 
@@ -492,10 +497,10 @@ def _update_memory(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, f
 
 
 def _update_memory_batch(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, episodes: list[dict[str, Any]], task: Task, rx_sees_ground_truth: bool,
-                         leak_policy: str, seed: int, run_id: str, episode_id: str, cond: str, logs: RunLogs, table_text: str | None = None) -> dict[str, Any]:
+                         leak_policy: str, seed: int, run_id: str, episode_id: str, cond: str, logs: RunLogs, table_text: str | None = None, table_pointer: bool = False) -> dict[str, Any]:
     """One reflection over several buffered episodes (``memory.reflect_every`` > 1); same guard, logging and pruning as ``_update_memory``."""
     plain = [{k: v for k, v in ep.items() if k not in ("item", "reconstruction", "received")} for ep in episodes]
-    result = updater.update_batch(agent, memory, plain, seed=seed, table_text=table_text)
+    result = updater.update_batch(agent, memory, plain, seed=seed, table_text=table_text, table_pointer=table_pointer)
     entry: dict[str, Any] = {"update": result.as_log(), "batch_episode_ids": [ep["episode_id"] for ep in episodes], "leak_terms_found": [], "prune_events": []}
     base = {"run_id": run_id, "condition_id": cond, "episode_id": episode_id, "agent": agent}
     if result.parse_ok and result.sections is not None:
@@ -570,8 +575,9 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
             before[agent] = memories[agent].state()
     show_last = bool(fb_cfg["show_last"]) and last_feedback is not None
     table = table if table is not None else ScoreTable(0)
-    tx_ctx = AgentContext(memories["tx"].render() or None if memories else None, last_feedback.tx_text() if show_last else None, table.tx_text())
-    rx_ctx = AgentContext(memories["rx"].render() or None if memories else None, last_feedback.rx_text() if show_last else None, table.rx_text())
+    pointer = bool(fb_cfg.get("table_pointer"))
+    tx_ctx = AgentContext(memories["tx"].render() or None if memories else None, last_feedback.tx_text() if show_last else None, table.tx_text(), pointer)
+    rx_ctx = AgentContext(memories["rx"].render() or None if memories else None, last_feedback.rx_text() if show_last else None, table.rx_text(), pointer)
     table_rows_at_start = len(table)
 
     # ---- the exchange ----
@@ -687,7 +693,7 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
                 if reflect_now or reflect_buffer is None:
                     entry = _update_memory_batch(agent, memory=memory, updater=updater, episodes=list(buffer), task=task, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]),
                                                  leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs,
-                                                 table_text=table.tx_text() if agent == "tx" else table.rx_text())
+                                                 table_text=table.tx_text() if agent == "tx" else table.rx_text(), table_pointer=bool(fb_cfg.get("table_pointer")))
                     buffer.clear()
                     updated = True
                 else:
@@ -729,6 +735,7 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
             "injected_feedback": tx_ctx.feedback,
             "raw_outputs": tx_out.raw_outputs,
             "output_token_count": tx_out.output_token_count,
+            "reasoning": tx_out.reasoning,
             "message": tx_out.message,
             "token_ids": channel_out.sent_token_ids,
             "tokens": tokenizer.token_strings(channel_out.sent_token_ids),

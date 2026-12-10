@@ -24,6 +24,8 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `10_cost_notes/` | `stage2_cost_notes_qwen.yaml`: as 09 + scores + free notes + outcome images, 4 rounds | 3 × 160 | valid (memory working) |
 | `11_cost_table_notes/` | `stage2_cost_table_notes_qwen.yaml`: as 10 + table of each agent's last 10 episodes with numbers + loop stop | 3 × 160 | valid (memory working) |
 | `12_cost_table/` | `stage2_cost_table_qwen.yaml`: as 11 without notes | 1 × 129 | **partial**: seed 0 only, stopped at episode 129 of 160 |
+| `13_limit5_table/` | `stage2_limit5_table_qwen.yaml`: 5-token limit + "detail within the limit" + table with pointer + notes, 4 rounds | 3 × 160 | planned |
+| `14_limit5_table_reason/` | `stage2_limit5_table_reason_qwen.yaml`: as 13 + private reasoning before the message | 3 × 160 | planned |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;
@@ -276,3 +278,21 @@ These runs used commit `cd4031a` on a Colab T4, on 10 Dec 2026.
 - The table is the first change that improved the score after the cost: shorter messages at the same success, with no runaways.
 - In one seed it produced a stable convention, a fixed "➡️" prefix. It comes from Tx copying the shape of its own recent messages, carries no information, and is not shared with Rx.
 - Nothing shows the agents reasoning about the numbers: the notes never mention them, and the messages do not keep improving over the rounds.
+
+## Next: the 5-token limit with the score table (13, 14)
+
+Under the cost (11) the table shortened the messages, but there was nothing useful to learn: any reasonable description works. Under the 5-token limit, the first words decide success, so a table that shows which 5-token messages worked gives Tx something to learn from. Both runs are run 08 (limit + notes + outcome images) with these changes:
+
+1. **Wording** (`tx.detail_within_limit`). "Describe the photo with as much detail as you can, so that your partner can recreate it" becomes "Describe the photo with as much detail as you can within the limit: only the first 5 tokens of your message reach your partner, who must recreate the photo from them". The two instructions no longer pull in opposite directions. Without a limit, the original wording stays.
+2. **Score table with a pointer** (`feedback.recent_table: 10`, `feedback.table_pointer`).
+   - The table comes last in the prompt, followed by "Before writing, compare the messages in the table that were correct with those that were not". Rx gets the same, for episodes.
+   - When rewriting their notes, each agent is asked: "write what the correct messages (episodes) in the table have in common that the incorrect ones do not".
+   - Tx's table also has a column with what reached the receiver.
+   - The pointer says where to look, not what to conclude.
+3. **Loop stop and 4 rounds.**
+4. **Run 14 only, private reasoning** (`tx.reason_first`).
+   - Tx first writes its reasoning after `THINKING:`, then its message after `MESSAGE:`. Only the message is sent and counted.
+   - The reasoning is logged as `tx.reasoning`, which shows why Tx writes what it writes.
+   - Without a `MESSAGE:` line, Tx is asked once more; after that, its last line is sent.
+
+These are several changes at once. A difference from 08 shows that the combination works, not which change caused it. What 14 shows beyond 13 is the effect of the reasoning step.

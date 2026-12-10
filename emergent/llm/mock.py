@@ -320,6 +320,8 @@ class MockBackend:
             text = max(allowed, key=lambda v: len(bad & set(v.replace("-", " ").split())))
         else:
             raise ValueError(f"unknown mock task {task!r}")
+        if task == "tx_free" and hints.get("reason_first") and not hints.get("retry"):  # the THINKING:/MESSAGE: format of tx.reason_first
+            text = "THINKING: the photo shows " + text.split(".")[0] + ".\nMESSAGE: " + text
         return Generation(text, time.perf_counter() - start, len(self.tokenizer.encode(text)))
 
     def _coach(self, hints: Mapping[str, Any], rng: random.Random) -> str:

@@ -24,7 +24,7 @@ DEFAULTS: dict[str, Any] = {
                 "generate": {"count": 20, "seed": 7, "min_objects": 1, "max_objects": 3, "distinct_positions": True}},
     "backend": {"type": "mock", "model_id": "Qwen/Qwen2.5-VL-3B-Instruct", "device_map": "auto", "torch_dtype": "auto",
                 "quantization": None, "min_pixels": None, "max_pixels": None, "max_total_pixels": None, "mock": {"malformed_rate": 0.0}},
-    "tx": {"modes": ["llm_free"], "extractor": "backend", "inform_budget": True, "max_retries": 2, "generation": {"temperature": 0.7, "top_p": 0.9, "max_new_tokens": 256}},
+    "tx": {"modes": ["llm_free"], "extractor": "backend", "inform_budget": True, "detail_within_limit": False, "reason_first": False, "max_retries": 2, "generation": {"temperature": 0.7, "top_p": 0.9, "max_new_tokens": 256}},
     "channel": {"token_budgets": [None], "noise": {"name": "identity", "params": {}}},
     # mode: llm = Rx reads the message and answers (default); passthrough = stage 2 calibration only: the received message
     # itself is the image prompt (no Rx model), which shows what the generator makes of Tx's words alone
@@ -36,7 +36,9 @@ DEFAULTS: dict[str, Any] = {
     #           (needs memory); no words from the evaluator or the Coach.
     "feedback": {"levels": ["none"], "show_last": True, "rx_sees_ground_truth": False, "tx_sees_reconstruction": False, "outcome_as": "text",
                  # recent_table: N = each agent sees its own last N episodes with the evaluator's numbers (0 = off)
-                 "recent_table": 0},
+                 "recent_table": 0,
+                 # table_pointer: the table comes last in the prompt, with "compare the correct rows with the others" (episodes and reflections)
+                 "table_pointer": False},
     # backend: null = the shared Tx/Rx model; or a backend section, e.g. {type: qwen, model_id: ...}
     "coach": {"backend": None, "max_retries": 2, "sees_ground_truth_label": True, "leak_policy": "redact",
               "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 512}},

@@ -51,6 +51,29 @@ class TxOutput:
     prompt: str | None = None
     prompt_messages: list[dict[str, Any]] = field(default_factory=list)  # the exact chat(s) sent, incl. injected memory
     output_token_count: int | None = None
+    reasoning: str | None = None  # tx.reason_first: Tx's private reasoning before its message (never sent)
+
+
+_DETAIL_LINE = "Describe the photo with as much detail as you can, so that your partner can recreate it."
+_REASON_MARK = "MESSAGE:"
+_REASON_INSTRUCTION = ("First write your private reasoning after the line THINKING: (the receiver never sees it, and it is not part of your message). "
+                       f"Then write the line {_REASON_MARK} followed by your message for the receiver. Only the text after {_REASON_MARK} is sent.")
+
+
+def split_reasoning(text: str) -> tuple[str | None, str | None]:
+    """(reasoning, message) from a reply in the THINKING: / MESSAGE: format; message None when the marker is missing."""
+    upper = text.upper()
+    at = upper.rfind(_REASON_MARK)
+    if at < 0:
+        return None, None
+    reasoning = text[:at].strip()
+    if reasoning.upper().startswith("THINKING:"):
+        reasoning = reasoning[len("THINKING:"):].strip()
+    message = text[at + len(_REASON_MARK):].strip()
+    for left, right in (("<<<", ">>>"), ('"', '"'), ("'", "'")):
+        if len(message) >= len(left) + len(right) and message.startswith(left) and message.endswith(right):
+            message = message[len(left):-len(right)].strip()
+    return reasoning or None, message
 
 
 class TxAgent(Protocol):
@@ -111,11 +134,22 @@ class LLMFreeTx:
     mode = "llm_free"
 
     def __init__(self, backend: LLMBackend, inform_budget: bool = True, system_prompt_path: Path = _FREE_SYSTEM_PROMPT, system_prompt: str | None = None,
-                 token_cost: float | None = None) -> None:
+                 token_cost: float | None = None, detail_within_limit: bool = False, reason_first: bool = False) -> None:
         self.backend = backend
         self.inform_budget = inform_budget
+        self.detail_within_limit = detail_within_limit  # tx.detail_within_limit: the "as much detail" line names the limit (only when there is one)
+        self.reason_first = reason_first  # tx.reason_first: private reasoning first, then the message after MESSAGE:
         self.token_cost = token_cost  # evaluation.token_cost: Tx is told the price of each token (stage-2 soft length pressure)
         self.system_prompt = system_prompt if system_prompt is not None else system_prompt_path.read_text(encoding="utf-8")
+
+    def system_prompt_for(self, token_budget: int | None) -> str:
+        system = self.system_prompt
+        if self.detail_within_limit and token_budget is not None and _DETAIL_LINE in system:
+            system = system.replace(_DETAIL_LINE, f"Describe the photo with as much detail as you can within the limit: only the first {token_budget} tokens "
+                                                  "of your message reach your partner, who must recreate the photo from them.")
+        if self.reason_first:
+            system = system.replace("Reply with the message only: no preamble and no explanation.", "Reply in the format the instructions below ask for.")
+        return system
 
     def build_user_prompt(self, token_budget: int | None, memory: SharedMemory, context: AgentContext | None = None) -> str:
         parts = [*(context.tx_block() if context else []), "Write your message for the receiver."]
@@ -127,15 +161,36 @@ class LLMFreeTx:
         history = memory.tx_view()
         if history:
             parts.append("Recent episodes with the same partner (you may reuse or shorten conventions that worked):\n" + history)
+        if self.reason_first:
+            parts.append(_REASON_INSTRUCTION)
         return "\n\n".join(parts)
 
     def transmit(self, image_path: Path, ground_truth: Any, *, token_budget: int | None, memory: SharedMemory, generation: GenerationConfig, context: AgentContext | None = None) -> TxOutput:
         del ground_truth  # never used: the real model only sees the image
         user_prompt = self.build_user_prompt(token_budget, memory, context)
-        hints: dict[str, Any] = {"token_budget": token_budget if self.inform_budget else None, "history_len": memory.total_added if memory.enabled else 0, "context_text": context.text() if context else ""}
-        chat = [ChatMessage("system", self.system_prompt), ChatMessage("user", user_prompt, (image_path,))]
+        hints: dict[str, Any] = {"token_budget": token_budget if self.inform_budget else None, "history_len": memory.total_added if memory.enabled else 0, "context_text": context.text() if context else "",
+                                 "reason_first": self.reason_first}
+        chat = [ChatMessage("system", self.system_prompt_for(token_budget)), ChatMessage("user", user_prompt, (image_path,))]
         result = self.backend.generate(chat, generation, task="tx_free", hints=hints)
-        return TxOutput(self.mode, result.text.strip(), [result.text], result.latency_seconds, None, [], user_prompt, _chat_log(chat), result.output_token_count)
+        if not self.reason_first:
+            return TxOutput(self.mode, result.text.strip(), [result.text], result.latency_seconds, None, [], user_prompt, _chat_log(chat), result.output_token_count)
+        raws, errors, seconds, tokens = [result.text], [], result.latency_seconds, result.output_token_count or 0
+        reasoning, message = split_reasoning(result.text)
+        if message is None:  # one retry with a reminder of the format, then the last line of the reply
+            errors.append(f"no {_REASON_MARK} line in the reply; asked again")
+            retry = [*chat, ChatMessage("assistant", result.text), ChatMessage("user", f"Write your message for the receiver now, on one line starting with {_REASON_MARK}")]
+            again = self.backend.generate(retry, generation, task="tx_free", hints={**hints, "retry": True})
+            raws.append(again.text)
+            seconds += again.latency_seconds
+            tokens += again.output_token_count or 0
+            reasoning_2, message = split_reasoning(again.text)
+            reasoning = reasoning or reasoning_2
+            if message is None:
+                lines = [line.strip() for line in again.text.splitlines() if line.strip()]
+                message = lines[-1] if lines else ""
+                errors.append(f"no {_REASON_MARK} line after the retry; sent the last line of the reply")
+            chat = retry
+        return TxOutput(self.mode, message, raws, seconds, None, errors, user_prompt, _chat_log(chat), tokens, reasoning)
 
 
 def _chat_log(messages: list[ChatMessage]) -> list[dict[str, Any]]:
@@ -145,5 +200,6 @@ def _chat_log(messages: list[ChatMessage]) -> list[dict[str, Any]]:
 def build_tx(mode: str, backend: LLMBackend, cfg: dict[str, Any], system_prompt: str | None = None, token_cost: float | None = None) -> TxAgent:
     """Create the Tx agent for one mode from the ``tx`` config section. ``system_prompt`` comes from the task plugin."""
     if mode == "llm_free":
-        return LLMFreeTx(backend, inform_budget=bool(cfg.get("inform_budget", True)), system_prompt=system_prompt, token_cost=token_cost)
+        return LLMFreeTx(backend, inform_budget=bool(cfg.get("inform_budget", True)), system_prompt=system_prompt, token_cost=token_cost,
+                         detail_within_limit=bool(cfg.get("detail_within_limit", False)), reason_first=bool(cfg.get("reason_first", False)))
     return TemplateTx(mode, backend, extractor=cfg.get("extractor", "backend"), max_retries=int(cfg.get("max_retries", 2)))

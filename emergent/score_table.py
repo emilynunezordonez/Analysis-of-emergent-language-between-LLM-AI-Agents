@@ -55,10 +55,12 @@ class ScoreTable:
         if not self.enabled or not self._rows:
             return None
         cost = any(r["reward"] is not None for r in self._rows)
-        head = "| episode | your message | tokens | correct | rank | similarity |" + (" score |" if cost else "")
+        cut = any(r["received"] != r["sent"] for r in self._rows)  # a token limit cut some messages: show what arrived too
+        head = "| episode | your message |" + (" what reached the receiver |" if cut else "") + " tokens | correct | rank | similarity |" + (" score |" if cost else "")
         lines = [head, "|" + "---|" * (head.count("|") - 1)]
         for r in self._rows:
-            line = f"| {r['episode']} | {_cell(r['sent'])} | {'–' if r['tokens'] is None else r['tokens']} | {'yes' if r['success'] else 'no'} | {self._rank(r)} | {self._sim(r)} |"
+            arrived = f" {_cell(r['received'])} |" if cut else ""
+            line = f"| {r['episode']} | {_cell(r['sent'])} |{arrived} {'–' if r['tokens'] is None else r['tokens']} | {'yes' if r['success'] else 'no'} | {self._rank(r)} | {self._sim(r)} |"
             if cost:
                 line += f" {'–' if r['reward'] is None else format(r['reward'], 'g')} |"
             lines.append(line)

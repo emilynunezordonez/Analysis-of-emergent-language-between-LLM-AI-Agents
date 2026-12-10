@@ -390,3 +390,13 @@ Details in `results/stage2/README.md`.
 - **In seed 1, Tx began every message with "➡️" from episode 42 to the end** (118 of 118). It is a stable but empty convention, carried only through the table (Tx copies the shape of its own recent messages). The notes never mention it.
 - **In round 4 of seeds 0 and 2, a leading emoji often names the subject** (🏠, 🐱, 🌼), without a stable mapping.
 - **12 (table, no notes) is partial:** seed 0, 129 of 160 episodes. Success 0.69, median 34 tokens, no emoji. It suggests the table alone does what 11 does. Re-running 12 would restart seed 0 from scratch.
+
+## Stage 2, 5-token limit + score table (set up 2026-12-10)
+
+Agreed with Emily: run 08's setup plus four changes.
+- **Wording:** "as much detail as you can within the limit" (`tx.detail_within_limit`).
+- **Table with a pointer:** a neutral sentence pointing at the table, which comes last in the prompt, also during reflection (`feedback.table_pointer`).
+- **Loop stop.**
+- **4 rounds,** with the notes kept.
+
+Run 14 adds private reasoning (`tx.reason_first`). 13 and 14 are meant to run in parallel on two Colab accounts. Several changes at once: a gain over 08 shows that the combination works, not which part. The professor should still confirm the wording change.
