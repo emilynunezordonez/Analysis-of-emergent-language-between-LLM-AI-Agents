@@ -52,9 +52,11 @@ from emergent.channel import Channel
 from emergent.evaluation import LLMJudge
 from emergent.evaluation.agent_scores import ROLES as SCORE_ROLES, AgentScorer
 from emergent.feedback import FEEDBACK_LEVELS, Coach, EpisodeFeedback, MemoryUpdater, guard_leaks, score_summary, scores_text
+from emergent.llm.base import repeating_tail
 from emergent.llm import GenerationConfig, LLMBackend, backend_info, build_backend
 from emergent.memory import EpisodeRecap, SharedMemory
 from emergent.rx import RxAgent
+from emergent.score_table import ScoreTable
 from emergent.tasks import Item, Task, build_task
 from emergent.tx import TX_MODES, build_tx
 
@@ -73,7 +75,7 @@ CSV_FIELDS = [
     # stage 2 (photos): similarity of the primary embedder, what the image generator read, and the agents' and judge's 0-10 scores
     "similarity", "similarity_rank", "similarity_floor", "category_accuracy", "rx_output_token_count", "prompt_tokens", "prompt_truncated", "imagegen_seconds",
     "clip_similarity", "clip_rank", "clip_category_match", "dinov2_similarity", "dinov2_rank", "dinov2_category_match", "colour_similarity", "colour_rank", "colour_category_match",
-    "tx_self_score", "rx_self_score", "judge_score", "agent_score_seconds", "message_tokens", "reward",
+    "tx_self_score", "rx_self_score", "judge_score", "agent_score_seconds", "message_tokens", "reward", "tx_loop",
 ]
 
 
@@ -94,12 +96,18 @@ def seed_everything(seed: int) -> None:
 
 
 def condition_id(mode: str, budget: int | None, history: bool, feedback_level: str = "none", memory_mode: str = "none", outcome: str | None = None,
-                 reflect_every: int = 1, notes_format: str = "sections", rx_mode: str = "llm", token_cost: float | None = None) -> str:
+                 reflect_every: int = 1, notes_format: str = "sections", rx_mode: str = "llm", token_cost: float | None = None,
+                 table: int = 0) -> str:
     cid = f"{mode}__budget-{'inf' if budget is None else budget}__fb-{feedback_level}__mem-{memory_mode}"
     return (cid + ("__hist-on" if history else "") + (f"__outcome-{outcome}" if outcome else "")
             + (f"__reflect-{reflect_every}" if reflect_every > 1 and memory_mode != "none" else "")
             + (f"__notes-{notes_format}" if notes_format != "sections" and memory_mode != "none" else "")
-            + (f"__rx-{rx_mode}" if rx_mode != "llm" else "") + (f"__cost-{token_cost:g}" if token_cost else ""))
+            + (f"__rx-{rx_mode}" if rx_mode != "llm" else "") + (f"__cost-{token_cost:g}" if token_cost else "") + (f"__table-{table}" if table else ""))
+
+
+def _table_window(cfg: dict[str, Any]) -> int:
+    """``feedback.recent_table``: how many of its own recent episodes each agent sees with their numbers (0 = off)."""
+    return int(cfg["feedback"].get("recent_table") or 0)
 
 
 def _token_cost(cfg: dict[str, Any]) -> float | None:
@@ -148,7 +156,8 @@ def _versions() -> dict[str, str]:
 
 
 def _generation(section: dict[str, Any], seed: int) -> GenerationConfig:
-    return GenerationConfig(float(section.get("temperature", 0.0)), float(section.get("top_p", 1.0)), int(section.get("max_new_tokens", 256)), seed)
+    return GenerationConfig(float(section.get("temperature", 0.0)), float(section.get("top_p", 1.0)), int(section.get("max_new_tokens", 256)), seed,
+                            bool(section.get("stop_loops", False)))
 
 
 def _relative(path: Path | None) -> str | None:
@@ -219,6 +228,13 @@ def validate(cfg: dict[str, Any]) -> None:
             warnings.warn("feedback.outcome_as=image shows outcome images only while the notes are rewritten; conditions without memory get no outcome", stacklevel=2)
     if cfg["dataset"].get("name", "shapes") != "shapes" and any(m != "llm_free" for m in cfg["tx"]["modes"]):
         raise ValueError("the template Tx modes (natural_language, json, vector) only exist for the shapes dataset")
+    window = fb.get("recent_table", 0)
+    if window is None:
+        window = 0
+    if not isinstance(window, int) or isinstance(window, bool) or window < 0:
+        raise ValueError(f"feedback.recent_table must be a whole number >= 0 (rows; 0 = off), not {window!r}")
+    if window and any(c[2] == "none" for c in conditions):
+        raise ValueError("feedback.recent_table shows the evaluator's numbers, so it needs a feedback level other than none (e.g. scores_only)")
     ev = cfg["evaluation"]
     cost = ev.get("token_cost")
     if cost is not None and (isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0):
@@ -265,6 +281,8 @@ def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mod
         "agent_scores": list(cfg["evaluation"].get("agent_scores") or []),
         "agent_score_every": int(cfg["evaluation"].get("agent_score_every") or 1),
         "token_cost": _token_cost(cfg),
+        "recent_table": _table_window(cfg),
+        "stop_loops": {"tx": bool(cfg["tx"]["generation"].get("stop_loops", False)), "rx": bool(cfg["rx"]["generation"].get("stop_loops", False))},
     }
 
 
@@ -350,7 +368,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
         "task_setup": task.describe_setup() if hasattr(task, "describe_setup") else None,
         "dataset": {"data_dir": _relative(Path(cfg["dataset"]["data_dir"])), "n_items": len(dataset), "item_ids": [i.item_id for i in dataset]},
         "conditions": [condition_id(m, b, bool(h), lv, mm, outcome_tag(cfg, mm), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections"),
-                                    cfg["rx"].get("mode", "llm"), _token_cost(cfg)) for m, b, lv, mm, h in conditions],
+                                    cfg["rx"].get("mode", "llm"), _token_cost(cfg), _table_window(cfg)) for m, b, lv, mm, h in conditions],
         "git_commit": _git_commit(),
         "python": sys.version,
         "platform": platform.platform(),
@@ -371,7 +389,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
     try:
         for mode, budget, level, memory_mode, history_on in conditions:
             cond = condition_id(mode, budget, bool(history_on), level, memory_mode, outcome_tag(cfg, memory_mode), int(cfg["memory"].get("reflect_every", 1)), cfg["memory"].get("format", "sections"),
-                                cfg["rx"].get("mode", "llm"), _token_cost(cfg))
+                                cfg["rx"].get("mode", "llm"), _token_cost(cfg), _table_window(cfg))
             tx = build_tx(mode, backend, cfg["tx"], task.tx_system_prompt(), _token_cost(cfg))
             rx = RxAgent(backend, int(cfg["rx"]["max_retries"]), int(cfg["rx"]["max_objects"]), task=task, mode=cfg["rx"].get("mode", "llm"))
             channel = Channel(backend.tokenizer, budget, cfg["channel"]["noise"]["name"], cfg["channel"]["noise"].get("params"))
@@ -389,6 +407,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                 seed = int(seed)
                 seed_everything(seed)
                 history = SharedMemory(bool(history_on), int(cfg["history"]["window"]), cfg["history"]["tx_feedback"], cfg["history"]["rx_feedback"])
+                table = ScoreTable(_table_window(cfg), len(dataset) if cfg["dataset"].get("name") == "photos" else None)
                 game_dir = out_dir / "memory" / cond / f"seed{seed}"
                 live_dir = memory_location(cfg, out_dir, cond, seed, memory_mode)
                 if memory_mode != "none":
@@ -416,7 +435,7 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                         image_dir = out_dir / "images" / cond / f"seed{seed}" if (save_images < 0 or episode_index < save_images) else None
                         record, last_feedback = run_episode(
                             run_id=run_id, cond=cond, mode=mode, budget=budget, level=level, memory_mode=memory_mode, seed=seed, round_index=round_index, episode_index=episode_index,
-                            item=item, task=task, tx=tx, rx=rx, channel=channel, history=history, coach=coach, updater=updater, last_feedback=last_feedback, judge=judge, scorers=scorers,
+                            item=item, task=task, tx=tx, rx=rx, channel=channel, history=history, table=table, coach=coach, updater=updater, last_feedback=last_feedback, judge=judge, scorers=scorers,
                             cfg=cfg, info=info, summary=summary, image_dir=image_dir, tmp_dir=tmp_dir, live_dir=live_dir, snapshot_dir=game_dir / "snapshots", logs=logs, tokenizer=backend.tokenizer,
                             reflect_buffer=reflect_buffer, reflect_now=(episode_index + 1) % reflect_every == 0 or episode_index == per_game - 1,
                         )
@@ -473,10 +492,10 @@ def _update_memory(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, f
 
 
 def _update_memory_batch(agent: str, *, memory: AgentMemory, updater: MemoryUpdater, episodes: list[dict[str, Any]], task: Task, rx_sees_ground_truth: bool,
-                         leak_policy: str, seed: int, run_id: str, episode_id: str, cond: str, logs: RunLogs) -> dict[str, Any]:
+                         leak_policy: str, seed: int, run_id: str, episode_id: str, cond: str, logs: RunLogs, table_text: str | None = None) -> dict[str, Any]:
     """One reflection over several buffered episodes (``memory.reflect_every`` > 1); same guard, logging and pruning as ``_update_memory``."""
     plain = [{k: v for k, v in ep.items() if k not in ("item", "reconstruction", "received")} for ep in episodes]
-    result = updater.update_batch(agent, memory, plain, seed=seed)
+    result = updater.update_batch(agent, memory, plain, seed=seed, table_text=table_text)
     entry: dict[str, Any] = {"update": result.as_log(), "batch_episode_ids": [ep["episode_id"] for ep in episodes], "leak_terms_found": [], "prune_events": []}
     base = {"run_id": run_id, "condition_id": cond, "episode_id": episode_id, "agent": agent}
     if result.parse_ok and result.sections is not None:
@@ -529,6 +548,7 @@ def prune(memory: AgentMemory, updater: MemoryUpdater, agent: str, seed: int, ba
 
 def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level: str, memory_mode: str, seed: int, round_index: int, episode_index: int,
                 item: Item, task: Task, tx: Any, rx: RxAgent, channel: Channel, history: SharedMemory, coach: Coach | None, updater: MemoryUpdater | None,
+                table: ScoreTable | None = None,
                 last_feedback: EpisodeFeedback | None, judge: LLMJudge | None, cfg: dict[str, Any], info: dict[str, Any], summary: dict[str, Any],
                 image_dir: Path | None, tmp_dir: Path, live_dir: Path, snapshot_dir: Path, logs: RunLogs, tokenizer: Any,
                 reflect_buffer: dict[str, list[dict[str, Any]]] | None = None, reflect_now: bool = True,
@@ -549,8 +569,10 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
             memories[agent] = AgentMemory.load(agent, live_dir / f"{agent}.json", tokenizer, int(mem_cfg["max_tokens"]), mem_cfg.get("format", "sections"))
             before[agent] = memories[agent].state()
     show_last = bool(fb_cfg["show_last"]) and last_feedback is not None
-    tx_ctx = AgentContext(memories["tx"].render() or None if memories else None, last_feedback.tx_text() if show_last else None)
-    rx_ctx = AgentContext(memories["rx"].render() or None if memories else None, last_feedback.rx_text() if show_last else None)
+    table = table if table is not None else ScoreTable(0)
+    tx_ctx = AgentContext(memories["tx"].render() or None if memories else None, last_feedback.tx_text() if show_last else None, table.tx_text())
+    rx_ctx = AgentContext(memories["rx"].render() or None if memories else None, last_feedback.rx_text() if show_last else None, table.rx_text())
+    table_rows_at_start = len(table)
 
     # ---- the exchange ----
     history_size = len(history)
@@ -572,6 +594,7 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
     if cost:  # soft length pressure: success is unchanged; the score shown to the agents subtracts the price of Tx's tokens
         metrics["message_tokens"] = len(channel_out.sent_token_ids)
         metrics["reward"] = round((1.0 if metrics["success"] else 0.0) - cost * metrics["message_tokens"], 4)
+    metrics["tx_loop"] = repeating_tail(channel_out.sent_token_ids) is not None  # Tx's message ends in a repeated unit (a runaway generation)
     evaluator_tags = task.error_tags(item, reconstruction, metrics, rx_out.valid)
     source_path = recon_path = None
     if image_dir is not None:
@@ -593,6 +616,8 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
                                           hints={"similarity": metrics.get("similarity"), "rank": metrics.get("similarity_rank")})
     agent_score_seconds = time.perf_counter() - score_start
     history.add(EpisodeRecap(episode_index, tx_out.message, channel_out.received, reconstruction, item.target, metrics["task_score"]))
+    table.add(episode_index=episode_index, sent=tx_out.message, received=channel_out.received, reconstruction=reconstruction if isinstance(reconstruction, str) else task.describe_reconstruction(reconstruction),
+              tokens=len(channel_out.sent_token_ids), metrics=metrics)
 
     # ---- feedback ----
     feedback = EpisodeFeedback(episode_id, level, score_summary(metrics))
@@ -661,7 +686,8 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
                 })
                 if reflect_now or reflect_buffer is None:
                     entry = _update_memory_batch(agent, memory=memory, updater=updater, episodes=list(buffer), task=task, rx_sees_ground_truth=bool(fb_cfg["rx_sees_ground_truth"]),
-                                                 leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs)
+                                                 leak_policy=cfg["coach"]["leak_policy"], seed=episode_seed + (4 if agent == "tx" else 5), run_id=run_id, episode_id=episode_id, cond=cond, logs=logs,
+                                                 table_text=table.tx_text() if agent == "tx" else table.rx_text())
                     buffer.clear()
                     updated = True
                 else:
@@ -752,7 +778,7 @@ def run_episode(*, run_id: str, cond: str, mode: str, budget: int | None, level:
         "coach": coach_result.as_log() if coach_result else None,
         "judge": judge_result,
         "agent_scores": agent_scores,
-        "memory": {**memory_log, "history": {**history.config(), "size_at_start": history_size}},
+        "memory": {**memory_log, "history": {**history.config(), "size_at_start": history_size}, "recent_table": {**table.config(), "rows_at_start": table_rows_at_start}},
         "latency": {"tx_seconds": tx_out.latency_seconds, "rx_seconds": rx_out.latency_seconds, "exchange_wall_seconds": exchange_seconds,
                     "coach_seconds": coach_result.latency_seconds if coach_result else 0.0, "memory_update_wall_seconds": memory_seconds,
                     "agent_score_seconds": agent_score_seconds, "episode_wall_seconds": total_seconds},
@@ -785,7 +811,7 @@ def flatten(record: dict[str, Any]) -> dict[str, Any]:
     }
     for key in ("shape", "colour", "position", "size"):
         row[f"{key}_accuracy"] = m.get(f"{key}_accuracy")
-    for key in ("similarity", "similarity_rank", "similarity_floor", "category_accuracy", "prompt_tokens", "prompt_truncated", "imagegen_seconds", "message_tokens", "reward",
+    for key in ("similarity", "similarity_rank", "similarity_floor", "category_accuracy", "prompt_tokens", "prompt_truncated", "imagegen_seconds", "message_tokens", "reward", "tx_loop",
                 *(f"{e}_{k}" for e in ("clip", "dinov2", "colour") for k in ("similarity", "rank", "category_match"))):
         row[key] = m.get(key)
     scores = record.get("agent_scores") or {}

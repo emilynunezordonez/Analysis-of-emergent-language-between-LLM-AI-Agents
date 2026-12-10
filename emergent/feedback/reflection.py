@@ -197,7 +197,8 @@ class MemoryUpdater:
         hints = {"current": memory.plain(), "tags": tags, "success": success, "episode_label": memory.version + 1}
         return self._run("update", agent, "\n\n".join(parts), images, hints, seed)
 
-    def update_batch(self, agent: str, memory: AgentMemory, episodes: Sequence[dict[str, Any]], *, seed: int | None = None) -> UpdateResult:
+    def update_batch(self, agent: str, memory: AgentMemory, episodes: Sequence[dict[str, Any]], *, seed: int | None = None,
+                     table_text: str | None = None) -> UpdateResult:
         """Rewrite the notes once after several episodes (``memory.reflect_every`` > 1).
 
         Each entry of ``episodes``: ``episode_text``, ``feedback_text``, ``coach_view``, ``tags``, ``success`` and
@@ -212,6 +213,8 @@ class MemoryUpdater:
         who = "What happened" if self.updater == "coach" else "What you did"
         parts = [self._notebook(memory),
                  f"{who} in the last {n} episodes (each one showed a DIFFERENT image):\n\n" + "\n\n".join(blocks)]
+        if table_text:
+            parts.append("Your recent episodes and the evaluator's numbers, including the ones above:\n" + table_text)
         images: list[Path] = []
         listing = []
         for k, ep in enumerate(episodes, 1):

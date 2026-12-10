@@ -371,3 +371,13 @@ Possible next steps, not decided:
 - Show each agent a table of its own recent messages with their numbers. That is still numbers only, but it lets the model compare what worked.
 - Use `repetition_penalty` or a lower Tx `max_new_tokens` to stop the runaway loops. That is a generation setting, not a constraint on the language.
 - Ask the professor whether a stronger model is in scope.
+
+## Stage 2, score table + loop stop (set up 2026-12-10)
+
+Following the token-cost results, two changes were made:
+- **`feedback.recent_table: 10`:** each agent sees its own last 10 episodes with the evaluator's numbers, in every episode and in every reflection. It is numbers only, so the language is still not dictated.
+- **`stop_loops: true`:** generation stops once the output repeats a short unit back to back. This is a generation setting, checked to never trigger on the 600 messages without the cost.
+
+The runs are `11_cost_table_notes` (run 10 + table, 4 rounds) and `12_cost_table` (table, no notes, 4 rounds). The cost stays at 0.01.
+
+Not changed: the memory (rewrite every 5 episodes) and the instruction "as much detail as possible" (still pending with the professor).

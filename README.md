@@ -330,6 +330,22 @@ python -m emergent.runner.seeds --config configs/stage2_cost_control_qwen.yaml -
 python -m emergent.runner.seeds --config configs/stage2_cost_notes_qwen.yaml --seeds 0 1 2 --out-root results/stage2/10_cost_notes --name stage2_cost_notes
 ```
 
+Token cost + score table (next): the same cost, plus two changes:
+- each agent sees a table of its own last 10 episodes with the evaluator's numbers (`feedback.recent_table: 10`), in every episode and in every reflection;
+- generation stops once the output loops (`stop_loops: true`; the runaway emoji messages of 09–10).
+
+There are two conditions:
+- **11:** run 10 plus the table, 4 rounds;
+- **12:** the table without notes, 4 rounds.
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_cost_table_notes_qwen.yaml --seeds 0 1 2 --out-root results/stage2/11_cost_table_notes --name stage2_cost_table_notes
+```
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_cost_table_qwen.yaml --seeds 0 1 2 --out-root results/stage2/12_cost_table --name stage2_cost_table
+```
+
 On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage2_colab.ipynb).
 
 ### The photo dataset

@@ -348,3 +348,91 @@ def test_stage2_cost_configs_load():
         validate(cfg)
         assert cfg["channel"]["token_budgets"] == [None] and cfg["evaluation"]["token_cost"] == 0.01
         assert cfg["experiment"]["rounds"] == rounds and cfg["evaluation"]["agent_score_every"] == 4
+
+
+def test_repeating_tail_finds_loops_but_not_prose():
+    from emergent.llm.base import repeating_tail
+
+    assert repeating_tail([7] * 16) == 1 and repeating_tail([7] * 15) is None
+    assert repeating_tail([1, 2, 3] + [4, 5] * 8) == 2
+    assert repeating_tail(list(range(10)) * 3) == 10 and repeating_tail(list(range(10)) * 2) is None
+    prose = [101, 7, 33, 9, 7, 52, 33, 7, 9, 101, 18, 7, 33, 64, 9, 7, 2, 33, 7, 9]  # common words recur, but not back to back
+    assert repeating_tail(prose) is None
+
+
+def test_loop_stopper_stops_only_on_a_loop_in_the_new_tokens(monkeypatch):
+    import sys
+    import types
+
+    from emergent.llm.base import GenerationConfig
+
+    class Criteria:
+        pass
+
+    fake_transformers = types.SimpleNamespace(StoppingCriteria=Criteria, StoppingCriteriaList=list)
+    monkeypatch.setitem(sys.modules, "transformers", fake_transformers)
+
+    class Row(list):
+        def __getitem__(self, key):
+            out = list.__getitem__(self, key)
+            return Row(out) if isinstance(key, slice) else out
+
+        def tolist(self):
+            return list(self)
+
+    class Ids(list):
+        device = "cpu"
+
+    torch = types.SimpleNamespace(bool="bool", tensor=lambda values, dtype, device: list(values))
+    backend = _bare_qwen(_torch=torch)
+    (stopper,) = backend._loop_stopper(prompt_length=20)
+    looping = Row([5] * 20 + [9, 8] + [3] * 16)  # the prompt repeats too, but only the new tokens count
+    fine = Row([5] * 20 + list(range(30)))
+    assert stopper(Ids([looping, fine]), None) == [True, False]
+    assert stopper(Ids([Row([5] * 36)]), None) == [True] and stopper(Ids([Row([5] * 30)]), None) == [False]
+    assert GenerationConfig(stop_loops=True).as_dict()["stop_loops"] is True
+
+
+def test_score_table_rows_text_and_reflection(tmp_path):
+    from emergent.score_table import ScoreTable
+
+    table = ScoreTable(2, 40)
+    assert table.tx_text() is None and ScoreTable(0).tx_text() is None
+    for i, (msg, ok) in enumerate((("red | car", True), ("x" * 300, False), ("blue bike", False))):
+        table.add(episode_index=i, sent=msg, received=msg, reconstruction="a " + msg, tokens=3 + i,
+                  metrics={"success": ok, "similarity_rank": 1 if ok else 7, "similarity": 0.5, "reward": (1 if ok else 0) - 0.01 * (3 + i)})
+    tx = table.tx_text()
+    assert len(table) == 2 and "| 1 |" not in tx and "| 3 | blue bike | 5 | no | 7 of 40 | 0.50 | -0.05 |" in tx
+    assert "…[+140 characters]" in tx and "score:" in tx
+    assert "| 3 | blue bike | a blue bike | no | 7 of 40 | 0.50 |" in table.rx_text() and "score" not in table.rx_text()
+    no_cost = ScoreTable(1, 40)
+    no_cost.add(episode_index=0, sent="m", received="m", reconstruction="m", tokens=1, metrics={"success": True, "similarity_rank": 1, "similarity": 0.9})
+    assert "score" not in no_cost.tx_text()
+
+    cfg = _photo_cfg(tmp_path, "feedback.levels=[scores_only]", "feedback.recent_table=3", "memory.modes=[per_run]", "memory.reflect_every=5", "memory.format=free",
+                     "evaluation.token_cost=0.01", "tx.generation.stop_loops=true")
+    run = run_experiment(cfg, MockBackend())
+    episodes = [json.loads(line) for line in (run / "episodes.jsonl").open()]
+    assert "Your recent messages" not in episodes[0]["tx"]["prompt"]
+    assert "Your recent messages" in episodes[4]["tx"]["prompt"] and "Your recent episodes" in episodes[4]["rx"]["prompt"]
+    assert [e["memory"]["recent_table"]["rows_at_start"] for e in episodes[:5]] == [0, 1, 2, 3, 3]
+    assert episodes[0]["condition_id"].endswith("__cost-0.01__table-3") and episodes[0]["config"]["stop_loops"] == {"tx": True, "rx": False}
+    reflection = episodes[4]["memory"]["tx"]["update"]["prompt_messages"][1]["content"]
+    assert "Your recent episodes and the evaluator's numbers" in reflection
+    assert all(e["metrics"]["tx_loop"] is False for e in episodes)
+    assert _read(run / "episodes.csv")[0]["tx_loop"] == "False"
+
+
+def test_recent_table_validation():
+    with pytest.raises(ValueError, match="recent_table"):
+        validate(load_config(None, ["dataset.name=photos", "feedback.levels=[scores_only]", "feedback.recent_table=-1"]))
+    with pytest.raises(ValueError, match="feedback level other than none"):
+        validate(load_config(None, ["dataset.name=photos", "feedback.levels=[none]", "feedback.recent_table=5"]))
+
+
+def test_stage2_cost_table_configs_load():
+    for name, memory in (("table_notes", "per_run"), ("table", "none")):
+        cfg = load_config(Path(f"configs/stage2_cost_{name}_qwen.yaml"), [])
+        validate(cfg)
+        assert cfg["feedback"]["recent_table"] == 10 and cfg["tx"]["generation"]["stop_loops"] and cfg["rx"]["generation"]["stop_loops"]
+        assert cfg["experiment"]["rounds"] == 4 and cfg["experiment"]["conditions"][0]["memory_mode"] == memory and cfg["evaluation"]["token_cost"] == 0.01

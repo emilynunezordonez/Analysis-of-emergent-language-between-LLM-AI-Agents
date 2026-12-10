@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 from typing import Any, Mapping, Sequence
 
-from .base import ChatMessage, Generation, GenerationConfig
+from .base import ChatMessage, Generation, GenerationConfig, repeating_tail
 
 
 class HFTokenizer:
@@ -127,6 +127,19 @@ class QwenBackend:
                 print(f"warning: CUDA out of memory; retrying with images at {scales[i + 1]:.0%} of their pixels", flush=True)
         raise RuntimeError("unreachable")
 
+    def _loop_stopper(self, prompt_length: int) -> Any:
+        """Stops generation once the new tokens end in a loop (``repeating_tail``); the loop so far stays in the output."""
+        from transformers import StoppingCriteria, StoppingCriteriaList
+
+        torch = self._torch
+
+        class _StopLoops(StoppingCriteria):
+            def __call__(self, input_ids: Any, scores: Any, **kwargs: Any) -> Any:
+                done = [repeating_tail(row[prompt_length:].tolist()) is not None for row in input_ids]
+                return torch.tensor(done, dtype=torch.bool, device=input_ids.device)
+
+        return StoppingCriteriaList([_StopLoops()])
+
     def _generate(self, messages: Sequence[ChatMessage], config: GenerationConfig, scale: float) -> Generation:
         chat = self._to_chat(messages, scale)
         text = self._processor.apply_chat_template(chat, tokenize=False, add_generation_prompt=True)
@@ -137,6 +150,8 @@ class QwenBackend:
             kwargs.update(temperature=config.temperature, top_p=config.top_p)
         if config.seed is not None:
             self._torch.manual_seed(config.seed)
+        if config.stop_loops:
+            kwargs["stopping_criteria"] = self._loop_stopper(inputs.input_ids.shape[1])
         start = time.perf_counter()
         with self._torch.inference_mode():
             output = self._model.generate(**inputs, **kwargs)

@@ -22,6 +22,8 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `08_limit5_notes/` | `stage2_limit5_notes_qwen.yaml`: 5-token limit + scores + free notes + outcome images | 3 × 80 | valid (memory working) |
 | `09_cost_control/` | `stage2_cost_control_qwen.yaml`: no limit, 0.01 points per token, no feedback, no notes | 3 × 40 | valid |
 | `10_cost_notes/` | `stage2_cost_notes_qwen.yaml`: as 09 + scores + free notes + outcome images, 4 rounds | 3 × 160 | valid (memory working) |
+| `11_cost_table_notes/` | `stage2_cost_table_notes_qwen.yaml`: as 10 + table of each agent's last 10 episodes with numbers + loop stop | 3 × 160 | planned |
+| `12_cost_table/` | `stage2_cost_table_qwen.yaml`: as 11 without notes | 3 × 160 | planned |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;
@@ -198,3 +200,19 @@ These runs used commit `62e7e2f` on a Colab T4, on 9–10 Dec 2026. The channel 
 6. **Run time:** 14 s per episode in 09 and 19 s in 10, so about 9 min and 50 min per seed, faster than the 40 min / 3–3.5 h estimated.
 
 **In short:** a soft cost makes the 7B model try non-English codes (emoji, Chinese), the first behaviour in this project that was not present without pressure. But the codes are not shared with Rx, do not save tokens and are not refined: over 160 episodes per seed, neither the messages nor the notes respond to the numbers. As with the 5-token limit, the model does not use scalar feedback to change how it communicates.
+
+## Next: the score table and the loop stop (11, 12)
+
+In 09–10 the agents saw only the numbers of the previous episode, plus their own notes. The notes never mentioned the cost. The next runs add two things:
+
+1. **A score table** (`feedback.recent_table: 10`, code in `emergent/score_table.py`).
+   - In every episode, each agent sees its own last 10 episodes with the evaluator's numbers. Tx sees: message, tokens, correct, rank among the 40 photos, similarity, and score after the cost. Rx sees: message received, its prompt, correct, rank, similarity.
+   - The same table is shown when the notes are rewritten.
+   - It holds only the agents' own texts and numbers, with no words from the evaluator. Texts longer than 160 characters are cut in the table, with the number of characters left out.
+   - The point is to let the model compare what worked with what did not, instead of judging one episode at a time.
+2. **A loop stop** (`stop_loops: true` for Tx and Rx; `repeating_tail` in `emergent/llm/base.py`).
+   - Generation stops once the new tokens end in a unit of 1–32 tokens repeated back to back, covering at least 16 tokens and 3 copies.
+   - Checked on the logged messages: it never triggers on the 600 messages of 02, 07 and 08. It catches all 20 runaways of 09–10, most within 16–60 tokens.
+   - The loop up to that point stays in the message, so it is still counted and logged. Each episode now records `tx_loop` (the message ends in a loop).
+
+Conditions: **11** is run 10 plus the table, 4 rounds. **12** is the table without notes, 4 rounds. What 11 shows beyond 12 is what the notes add.
