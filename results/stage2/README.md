@@ -20,6 +20,8 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `04_outcome_images/` | `stage2_outcome_qwen.yaml`: as 03 + outcome images during reflection | 3 × 80 | **memory not working, see below** |
 | `07_limit5_control/` | `stage2_limit5_control_qwen.yaml`: 5-token limit, no feedback, no notes | 3 × 40 | valid |
 | `08_limit5_notes/` | `stage2_limit5_notes_qwen.yaml`: 5-token limit + scores + free notes + outcome images | 3 × 80 | valid (memory working) |
+| `09_cost_control/` | `stage2_cost_control_qwen.yaml`: no limit, 0.01 points per token, no feedback, no notes | 3 × 40 | planned |
+| `10_cost_notes/` | `stage2_cost_notes_qwen.yaml`: as 09 + scores + free notes + outcome images, 4 rounds | 3 × 160 | planned |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;

@@ -317,3 +317,34 @@ def test_stage2_limit5_configs_load():
         cfg = load_config(Path(f"configs/stage2_limit5_{name}_qwen.yaml"), [])
         validate(cfg)
         assert cfg["channel"]["token_budgets"] == [5] and cfg["evaluation"]["agent_score_every"] == 4 and cfg["tx"]["inform_budget"]
+
+
+def test_token_cost_reward_prompt_and_logs(tmp_path):
+    cfg = _photo_cfg(tmp_path, "evaluation.token_cost=0.01")
+    run = run_experiment(cfg, MockBackend())
+    episodes = [json.loads(line) for line in (run / "episodes.jsonl").open()]
+    for e in episodes:
+        m = e["metrics"]
+        assert m["message_tokens"] == e["channel"]["received_token_count"] > 0  # no limit: everything sent arrives
+        assert m["reward"] == round((1 if m["success"] else 0) - 0.01 * m["message_tokens"], 4)
+        assert "costs 0.01 points" in e["tx"]["prompt"]
+        assert e["condition_id"].endswith("__cost-0.01")
+    rows = _read(run / "episodes.csv")
+    assert rows[0]["reward"] != "" and rows[0]["message_tokens"] != ""
+    for bad in ("-1", "abc"):
+        with pytest.raises(ValueError, match="token_cost"):
+            validate(load_config(None, ["dataset.name=photos", f"evaluation.token_cost={bad}"]))
+
+
+def test_no_token_cost_leaves_prompt_and_metrics_alone(tmp_path):
+    run = run_experiment(_photo_cfg(tmp_path), MockBackend())
+    e = json.loads((run / "episodes.jsonl").open().readline())
+    assert "reward" not in e["metrics"] and "costs" not in e["tx"]["prompt"] and "__cost" not in e["condition_id"]
+
+
+def test_stage2_cost_configs_load():
+    for name, rounds in (("control", 1), ("notes", 4)):
+        cfg = load_config(Path(f"configs/stage2_cost_{name}_qwen.yaml"), [])
+        validate(cfg)
+        assert cfg["channel"]["token_budgets"] == [None] and cfg["evaluation"]["token_cost"] == 0.01
+        assert cfg["experiment"]["rounds"] == rounds and cfg["evaluation"]["agent_score_every"] == 4

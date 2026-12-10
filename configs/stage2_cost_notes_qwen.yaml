@@ -1,0 +1,22 @@
+# Stage 2, soft token cost + notes: as stage2_cost_control_qwen.yaml, plus evaluator numbers after each episode (with
+# the token count and the score after the cost) and free-text notes rewritten every 5 episodes, with outcome images
+# (memory exactly as in stage2_limit5_notes_qwen.yaml). 4 rounds (160 episodes and 32 reflections per seed), to see
+# whether anything builds up over a longer run. What this shows beyond the control is what the agents developed.
+# Tx, Rx and a judge score every 4th episode (measurement only; nothing is shown to the agents).
+#   python -m emergent.runner.seeds --config configs/stage2_cost_notes_qwen.yaml --seeds 0 1 2 --out-root results/stage2/10_cost_notes --name stage2_cost_notes
+experiment:
+  name: stage2-cost-notes-qwen
+  output_dir: runs/stage2_cost_notes_qwen
+  seeds: [0, 1, 2]
+  rounds: 4
+  conditions:
+    - {name: "token cost 0.01 + scores + free notes + outcome images, reflect every 5, 4 rounds", feedback_level: scores_only, memory_mode: per_run}
+dataset: {name: photos, stage: 2, data_dir: data/stage2}
+backend: {type: qwen, model_id: Qwen/Qwen2.5-VL-7B-Instruct, device_map: auto, torch_dtype: float16, quantization: 4bit, min_pixels: 614656, max_total_pixels: 2458624}
+tx: {modes: [llm_free], inform_budget: true, generation: {temperature: 0.7, top_p: 0.9, max_new_tokens: 400}}
+rx: {mode: llm, max_retries: 2, generation: {temperature: 0.0, max_new_tokens: 160}}
+channel: {token_budgets: [null], noise: {name: identity}}
+imagegen: {type: diffusers, model_id: stabilityai/sd-turbo, steps: 4, guidance_scale: 0.0, torch_dtype: float16}
+evaluation: {similarity: [dinov2, clip], agent_scores: [tx, rx, judge], agent_score_every: 4, token_cost: 0.01, judge_model_id: null, agent_score_max_new_tokens: 96}
+feedback: {show_last: true, rx_sees_ground_truth: true, tx_sees_reconstruction: true, outcome_as: image}
+memory: {updater: self, reflect_every: 5, format: free, max_tokens: 400, prune: summarize, generation: {temperature: 0.0, max_new_tokens: 512}}

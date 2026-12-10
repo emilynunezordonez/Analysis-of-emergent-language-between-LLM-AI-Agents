@@ -110,15 +110,20 @@ class LLMFreeTx:
 
     mode = "llm_free"
 
-    def __init__(self, backend: LLMBackend, inform_budget: bool = True, system_prompt_path: Path = _FREE_SYSTEM_PROMPT, system_prompt: str | None = None) -> None:
+    def __init__(self, backend: LLMBackend, inform_budget: bool = True, system_prompt_path: Path = _FREE_SYSTEM_PROMPT, system_prompt: str | None = None,
+                 token_cost: float | None = None) -> None:
         self.backend = backend
         self.inform_budget = inform_budget
+        self.token_cost = token_cost  # evaluation.token_cost: Tx is told the price of each token (stage-2 soft length pressure)
         self.system_prompt = system_prompt if system_prompt is not None else system_prompt_path.read_text(encoding="utf-8")
 
     def build_user_prompt(self, token_budget: int | None, memory: SharedMemory, context: AgentContext | None = None) -> str:
         parts = [*(context.tx_block() if context else []), "Write your message for the receiver."]
         if token_budget is not None and self.inform_budget:
             parts.append(f"The channel only carries the first {token_budget} tokens of your message; anything after that is cut off.")
+        if self.token_cost:
+            parts.append(f"Every token of your message costs {self.token_cost:g} points: each episode scores 1 if the reconstruction is correct and 0 if not, "
+                         f"minus {self.token_cost:g} for each token you send.")
         history = memory.tx_view()
         if history:
             parts.append("Recent episodes with the same partner (you may reuse or shorten conventions that worked):\n" + history)
@@ -137,8 +142,8 @@ def _chat_log(messages: list[ChatMessage]) -> list[dict[str, Any]]:
     return [{"role": m.role, "content": m.content, "images": [str(p) for p in m.images]} for m in messages]
 
 
-def build_tx(mode: str, backend: LLMBackend, cfg: dict[str, Any], system_prompt: str | None = None) -> TxAgent:
+def build_tx(mode: str, backend: LLMBackend, cfg: dict[str, Any], system_prompt: str | None = None, token_cost: float | None = None) -> TxAgent:
     """Create the Tx agent for one mode from the ``tx`` config section. ``system_prompt`` comes from the task plugin."""
     if mode == "llm_free":
-        return LLMFreeTx(backend, inform_budget=bool(cfg.get("inform_budget", True)), system_prompt=system_prompt)
+        return LLMFreeTx(backend, inform_budget=bool(cfg.get("inform_budget", True)), system_prompt=system_prompt, token_cost=token_cost)
     return TemplateTx(mode, backend, extractor=cfg.get("extractor", "backend"), max_retries=int(cfg.get("max_retries", 2)))

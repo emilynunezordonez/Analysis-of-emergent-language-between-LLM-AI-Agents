@@ -23,10 +23,11 @@ from typing import Any, Iterable
 
 EPISODE_FIELDS = ["condition_id", "seed", "episode_index", "round", "image_id", "success", "task_score", "shape_accuracy", "colour_accuracy", "position_accuracy", "size_accuracy",
                   "count_correct", "ssim", "similarity", "similarity_rank", "category_accuracy", "tx_self_score", "rx_self_score", "judge_score",
-                  "rx_valid", "rx_attempts", "evaluator_tags", "coach_tags", "coach_consistent", "tx_message", "reconstruction"]
+                  "tx_tokens", "reward", "rx_valid", "rx_attempts", "evaluator_tags", "coach_tags", "coach_consistent", "tx_message", "reconstruction"]
 SUMMARY_FIELDS = ["level", "condition_id", "seed", "n_episodes", "success_rate", "success_first_half", "success_second_half", "success_last_10", "mean_task_score",
                   "rx_valid_rate", "coach_consistency_rate", "coach_inflated", "coach_hallucinated_tags", "top_error_tags",
-                  "mean_similarity_rank", "category_rate", "mean_tx_self_score", "mean_rx_self_score", "mean_judge_score"]
+                  "mean_similarity_rank", "category_rate", "mean_tx_self_score", "mean_rx_self_score", "mean_judge_score",
+                  "mean_tx_tokens", "mean_reward"]
 
 
 def load_episodes(run_dir: Path) -> list[dict[str, Any]]:
@@ -46,6 +47,7 @@ def episode_row(e: dict[str, Any]) -> dict[str, Any]:
         "similarity": round(m["similarity"], 4) if m.get("similarity") is not None else None, "similarity_rank": m.get("similarity_rank"),
         "category_accuracy": m.get("category_accuracy"),
         **{f"{col}": ((e.get("agent_scores") or {}).get(role) or {}).get("score") for role, col in (("tx", "tx_self_score"), ("rx", "rx_self_score"), ("judge", "judge_score"))},
+        "tx_tokens": e["tx"].get("output_token_count"), "reward": m.get("reward"),
         "rx_valid": e["rx"]["valid"], "rx_attempts": e["rx"]["attempts"],
         "evaluator_tags": ";".join(e.get("evaluator", {}).get("error_tags", [])),
         "coach_tags": ";".join((coach.get("feedback") or {}).get("error_tags", [])) if coach else "",
@@ -85,6 +87,7 @@ def summarise(level: str, condition: str, seed: Any, rows: list[dict[str, Any]],
         "mean_similarity_rank": _mean(r["similarity_rank"] for r in rows), "category_rate": _mean(r["category_accuracy"] for r in rows),
         "mean_tx_self_score": _mean(r["tx_self_score"] for r in rows), "mean_rx_self_score": _mean(r["rx_self_score"] for r in rows),
         "mean_judge_score": _mean(r["judge_score"] for r in rows),
+        "mean_tx_tokens": _mean(r["tx_tokens"] for r in rows), "mean_reward": _mean(r["reward"] for r in rows),
     }
 
 
@@ -137,7 +140,9 @@ def main(argv: list[str] | None = None) -> None:
                      {"condition_id": 48, "tx_message": 50, "reconstruction": 50}))
     print()
     photos = manifest.get("task", {}).get("name") == "photos"
-    extra = ["mean_similarity_rank", "category_rate", "mean_tx_self_score", "mean_rx_self_score", "mean_judge_score"] if photos else ["coach_consistency_rate"]
+    extra = ["mean_similarity_rank", "category_rate", "mean_tx_self_score", "mean_rx_self_score", "mean_judge_score", "mean_tx_tokens"] if photos else ["coach_consistency_rate"]
+    if any(r.get("mean_reward") is not None for r in summary):
+        extra.append("mean_reward")
     print(_table(summary, ["level", "condition_id", "seed", "n_episodes", "success_rate", "success_first_half", "success_second_half", "mean_task_score", "rx_valid_rate",
                            *extra, "top_error_tags"], {"condition_id": 60}))
     print(f"\nwritten: {args.run_dir / 'progress' / 'episodes.csv'}, {args.run_dir / 'progress' / 'summary.csv'}")

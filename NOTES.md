@@ -347,3 +347,13 @@ Full numbers are in `results/stage2/README.md`.
 - **Rx now fills in invented detail** around the 5 tokens it receives.
 - **Agent scores are still flat.**
 - **No emergent convention so far.**
+
+## Stage 2, token cost (set up 2026-12-10)
+
+Under the 5-token limit, Tx kept writing 12–20 tokens and almost every message was cut. Its notes blamed Rx. A hard cut gives no gradual pressure. Following Mordatch & Abbeel 2018, who put a cost on utterances, the next pair of runs replaces the cut with a soft cost:
+- The channel has no limit.
+- Tx is told that every token costs 0.01 points. The episode scores 1 if correct (0 if not) minus 0.01 per token.
+- The agents see this score (`reward`) and the token count (`message_tokens`) in the notes condition. Success is still measured as before, so the runs stay comparable with 02 and 07/08.
+- 0.01 is an arbitrary first value: a 100-token message would cost as much as a success is worth. It can be changed with `--set evaluation.token_cost=...`.
+
+There are two conditions. `09_cost_control` has the cost only, 1 round. `10_cost_notes` adds notes and runs 4 rounds, to see whether anything builds up over a longer run. The memory is unchanged from 08: the whole notebook is rewritten every 5 episodes, max 400 tokens, with outcome images.

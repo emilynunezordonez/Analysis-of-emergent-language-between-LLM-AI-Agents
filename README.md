@@ -318,6 +318,18 @@ python -m emergent.runner.seeds --config configs/stage2_limit5_control_qwen.yaml
 python -m emergent.runner.seeds --config configs/stage2_limit5_notes_qwen.yaml --seeds 0 1 2 --out-root results/stage2/08_limit5_notes --name stage2_limit5_notes
 ```
 
+Token cost (next): no limit on the channel, but Tx is told that each token costs 0.01 points (`evaluation.token_cost`). The score of an episode is 1 if the reconstruction is correct (0 if not) minus 0.01 per token. It is logged as `reward`, with `message_tokens`, and shown to the agents in the notes condition. Success is measured as in every other run. There are two conditions:
+- **control:** the cost alone, with no feedback and no notes, 1 round;
+- **notes:** the same cost plus evaluator numbers, free notes and outcome images, 4 rounds.
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_cost_control_qwen.yaml --seeds 0 1 2 --out-root results/stage2/09_cost_control --name stage2_cost_control
+```
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_cost_notes_qwen.yaml --seeds 0 1 2 --out-root results/stage2/10_cost_notes --name stage2_cost_notes
+```
+
 On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage2_colab.ipynb).
 
 ### The photo dataset

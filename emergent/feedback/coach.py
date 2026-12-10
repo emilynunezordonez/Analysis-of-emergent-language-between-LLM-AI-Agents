@@ -72,7 +72,7 @@ def score_summary(metrics: Mapping[str, Any]) -> dict[str, Any]:
 def scores_text(metrics: Mapping[str, Any]) -> str:
     summary = score_summary(metrics)
     verdict = "CORRECT (success)" if summary.get("success") else "NOT correct (failure)"
-    keys = [k for k in summary if k.endswith("_accuracy") or k in ("task_score", "count_correct", "ssim", "similarity", "similarity_rank")]
+    keys = [k for k in summary if k.endswith("_accuracy") or k in ("task_score", "count_correct", "ssim", "similarity", "similarity_rank", "message_tokens", "reward")]
     return f"The reconstruction was {verdict}. Evaluator scores: " + ", ".join(f"{k}={summary[k]:.2f}" if isinstance(summary[k], float) else f"{k}={summary[k]}" for k in keys)
 
 
