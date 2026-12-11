@@ -1,115 +1,84 @@
 % ============================================================================
 % RESULTS
-% Packages: graphicx, booktabs, amsmath, and xcolor with the [table] option
-% (colours headerpurple and rowpurple).
-%
-% FIGURES: every figure is a chart in report/results_metrics.xlsx. In Excel,
-% right-click the chart > "Save as Picture..." and save it with the file name
-% given in the comment above each \includegraphics, inside figures/.
+% Packages: graphicx, booktabs, amsmath, xcolor[table] (headerpurple, rowpurple)
+% Figures: every figure is a chart in results_metrics.xlsx. In Excel,
+% right-click the chart > "Save as Picture..." and use the file name given
+% in the comment above each figure.
 % ============================================================================
 
 \section{Results}
 
-This section reports what was obtained in the two stages of the experiment.
-For each stage we first list the experiments that were run, then the task
-performance, and then the analysis of the language exchanged by the agents
-(length, entropy, information per message, redundancy, compression and
-symbol distribution), always compared with English. Every number reported
-here is in the spreadsheet \texttt{results\_metrics.xlsx}, which also
-contains the charts.
+Results are reported per stage. All language measures are computed on the
+messages as the receiver got them, after any cut by the channel. Every number
+and chart is in \texttt{results\_metrics.xlsx}.
 
-%-----------------------------------------------------------------------------
-\subsection{How the language was measured}
-\label{sec:measures}
+\subsection{Measures}
 
-All the measures are computed on the messages that actually reached the
-receiver, that is, after the channel cut them when a token limit applied. The
-symbols are the tokens of the Qwen tokenizer (151{,}665 types), which are the
-units the agents produce and the channel counts; we also report words.
+Entropy is the Shannon entropy of the unigram distribution,
+$H = -\sum_s p(s)\log_2 p(s)$, in bits per Qwen token or per word, with the
+Miller--Madow correction. Since the estimate grows with sample size, each
+corpus is measured on random samples of equal size (300 tokens in stage~1;
+500 tokens or 400 words in stage~2; 300 draws).
 
-\begin{itemize}
-\item \textbf{Shannon entropy} of the unigram distribution,
-$H = -\sum_s p(s)\log_2 p(s)$, in bits per token or per word, with the
-Miller--Madow bias correction. Since an entropy estimate grows with the size
-of the sample, every corpus is compared on random samples of the same size
-(stage~1: 300 tokens or words; stage~2: 500 tokens or 400 words; mean of 300
-draws).
-\item \textbf{Bits per message}: entropy per token $\times$ mean tokens per
-message, an estimate of the information each message carries. It is compared
-with $H_{\min}$, the minimum the task requires~\cite{kharitonov2020}:
-$\log_2 180 = 7.49$ bits in stage~1 (3 shapes $\times$ 4 colours $\times$ 5
-positions $\times$ 3 sizes) and $\log_2 40 = 5.32$ bits in stage~2 (40
-photos).
-\item \textbf{$H(m)$}: entropy of whole messages within one pass over the
-images; it is maximal ($\log_2 30$ or $\log_2 40$) when every image gets a
-different message.
-\item \textbf{Redundancy} $R = 1 - H/\log_2 151{,}665$, and
-\textbf{compression}: bits per character after compressing all the messages
-of a run with lzma (lower means more repetitive).
-\item \textbf{Token distribution}: vocabulary size and slope of the word
-rank-frequency curve in log--log scale (Zipf's law; close to $-1$ in natural
-language).
-\end{itemize}
+Bits per message is the entropy per token times the mean number of tokens per
+message. We compare it with $H_{\min}$, the information the task
+needs~\cite{kharitonov2020}: $\log_2 180 = 7.49$ bits in stage~1
+(3 shapes $\times$ 4 colours $\times$ 5 positions $\times$ 3 sizes) and
+$\log_2 40 = 5.32$ bits in stage~2. $H(m)$ is the entropy of whole messages
+within one pass over the images; it is maximal when each image gets a
+different message. Redundancy is $R = 1 - H/\log_2 151{,}665$, and
+compression is the lzma size of all the messages of a run, in bits per
+character.
 
-Two English references are used. \emph{Same-content English} describes the
-same images: the fixed English template of each stage-1 image (``There are 1
-object: large yellow square located in the lower-right.'') and the 40
-hand-written captions of the stage-2 photos. \emph{General English} is made of
-passages of \emph{Alice's Adventures in Wonderland}, sampled for each
-condition with the same number of messages and the same number of words per
-message as the agents, and tokenized with the same tokenizer.
+Two English baselines are used. \emph{Same-content English} describes the
+same images: the template sentence of each stage-1 image and the 40
+hand-written captions of stage~2. \emph{General English} consists of passages
+from \emph{Alice's Adventures in Wonderland} with the same number of messages
+and the same words per message as each run.
 
 %=============================================================================
 \subsection{Stage 1: synthetic shapes}
 %=============================================================================
 
-\subsubsection{Experiments run}
+\subsubsection{Experiments}
 
-Stage~1 comprised seven experiments. Two of them measured perception only
-(the transmitter filled a form, with no communication), and one full run
-(\texttt{03}) was discarded because 135 of its 360 memory updates failed. The
-four remaining experiments, summarised in Table~\ref{tab:s1-runs}, are the
-ones analysed here: seven conditions and 900 episodes in total. All of them
-used free-text messages without any length limit, three seeds and the same 30
-images. They differ only in the feedback the agents received and in how they
-kept notes.
+Seven experiments were run. Two measured perception only, and one
+(\texttt{03}) was discarded because a third of its memory updates failed.
+Table~\ref{tab:s1-runs} lists the seven conditions analysed, 900 episodes in
+total. All use free text without a length limit, three seeds and the 30
+images; they differ in the feedback and in how notes are kept.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-1 experiments analysed. Every condition uses 3 seeds over the
-30 images; the ones with two passes see each image twice per seed.}
+\caption{Stage-1 conditions analysed.}
 \label{tab:s1-runs}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{rowpurple}{white}
 \begin{tabular}{l l p{7.2cm} c c}
 \toprule
 \rowcolor{headerpurple}
-\textbf{Id} & \textbf{Experiment} & \textbf{What changes} & \textbf{Passes} & \textbf{Episodes} \\
+\textbf{Id} & \textbf{Exp.} & \textbf{What changes} & \textbf{Passes} & \textbf{Episodes} \\
 \midrule
 B  & 04 & Baseline: no feedback, no notes & 1 & 90 \\
-S  & 04 & Evaluator scores + headed notes (Conventions / What worked / What failed) & 1 & 90 \\
+S  & 04 & Scores + headed notes (Conventions / What worked / What failed) & 1 & 90 \\
 C  & 04 & Diagnostic coach, no notes & 1 & 90 \\
 CN & 04 & Diagnostic coach + headed notes & 1 & 90 \\
-O  & 05 & Scores + headed notes + source and reconstruction images while reflecting & 2 & 180 \\
+O  & 05 & Scores + headed notes + source and reconstruction images & 2 & 180 \\
 R5 & 06 & As O, notes rewritten every 5 episodes & 2 & 180 \\
-F  & 07 & As R5, one free-text notebook instead of headed notes & 2 & 180 \\
+F  & 07 & As R5, with one free-text notebook & 2 & 180 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsubsection{Task performance}
 
-Table~\ref{tab:s1-performance} gives the exact success (all four attributes
-right) with its 95\% Wilson confidence interval, and the accuracy of each
-attribute. Figure~\ref{fig:s1-accuracy} shows the same accuracies as bars.
-
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-1 task performance. Success: all four attributes exact, with
-its 95\% Wilson interval. Valid answer: the receiver returned a parsable
-reconstruction. Last row: perception ceiling (transmitter alone).}
+\caption{Stage-1 performance. Success: all four attributes exact (95\%
+Wilson interval). Valid: the receiver returned a usable answer. Ceiling: the
+transmitter alone, filling a form.}
 \label{tab:s1-performance}
 \setlength{\tabcolsep}{3.5pt}
 \rowcolors{2}{rowpurple}{white}
@@ -131,49 +100,38 @@ Ceiling & 30 & 63.3\% & -- & -- & -- & 90.0\% & 73.3\% & -- \\
 \end{tabular}
 \end{table}
 
-% >>> FIGURE FROM EXCEL: sheet "S1 Performance", chart "Stage 1: accuracy per attribute"
+% >>> EXCEL: sheet "S1 Performance", chart "Stage 1: accuracy per attribute"
 % >>> save as figures/s1_accuracy.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s1_accuracy.png}
-\caption{Stage 1: accuracy of each attribute (shape, colour, position, size)
-and exact success for each condition.}
+\caption{Stage 1: accuracy per attribute and exact success.}
 \label{fig:s1-accuracy}
 \end{figure}
 
-\paragraph{Analysis.} The communication never came close to the perception
-ceiling: when the transmitter only had to fill in a form, it got all four
-attributes right in 63\% of the images, but when it had to describe the image
-to a receiver, success was 38\% in the baseline. Feedback and notes did not
-help. The best condition, CN (41.1\%), is within the confidence interval of
-the baseline (two-proportion test, $p = 0.65$), and so are S, C and F. Two
-conditions were clearly worse: O (22.8\%, $p = 0.01$ against B) and R5
-(21.7\%). Changing the headed notes of R5 into free notes (F) raised success
-from 21.7\% to 37.8\% ($p < 0.001$), which shows that the format imposed on
-the notes had more effect than the feedback itself.
+On its own, the transmitter read all four attributes in 63\% of the images.
+Once the description had to go through the receiver, success fell to 38\% in
+the baseline (Table~\ref{tab:s1-performance}). No condition did better: the
+best one, CN (41.1\%), lies inside the baseline's interval ($p = 0.65$). O
+and R5 did worse, at about 22\% ($p = 0.01$ for O). Replacing the headed
+notes of R5 with free notes (F) brought success back to 37.8\%
+($p < 0.001$), so the format of the notes mattered more than the feedback.
 
-Figure~\ref{fig:s1-accuracy} shows where the information was lost. Shape and
-colour were almost always transmitted; in fact they only failed in the
-episodes where the receiver produced no valid answer, so their bars follow
-the ``valid'' column. The errors are in \emph{position} and \emph{size}. Size
-was the weakest attribute in every condition (37--51\%), and it was already
-weak in perception (73\%). Position dropped from 79\% in the baseline to 38\%
-in O: inspecting the messages, the transmitter in O copied the description of
-its first successful image (``medium size, centered'') to the following
-images, so the receiver kept placing the shape in the centre.
+Figure~\ref{fig:s1-accuracy} shows where the errors are. Shape and colour
+were almost always right; they only failed when the receiver gave no valid
+answer. Most errors were in size (37--51\%), which was already the weakest
+attribute in perception, and in position. In O, position dropped to 38\%
+because the transmitter reused the description of its first success
+(``medium size, centered'') for the following images.
 
 \subsubsection{Language}
-
-Table~\ref{tab:s1-language} compares the language of each condition with the
-two English references, and Figures~\ref{fig:s1-entropy}
-and~\ref{fig:s1-bits} show the entropy per token and the bits per message.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-1 language. Entropy per token on samples of 300 tokens.
-English: \emph{Alice} passages matched to each condition. $H(m)$: maximum
-$\log_2 30 = 4.91$. Last row: same-content English template.}
+\caption{Stage-1 language. Bits per token on samples of 300 tokens. English:
+\emph{Alice} passages matched to each condition. Maximum $H(m)$:
+$\log_2 30 = 4.91$. Template: same-content English.}
 \label{tab:s1-language}
 \setlength{\tabcolsep}{2.8pt}
 \rowcolors{3}{rowpurple}{white}
@@ -197,75 +155,52 @@ Template & 11.0 & 14.7 & 4.43 & -- & 65.1 & -- & 8.7 & 22 & -- & 1.11 & -- \\
 \end{tabular}
 \end{table}
 
-% >>> FIGURE FROM EXCEL: sheet "S1 Language", chart "Stage 1: entropy per token, agents vs English"
+% >>> EXCEL: sheet "S1 Language", chart "Stage 1: entropy per token, agents vs English"
 % >>> save as figures/s1_entropy_token.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s1_entropy_token.png}
-\caption{Stage 1: entropy per token of the agents' messages (blue) and of
-general English with the same message lengths (orange), on samples of 300
-tokens. The same-content English template has 4.43 bits per token.}
+\caption{Stage 1: entropy per token of the agents and of general English. The
+same-content template has 4.43 bits per token.}
 \label{fig:s1-entropy}
 \end{figure}
 
-% >>> FIGURE FROM EXCEL: sheet "S1 Language", chart "Stage 1: bits per message"
+% >>> EXCEL: sheet "S1 Language", chart "Stage 1: bits per message"
 % >>> save as figures/s1_bits_message.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s1_bits_message.png}
-\caption{Stage 1: estimated bits per message of the agents (blue) and of
-general English (orange). The task requires $H_{\min} = 7.49$ bits.}
+\caption{Stage 1: bits per message of the agents and of general English.
+$H_{\min} = 7.49$ bits.}
 \label{fig:s1-bits}
 \end{figure}
 
-\paragraph{Length and vocabulary.} The agents wrote short descriptions, 4.9
-to 8.0 words (6.8 to 15.1 tokens) per message, such as ``Red square, small
-size, top right corner'', and used a very small vocabulary: 33 to 84 distinct
-words in the whole condition.
+Messages were short, 5 to 8 words (for example ``Red square, small size, top
+right corner''), and each condition used only 33 to 84 different words
+(Table~\ref{tab:s1-language}).
 
-\paragraph{Entropy.} Figure~\ref{fig:s1-entropy} shows a large and constant
-gap between the agents and general English: 4.57--5.47 bits per token against
-7.46--7.68, that is, between 2.1 and 3.0 bits less in every condition. However,
-the same-content template has an even lower entropy (4.43 bits per token). So
-the agents' language is less diverse than general English, but slightly
-\emph{more} diverse than plain English describing the same shapes. The low
-entropy is therefore a property of the domain (a closed set of 3 shapes, 4
-colours, 5 positions and 3 sizes), not of a new code invented by the agents:
-they used ordinary English words for the attributes, sometimes with variants
-of the same word (``center'' and ``centered'', ``color'' and ``colour'').
+Their entropy was 4.6--5.5 bits per token, 2 to 3 bits below general English
+(Figure~\ref{fig:s1-entropy}). The template that describes the same shapes is
+lower still, at 4.43 bits. The low entropy therefore comes from the closed
+domain of the task, not from a new code: the agents used ordinary English
+words, with slightly more variety than the template.
 
-\paragraph{Information per message.} Figure~\ref{fig:s1-bits} shows that
-every message carried far more information than needed: 32 to 74 bits, i.e.
-4 to 10 times $H_{\min} = 7.49$ bits, similar to the template (65 bits). The
-redundancy is thus not in the number of distinct symbols but in the length:
-the agents repeat words such as ``size'', ``position'', ``shape'' and
-``color'', which name the attribute instead of its value and add no
-information (``size'' is the most frequent word of the baseline). Condition O had the fewest bits per message (31.7) and also the
-lowest $H(m)$ (4.18 of 4.91 bits; only 69\% distinct messages), and R5 had the
-second lowest $H(m)$ (4.39; 77\% distinct). These are exactly the two
-conditions with low success: when the same message is used for different
-images, the receiver cannot tell them apart, whatever the length of the
-message.
+Each message carried 32 to 74 bits, between 4 and 10 times $H_{\min}$
+(Figure~\ref{fig:s1-bits}). Part of the excess comes from words that name the
+attribute instead of its value; ``size'' is the most frequent word in the
+baseline. $H(m)$ was close to its maximum except in O (4.18 bits, 69\%
+distinct messages) and R5 (4.39 bits, 77\%), the two conditions with the
+lowest success: the same message was sent for different images. The messages
+were also very repetitive, compressing to 0.9--1.9 bits per character against
+3.9--4.8 for English.
 
-\paragraph{Redundancy and compression.} The messages were highly repetitive:
-redundancy 0.67--0.73 with respect to the full vocabulary, and 0.87--1.93
-bits per character with lzma, against 3.89--4.82 for general English. R5,
-whose long messages repeated the same structure, compressed the most (0.87).
-The word rank-frequency slopes ($-0.97$ to $-1.52$) are steeper than for the
-template ($-0.82$), especially in O, R5 and F ($-1.34$ to $-1.52$), meaning
-that a few words dominate the messages.
-
-\subsubsection{Evolution across passes}
-
-The three conditions with two passes allow us to see whether the language
-changed when the same images came back (Table~\ref{tab:s1-rounds},
-Figure~\ref{fig:s1-rounds}).
+\subsubsection{Passes}
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage 1 by pass over the 30 images (3 seeds, 90 episodes per pass).
-Entropy per word on samples of 200 words; vocabulary: distinct words per pass
+\caption{Stage 1 by pass over the 30 images (90 episodes per pass).
+Bits per word on samples of 200 words. Vocabulary: different words per pass
 and seed.}
 \label{tab:s1-rounds}
 \rowcolors{2}{rowpurple}{white}
@@ -284,54 +219,44 @@ F  & 2 & 41.1\% & 64.4\% & 53.3\% & 7.2 & 5.03 & 46.0 \\
 \end{tabular}
 \end{table}
 
-% >>> FIGURE FROM EXCEL: sheet "S1 Rounds", chart "Stage 1: success by pass"
+% >>> EXCEL: sheet "S1 Rounds", chart "Stage 1: success by pass"
 % >>> save as figures/s1_success_by_pass.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.7\linewidth]{figures/s1_success_by_pass.png}
-\caption{Stage 1: success in the first and second pass over the 30 images.}
+\caption{Stage 1: success in the first and second pass.}
 \label{fig:s1-rounds}
 \end{figure}
 
-\paragraph{Analysis.} The only clear change is negative: in O, success fell
-from 26.7\% to 18.9\% and position accuracy from 44\% to 32\%, while the
-entropy per word decreased (4.01 to 3.81 bits). This is the lock-in described
-above: the language became \emph{less} informative, not more efficient. In
-R5 nothing changed. In F success rose from 34.4\% to 41.1\%, but this
-difference is not significant (McNemar $p \approx 0.35$) and the vocabulary
-and the entropy stayed the same. No new words, abbreviations or conventions
-appeared between passes.
+Only O changed clearly between passes, and for the worse
+(Table~\ref{tab:s1-rounds}, Figure~\ref{fig:s1-rounds}): success fell from
+26.7\% to 18.9\% and entropy from 4.01 to 3.81 bits per word as the
+transmitter settled on a single description. F improved from 34.4\% to
+41.1\%, but the difference is not significant (McNemar $p \approx 0.35$) and
+its vocabulary did not change. No new words or conventions appeared.
 
-\paragraph{Summary of stage 1.} The agents communicated in plain English
-words. Their messages had much lower entropy than general English but not
-lower than English describing the same content, carried 4 to 10 times the
-information needed, and did not evolve towards a more compact or more
-successful code. Feedback with images and headed notes made the transmitter
-repeat one description, which lowered both $H(m)$ and success. This led us to
-stage~2, with richer images, a generative receiver and explicit channel
-pressure.
+In short, in stage~1 the agents spoke plain English about a small domain.
+Their entropy was far below general English but not below English describing
+the same shapes, and their language did not become more efficient over time.
 
 %=============================================================================
 \subsection{Stage 2: real photographs}
 %=============================================================================
 
-\subsubsection{Experiments run}
+\subsubsection{Experiments}
 
-Stage~2 comprised fifteen runs. Three were not used for the analysis: a
-smoke test (\texttt{00}) and two runs whose memory did not work (\texttt{03},
-\texttt{04}). A calibration run (\texttt{01}, 40 episodes), in which the
-transmitter's text went directly to the image generator without a receiver,
-gives the ceiling of the generator and the evaluator: 78\% success. The ten
-runs analysed (3{,}249 episodes) are listed in Table~\ref{tab:s2-runs}. They
-form three groups according to the pressure applied to the channel: none
-(run 02), a cost of 0.01 points per token (runs 09--12) and a limit of five
-tokens (runs 07, 08, 13--15).
+Fifteen runs were made. A smoke test (\texttt{00}) and two runs whose memory
+failed (\texttt{03}, \texttt{04}) are not analysed. The calibration run
+(\texttt{01}), where the transmitter's text went straight to the image
+generator, sets the ceiling at 78\% success. Table~\ref{tab:s2-runs} lists
+the ten runs analysed (3{,}249 episodes), grouped by the pressure on the
+channel: none, a cost of 0.01 per token, or a 5-token limit.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-2 runs analysed. All use 3 seeds over the 40 photos, except
-run 12 (one seed, stopped at episode 129 of 160).}
+\caption{Stage-2 runs analysed. Three seeds each, except run 12 (one seed,
+stopped at episode 129 of 160).}
 \label{tab:s2-runs}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{rowpurple}{white}
@@ -348,24 +273,21 @@ run 12 (one seed, stopped at episode 129 of 160).}
 07 & Limit 5 & No feedback, no notes & 1 & 120 \\
 08 & Limit 5 & Scores + free notes + outcome images & 2 & 240 \\
 13 & Limit 5 & As 08 + table with pointer + ``detail within the limit'' & 4 & 480 \\
-14 & Limit 5 & As 13 + private reasoning before the message & 4 & 480 \\
-15 & Limit 5 & As 13 + the receiver's prompt shown in the table & 4 & 480 \\
+14 & Limit 5 & As 13 + private reasoning & 4 & 480 \\
+15 & Limit 5 & As 13 + the receiver's prompt in the table & 4 & 480 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsubsection{Task performance}
 
-Table~\ref{tab:s2-performance} gives the performance of each run and
-Figure~\ref{fig:s2-success} shows the success per run.
-
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-2 task performance. Success: source photo is the nearest of
+\caption{Stage-2 performance. Success: the source photo is the closest of
 the 40 (DINOv2), with 95\% Wilson interval. Task score:
-$1-(\mathrm{rank}-1)/39$. Cut: share of messages shortened by the limit. Tx
-tokens: median length written by the transmitter.}
+$1-(\mathrm{rank}-1)/39$. Cut: messages shortened by the limit. Tx tokens:
+median length written by the transmitter.}
 \label{tab:s2-performance}
 \setlength{\tabcolsep}{3pt}
 \rowcolors{2}{rowpurple}{white}
@@ -388,101 +310,78 @@ tokens: median length written by the transmitter.}
 \end{tabular}
 \end{table}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Performance", chart "Stage 2: success per run"
+% >>> EXCEL: sheet "S2 Performance", chart "Stage 2: success per run"
 % >>> save as figures/s2_success.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_success.png}
-\caption{Stage 2: success (source photo ranked first among 40) for each run.
-Chance is 2.5\%.}
+\caption{Stage 2: success per run. Chance is 2.5\%.}
 \label{fig:s2-success}
 \end{figure}
 
-\paragraph{Analysis.} The task was solved far above chance in every run. In
-the baseline the source photo was ranked first in 70\% of the episodes (28
-times chance), close to the 78\% obtained without a receiver, so the
-receiver's rewriting lost little information. The reconstruction belonged to
-the right category in more than 91\% of the episodes in all runs; the errors
-are confusions between photos of the same category (for example, two of the
-eight cars).
+Every run was far above chance (Table~\ref{tab:s2-performance},
+Figure~\ref{fig:s2-success}). With a free channel, the source photo ranked
+first in 70\% of the episodes, close to the 78\% obtained without a receiver.
+The right category was found in over 91\% of the episodes, so most errors
+were confusions between similar photos of the same category, such as two of
+the eight cars.
 
-The kind of pressure explains most of the differences. Under a token cost
-success stayed close to the baseline: 64--69\% in runs 10--12, not
-significantly different from run 02 (run 11 vs 02: $p = 0.57$). Only run 09,
-without any feedback, was lower (59.2\%, $p = 0.04$). Under the 5-token limit
-success dropped: 58.3\% without feedback (run 07, $p = 0.03$ against the
-baseline) and 47.5--49.6\% in runs 13--15 ($p < 0.001$). Adding feedback and
-notes did not compensate the limit; runs 13--15 were even below run 07,
-although the difference is not significant ($p = 0.09$). The three variants of
-run 13 gave the same result (13 vs 15: $p = 0.95$; 13 vs 14: $p = 0.52$):
-neither private reasoning nor seeing the receiver's prompt helped.
+A token cost barely affected success: runs 10--12 reached 64--69\%, not
+significantly different from the baseline (run 11: $p = 0.57$). Only run 09,
+with no feedback, was lower (59.2\%, $p = 0.04$). The 5-token limit had a
+clear effect: 58.3\% without feedback (run 07, $p = 0.03$) and about 49\% in
+runs 13--15 ($p < 0.001$). Feedback did not make up for the limit, and the
+three versions of run 13 gave the same result (13 vs 14: $p = 0.52$; 13 vs
+15: $p = 0.95$).
 
-The column \emph{Tx tokens} shows why the limit hurt: the transmitter
-usually wrote more than five tokens (median 6--18), so 64--100\% of its
-messages were cut by the channel and lost their last words. The instruction to
-put the detail within the limit (runs 13--15) shortened the messages (median
-6--8 tokens) but did not make them fit.
+The last two columns explain this. The transmitter usually wrote more than
+five tokens (median 6--18), so 64--100\% of its messages lost their last
+words in the channel.
 
-\subsubsection{Message length and information per message}
+\subsubsection{Information per message}
 
-Table~\ref{tab:s2-entropy} (columns \emph{Words}, \emph{Tokens} and
-\emph{Bits/msg}) and Figures~\ref{fig:s2-bits} and~\ref{fig:s2-bits-success}
-describe the length and the information of the messages.
-
-% >>> FIGURE FROM EXCEL: sheet "S2 Entropy", chart "Stage 2: bits per message (log scale)"
+% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: bits per message (log scale)"
 % >>> save as figures/s2_bits_message.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_bits_message.png}
-\caption{Stage 2: estimated bits per message of the agents (blue) and of
-general English of the same length (orange), in log scale. The task requires
-$H_{\min} = 5.32$ bits.}
+\caption{Stage 2: bits per message of the agents and of general English (log
+scale). $H_{\min} = 5.32$ bits.}
 \label{fig:s2-bits}
 \end{figure}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Entropy", chart "Stage 2: bits per message vs success"
+% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: bits per message vs success"
 % >>> save as figures/s2_bits_vs_success.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_bits_vs_success.png}
-\caption{Stage 2: bits per message (log scale) against success, one point per
-run, coloured by the kind of channel pressure.}
+\caption{Stage 2: bits per message (log scale) against success, by kind of
+pressure.}
 \label{fig:s2-bits-success}
 \end{figure}
 
-\paragraph{Analysis.} Without a limit the messages were long descriptive
-paragraphs: 34.9 words (45 tokens) in the baseline and 24--32 words under a
-token cost. The cost of 0.01 per token barely shortened them (median 34--43
-tokens against 43 in the baseline). Under the limit, the messages that reached
-the receiver were lists of 3--4 content words such as ``bicycle beach rocks''.
+Without a limit, messages were paragraphs of 25--35 words; the token cost
+hardly shortened them (median 34--43 tokens against 43). Under the limit,
+the receiver got lists of three or four content words, such as ``bicycle
+beach rocks''.
 
-In all runs the messages carried much more information than the task
-requires (Figure~\ref{fig:s2-bits}): about 380 bits in the baseline (71 times
-$H_{\min}$), 276--501 bits under a cost and 32--35 bits under the limit, still
-six times $H_{\min}$. $H(m)$ was 5.29--5.32 bits in every complete run, so
-practically every photo received a different message, and the minimum of
-$\log_2 40$ bits needed to distinguish them was always reached.
-Figure~\ref{fig:s2-bits-success} shows two clusters: the runs without a limit
-(200--500 bits per message, 59--70\% success) and the limited runs (about 30
-bits, 47--58\% success). Within each cluster there is no clear relation
-between bits and success, which means that once the photos can be told apart,
-what matters is not the amount of information but whether the details that
-distinguish similar photos survive the channel.
+All messages carried far more than $H_{\min}$ (Figure~\ref{fig:s2-bits}):
+about 380 bits in the baseline, 280--500 under a cost and 32--35 under the
+limit, still six times the minimum. $H(m)$ was 5.29--5.32 bits in every
+complete run, so nearly every photo got its own message.
+Figure~\ref{fig:s2-bits-success} shows two groups of runs: long messages with
+59--70\% success and short ones with 47--58\%. Within each group, more bits
+did not mean more success. Once the photos can be told apart, what matters is
+whether the details that separate similar photos reach the receiver.
 
 \subsubsection{Entropy compared with English}
-
-This is the central measure for the research question. Table~\ref{tab:s2-entropy}
-gives the entropy per word and per token of each run and of English, and
-Figures~\ref{fig:s2-entropy-word} and~\ref{fig:s2-entropy-token} compare them
-run by run.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-2 entropy of the agents and of English. Bits per word on
-samples of 400 words; bits per token on samples of 500 tokens. English:
-\emph{Alice} passages matched to each run. $\Delta$: agents minus English.
-Last row: English captions of the same 40 photos.}
+\caption{Stage-2 entropy. Bits per word on samples of 400 words, bits per
+token on samples of 500 tokens. English: \emph{Alice} passages matched to
+each run. $\Delta$ = agents $-$ English. Captions: same-content English.}
 \label{tab:s2-entropy}
 \setlength{\tabcolsep}{2.6pt}
 \rowcolors{3}{rowpurple}{white}
@@ -509,66 +408,53 @@ Captions & 11.2 & 13.7 & 7.20 & -- & -- & 7.71 & -- & -- & 106.5 & -- & 5.32 \\
 \end{tabular}
 \end{table}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Entropy", chart "Stage 2: entropy per word, agents vs English"
+% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: entropy per word, agents vs English"
 % >>> save as figures/s2_entropy_word.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_entropy_word.png}
-\caption{Stage 2: entropy per word of the agents (blue) and of general English
-with the same message lengths (orange), on samples of 400 words. The English
+\caption{Stage 2: entropy per word of the agents and of general English. The
 captions of the same photos have 7.20 bits per word.}
 \label{fig:s2-entropy-word}
 \end{figure}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Entropy", chart "Stage 2: entropy per token, agents vs English"
+% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: entropy per token, agents vs English"
 % >>> save as figures/s2_entropy_token.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_entropy_token.png}
-\caption{Stage 2: entropy per token of the agents (blue) and of general
-English (orange), on samples of 500 tokens. The English captions have 7.71
-bits per token.}
+\caption{Stage 2: entropy per token of the agents and of general English. The
+captions have 7.71 bits per token.}
 \label{fig:s2-entropy-token}
 \end{figure}
 
-\paragraph{Analysis.} The figures show two different behaviours.
+Table~\ref{tab:s2-entropy} and Figures~\ref{fig:s2-entropy-word}
+and~\ref{fig:s2-entropy-token} answer the research question for stage~2.
 
-\emph{Without a limit} (runs 02 and 09--12) the agents wrote ordinary
-English. Their entropy per word was the same as general English (differences
-between $-0.13$ and $+0.33$ bits, of the order of the sampling variation) and slightly
-higher than the captions (7.20), because their long descriptions used more
-varied vocabulary. At the token level the baseline was also close to English
-(7.54 against 7.76). The lower token entropy of runs 09 and 10 is an artefact:
-9 and 14 of their messages repeat one emoji or symbol until the 400-token cap,
-and these hundreds of identical tokens lower the estimate. The loop stop
-introduced in run 11 removed them, and runs 11 and 12 are again close to
-English.
+\textbf{Without a limit} the agents wrote ordinary English. Per word, their
+entropy matched general English (differences of $-0.13$ to $+0.33$ bits) and
+was slightly above the captions. The lower token entropy of runs 09 and 10
+is an artefact: 9 and 14 of their messages repeat one emoji up to the
+400-token cap. Run 11 added a loop stop, and its entropy returned to the
+English level.
 
-\emph{Under the 5-token limit} (runs 07, 08 and 13--15) the entropy was lower
-than English in every run, both per word (0.6 to 1.1 bits less) and per token
-(0.8 to 1.9 bits less), and it was also lower than the captions of the same
-photos (6.47--6.76 against 7.20 bits per word). The difference grows with the
-feedback: it is smallest without feedback (run 07) and largest in runs 13--15,
-where the agents saw the score table and kept notes. With only a few words
-available, the transmitter kept naming the same objects, colours and settings
-(the most frequent words of run 13 are ``white'', ``car'', ``red'',
-``house'' and ``bike''), and it dropped the function words
-and the varied adjectives of normal English. This is the only condition in
-which the language between the agents had lower entropy than standard English
-describing the same content.
+\textbf{With the 5-token limit} the entropy was lower than English in every
+run: 0.6--1.1 bits per word and 0.8--1.9 bits per token. It was also below
+the captions of the same photos (6.5--6.8 against 7.2 bits per word). The gap
+was smallest without feedback (run 07) and largest in runs 13--15. With few
+words available, the transmitter dropped function words and kept repeating
+the same objects and colours; the most frequent words of run 13 are
+``white'', ``car'', ``red'', ``house'' and ``bike''. This is the only
+condition in which the agents' language had lower entropy than English with
+the same content.
 
-\subsubsection{Redundancy, compression and token distribution}
-
-Table~\ref{tab:s2-compression} reports the redundancy, the compression and
-the vocabulary of each run; Figures~\ref{fig:s2-compression}
-and~\ref{fig:s2-zipf} show the compression and the rank-frequency curves.
+\subsubsection{Redundancy, compression and distribution}
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-2 redundancy (relative to the 151{,}665-token vocabulary),
-compression (lzma bits per character, header removed), vocabulary (distinct
-words in the run) and Zipf slope (100 most frequent words).}
+\caption{Stage-2 redundancy, compression (lzma bits per character),
+vocabulary (different words in the run) and Zipf slope.}
 \label{tab:s2-compression}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{rowpurple}{white}
@@ -593,125 +479,105 @@ Captions & 40 & -- & 4.07 & -- & 222 & $-0.77$ \\
 \end{tabular}
 \end{table}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Compression", chart "Stage 2: compressed size (lzma)"
+% >>> EXCEL: sheet "S2 Compression", chart "Stage 2: compressed size (lzma)"
 % >>> save as figures/s2_compression.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_compression.png}
-\caption{Stage 2: compressed size of the messages (lzma, bits per character)
-for the agents (blue) and for general English of the same length (orange).}
+\caption{Stage 2: compressed size (lzma) of the agents' messages and of
+general English.}
 \label{fig:s2-compression}
 \end{figure}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Zipf", chart "Stage 2: word rank-frequency (Zipf)"
+% >>> EXCEL: sheet "S2 Zipf", chart "Stage 2: word rank-frequency (Zipf)"
 % >>> save as figures/s2_zipf.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_zipf.png}
-\caption{Stage 2: relative frequency of each word against its rank (log--log)
-for the baseline (02), a cost run (09), a limited run (13), general English
-and the English captions.}
+\caption{Stage 2: word frequency against rank (log--log) for runs 02, 09 and
+13, general English and the captions.}
 \label{fig:s2-zipf}
 \end{figure}
 
-\paragraph{Analysis.} The compression confirms the entropy results with a
-method that does not depend on the tokenizer. Without a limit the agents'
-messages compressed only a little better than English of the same length
-(2.11 vs 2.73 bits per character in the baseline, 2.10 vs 2.24 in run 10),
-because long descriptions repeat words such as ``a'', ``the'', ``with'' and
-``background'' (the most frequent words of the baseline), as English does. Under the limit the gap is large: 2.24--3.50
-bits per character against 4.15--4.77, so the limited messages are almost
-twice as compressible as English. The redundancy points in the same direction
-(0.51 without a limit, 0.59--0.62 with it). The limited runs also used a
-much smaller vocabulary: about 200 distinct words in 480 messages, similar to
-the 222 words of the 40 captions, against 1{,}000--1{,}500 without a limit.
-Figure~\ref{fig:s2-zipf} shows that all the corpora follow a Zipf-like law
-with similar slopes ($-0.64$ to $-0.85$; captions $-0.77$): the limited run
-uses fewer words, but in a frequency pattern that is still that of natural
-language. Its curve lies above the others at low ranks, because its most
-frequent words (colours and objects) take a larger share of the messages.
+Compression gives the same picture without depending on the tokenizer
+(Table~\ref{tab:s2-compression}, Figure~\ref{fig:s2-compression}). Without a
+limit, the messages compressed only slightly better than English (2.11 vs
+2.73 bits per character in run 02). With the limit they compressed almost
+twice as well (2.2--3.5 vs 4.2--4.8), and redundancy rose from 0.51 to about
+0.60. The limited runs used about 200 different words in 480 messages, close
+to the 222 words of the 40 captions, against more than 1{,}000 without a
+limit.
 
-\subsubsection{Departures from English: emoji and Chinese}
+All corpora follow a Zipf-like law with similar slopes, $-0.64$ to $-0.85$
+(Figure~\ref{fig:s2-zipf}). The limited run uses fewer words, but with the
+frequency pattern of natural language.
 
-Although the messages were mostly in English, under a token cost the agents
-also started to use symbols and another language, which nothing in their
-instructions suggested (Table~\ref{tab:s2-symbols},
-Figure~\ref{fig:s2-symbols}).
+\subsubsection{Emoji and Chinese}
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Stage-2 messages that contain emoji or symbols, or Chinese
-characters, and their success. Runs without such messages are not shown.}
+\caption{Stage-2 messages with emoji or Chinese characters, and their
+success. Runs without them are omitted.}
 \label{tab:s2-symbols}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{rowpurple}{white}
 \begin{tabular}{l c c c c c c}
 \toprule
 \rowcolor{headerpurple}
-\textbf{Run} & \textbf{Messages} & \textbf{With emoji} & \textbf{In Chinese} & \textbf{Success (emoji)} & \textbf{Success (Chinese)} & \textbf{Success (other)} \\
+\textbf{Run} & \textbf{Messages} & \textbf{Emoji} & \textbf{Chinese} & \textbf{Success (emoji)} & \textbf{Success (Chinese)} & \textbf{Success (rest)} \\
 \midrule
-02 & 240 &   0 &  2 & --  & 100\% & 70\% \\
+02 & 240 &   0 &  2 & --   & 100\% & 70\% \\
 09 & 120 &  17 &  3 & 41\% & 100\% & 62\% \\
 10 & 480 &  87 & 26 & 48\% & 65\%  & 68\% \\
 11 & 480 & 160 & 14 & 66\% & 86\%  & 68\% \\
-12 & 129 &   0 &  1 & --  & 100\% & 69\% \\
-14 & 480 &   0 &  1 & --  & 100\% & 47\% \\
+12 & 129 &   0 &  1 & --   & 100\% & 69\% \\
+14 & 480 &   0 &  1 & --   & 100\% & 47\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Symbols", chart "Stage 2: messages with emoji or Chinese"
+% >>> EXCEL: sheet "S2 Symbols", chart "Stage 2: messages with emoji or Chinese"
 % >>> save as figures/s2_symbols.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_symbols.png}
-\caption{Stage 2: number of messages per run that contain emoji or symbols
-(yellow) and Chinese characters (pink).}
+\caption{Stage 2: messages per run with emoji or with Chinese characters.}
 \label{fig:s2-symbols}
 \end{figure}
 
-\paragraph{Analysis.} Emoji and coloured squares appeared in 14\% of the
-messages of run 09, 18\% of run 10 and 33\% of run 11, alone or mixed with
-words (``[bird emoji] stance: perched, facing right''). Between 2.5\% and
-5.4\% of the messages of runs 09 and 10 were partly or fully in Chinese. In run 11
-the emoji became more frequent in each pass (3, 40, 41 and 76 messages), and
-120 of the 160 came from a single seed, which suggests a habit that one pair
-of agents kept and repeated. This is the clearest case of the
-agents moving away from English. However, it did not make the communication
-better or cheaper: messages with emoji succeeded less often than the others
-(41\% vs 62\% in run 09, 48\% vs 68\% in run 10), each emoji costs several
-tokens, and these runs did not have a lower entropy than English. None of
-these forms appeared under the 5-token limit.
+Under a token cost the agents began to use emoji and, less often, Chinese,
+although nothing in their instructions suggested it
+(Table~\ref{tab:s2-symbols}, Figure~\ref{fig:s2-symbols}). Emoji appeared in
+14\% of the messages of run 09, 18\% of run 10 and 33\% of run 11, alone or
+mixed with words. In run 11 they grew with each pass (3, 40, 41 and 76
+messages), and 120 of the 160 came from one seed. This is the clearest
+departure from English in the experiment, but it did not help: messages with
+emoji succeeded less often than the rest, each emoji costs several tokens,
+and these runs did not have lower entropy than English. Under the 5-token
+limit no emoji appeared.
 
-\subsubsection{Evolution across passes}
+\subsubsection{Passes}
 
-Five runs made four passes over the 40 photos (10, 11, 13, 14 and 15), which
-allows us to check whether the language became more efficient with
-experience, as observed by Mordatch and Abbeel~\cite{mordatch2018}
-(Figures~\ref{fig:s2-rounds-success}--\ref{fig:s2-rounds-entropy}).
-
-% >>> FIGURE FROM EXCEL: sheet "S2 Rounds", chart "Stage 2: success per round"
+% >>> EXCEL: sheet "S2 Rounds", chart "Stage 2: success per round"
 % >>> save as figures/s2_rounds_success.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_rounds_success.png}
-\caption{Stage 2: success in each pass over the 40 photos for the four-pass
-runs.}
+\caption{Stage 2: success in each pass of the four-pass runs.}
 \label{fig:s2-rounds-success}
 \end{figure}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Rounds", chart "Stage 2: active vocabulary per round"
+% >>> EXCEL: sheet "S2 Rounds", chart "Stage 2: active vocabulary per round"
 % >>> save as figures/s2_rounds_vocab.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_rounds_vocab.png}
-\caption{Stage 2: distinct words used in each pass (mean over the three
-seeds).}
+\caption{Stage 2: different words used in each pass (mean over seeds).}
 \label{fig:s2-rounds-vocab}
 \end{figure}
 
-% >>> FIGURE FROM EXCEL: sheet "S2 Rounds", chart "Stage 2: entropy per word per round"
+% >>> EXCEL: sheet "S2 Rounds", chart "Stage 2: entropy per word per round"
 % >>> save as figures/s2_rounds_entropy.png
 \begin{figure}[ht]
 \centering
@@ -720,40 +586,30 @@ seeds).}
 \label{fig:s2-rounds-entropy}
 \end{figure}
 
-\paragraph{Analysis.} None of the three measures shows a consistent trend.
-Success moved up and down by at most 9 points between passes (for example
-49.2\%, 46.7\%, 51.7\% and 50.8\% in run 13; 54.2\%, 49.2\%, 45.0\% and
-49.2\% in run 15), within the sampling variation of 120 episodes per pass.
-The active vocabulary was flat: 76--85 words per pass under the limit and
-440--510 under a cost (Figure~\ref{fig:s2-rounds-vocab}), and the entropy per
-word changed by less than 0.2 bits (Figure~\ref{fig:s2-rounds-entropy}). The
-only systematic change across passes was the growing use of emoji in run 11.
-Unlike the agents of Mordatch and Abbeel, which are trained by gradient
-descent, our agents only learn through their notes, and this was not enough
-to converge to a shared, more compact vocabulary.
+Mordatch and Abbeel~\cite{mordatch2018} found that agents converge to a
+compact vocabulary with training. Our four-pass runs show no such trend
+(Figures~\ref{fig:s2-rounds-success}--\ref{fig:s2-rounds-entropy}). Success
+varied by at most 9 points between passes, within sampling noise. The
+vocabulary stayed at 76--85 words per pass under the limit and 440--510 under
+a cost, and the entropy changed by less than 0.2 bits per word. The only
+trend was the rise of emoji in run 11. Unlike their agents, ours are not
+trained; they learn only through their notes, and that was not enough to
+build a shared, shorter vocabulary.
 
-\paragraph{Summary of stage 2.} The agents solved the task far above chance
-in all runs, with 70\% success when the channel was free. A token cost
-barely changed the messages: they stayed long English descriptions with the
-same entropy as English, plus some emoji and Chinese that did not help. The
-5-token limit reduced success to about 50\% and produced the only language
-with lower entropy than English: short lists of content words, about one bit
-per word and up to two bits per token below English and the captions of the
-same photos, and twice as compressible. Even then the messages carried six
-times the minimum information, and nothing changed with repeated passes.
+In short, in stage~2 the agents wrote ordinary English unless the channel
+forced brevity. Only the 5-token limit produced a language with lower entropy
+than English describing the same photos, at the cost of 12 to 22 points of
+success. A token cost led to some emoji and Chinese, without benefit.
 
 %=============================================================================
-\subsection{Overall answer to the research question}
+\subsection{Answer to the research question}
 %=============================================================================
-
-Table~\ref{tab:summary} brings both stages together.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Entropy per token of the agents' messages compared with
-same-content and general English (ranges over the runs of each group).
-$^{*}$Runs 09 and 10 are left out because of their emoji loops.}
+\caption{Entropy per token of the agents against same-content and general
+English. $^{*}$Runs 09 and 10 are excluded because of their emoji loops.}
 \label{tab:summary}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{rowpurple}{white}
@@ -762,20 +618,19 @@ $^{*}$Runs 09 and 10 are left out because of their emoji loops.}
 \rowcolor{headerpurple}
 \textbf{Stage} & \textbf{Group} & \textbf{Agents} & \textbf{Same content} & \textbf{General English} & \textbf{Success} \\
 \midrule
-1 & All conditions (B--F)            & 4.57--5.47 & 4.43 & 7.46--7.68 & 21.7--41.1\% \\
-2 & No pressure (02)                 & 7.54       & 7.71 & 7.76       & 70.0\% \\
-2 & Token cost (11, 12)$^{*}$        & 7.21--7.51 & 7.71 & 7.77--7.80 & 67.9--69.0\% \\
-2 & 5-token limit (07, 08, 13--15)   & 6.24--6.99 & 7.71 & 7.78--8.11 & 47.5--58.3\% \\
+1 & All conditions               & 4.57--5.47 & 4.43 & 7.46--7.68 & 21.7--41.1\% \\
+2 & No pressure (02)             & 7.54       & 7.71 & 7.76       & 70.0\% \\
+2 & Token cost (11, 12)$^{*}$    & 7.21--7.51 & 7.71 & 7.77--7.80 & 67.9--69.0\% \\
+2 & 5-token limit (07, 08, 13--15) & 6.24--6.99 & 7.71 & 7.78--8.11 & 47.5--58.3\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The language between the agents had lower entropy than general English in
-both stages, but for two different reasons. In stage~1 the cause was the
-closed domain: English describing the same shapes had an equally low
-entropy. In stage~2 the agents spoke ordinary English, with the same entropy
-as English, unless the channel forced them to be brief; only the 5-token
-limit produced messages with lower entropy than English describing the same
-photos, at the price of lower task success. In no condition did the messages
-approach the minimum information required by the task, and in no condition
-did the language become more compact with repeated interactions.
+The agents' language had lower entropy than general English in both stages,
+but for different reasons (Table~\ref{tab:summary}). In stage~1 the reason
+was the small domain, since English describing the same shapes was just as
+predictable. In stage~2 the agents matched English unless the channel limited
+them to five tokens; only then was their language less entropic than English
+with the same content, and success dropped. In no condition did the messages
+approach the minimum information the task needs, and in none did the
+language become more compact with practice.
