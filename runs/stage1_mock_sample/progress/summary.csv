@@ -1,8 +1,0 @@
-level,condition_id,seed,n_episodes,success_rate,success_first_half,success_second_half,success_last_10,mean_task_score,rx_valid_rate,coach_consistency_rate,coach_inflated,coach_hallucinated_tags,top_error_tags
-game,llm_free__budget-inf__fb-none__mem-none,0,12,0.417,0.5,0.333,0.4,0.75,1.0,,,,"wrong_shape:4, wrong_position:3, wrong_size:3, wrong_colour:2"
-game,llm_free__budget-inf__fb-scores_only__mem-per_run,0,12,0.75,0.667,0.833,0.7,0.917,1.0,,,,"wrong_shape:1, wrong_size:1, wrong_position:1, wrong_colour:1"
-game,llm_free__budget-inf__fb-diagnostic__mem-none,0,12,0.417,0.667,0.167,0.3,0.792,1.0,1.0,0,0,"wrong_shape:3, wrong_position:3, wrong_colour:3, wrong_size:1"
-game,llm_free__budget-inf__fb-prescriptive__mem-none,0,12,0.667,0.667,0.667,0.7,0.917,1.0,1.0,0,0,"wrong_colour:2, wrong_position:1, wrong_size:1"
-game,llm_free__budget-inf__fb-diagnostic__mem-per_run,0,12,0.667,0.5,0.833,0.7,0.917,1.0,0.917,1,1,"wrong_shape:1, wrong_size:1, wrong_position:1, wrong_colour:1"
-game,llm_free__budget-inf__fb-prescriptive__mem-per_run,0,12,0.75,0.667,0.833,0.8,0.938,1.0,1.0,0,0,"wrong_position:1, wrong_size:1, wrong_colour:1"
-run,ALL,all,72,0.611,0.5,0.722,0.7,0.872,1.0,0.979,1,1,"wrong_position:10, wrong_colour:10, wrong_shape:9, wrong_size:8"

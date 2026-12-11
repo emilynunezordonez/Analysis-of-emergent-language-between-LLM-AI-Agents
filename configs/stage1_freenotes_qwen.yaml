@@ -1,7 +1,7 @@
 # Stage 1, control for the notebook format: identical to configs/stage1_reflect5_qwen.yaml except memory.format: free.
 # The notes are one free text written by the agent, in its own words and form: no "Conventions / What worked /
 # What failed / Other notes" headings and no JSON. With the headings, Tx listed words under "worked" and "failed"
-# ("What failed: large, small") and stopped using the "failed" words (NOTES.md). This run checks whether that
+# ("What failed: large, small") and stopped using the "failed" words (results/stage1/README.md). This run checks whether that
 # comes from the template or from the model.
 #   python -m emergent.runner.run --config configs/stage1_freenotes_qwen.yaml --seeds 0 --output-dir runs/stage1_freenotes_seed0
 experiment:

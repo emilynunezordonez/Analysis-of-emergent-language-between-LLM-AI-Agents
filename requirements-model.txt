@@ -1,8 +1,8 @@
 # Real-model backend (Qwen2.5-VL). Install on the GPU machine after requirements.txt:
 #   pip install -r requirements-model.txt
-# These pins exist on PyPI but were NOT run in the development container (it had no GPU
-# and no access to huggingface.co). torch 2.6.0 is the CUDA 12.4 default build; pick the wheel for your
-# CUDA from https://pytorch.org if needed, and record the version that actually ran (manifest.json logs it).
+# torch 2.6.0 is the CUDA 12.4 default build; pick the wheel for your CUDA from https://pytorch.org if
+# needed. On Colab, torch is already installed: the notebooks do not use this file.
+# manifest.json of every run logs the versions that actually ran.
 torch==2.6.0
 torchvision==0.21.0
 transformers==4.51.3

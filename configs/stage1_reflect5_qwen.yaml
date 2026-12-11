@@ -3,7 +3,7 @@
 # except that each agent rewrites its notes once every 5 episodes, looking at those 5 episodes together:
 # Tx sees the 5 source images next to the 5 drawings the receiver made, Rx sees the 5 true images.
 # With one image per reflection, Tx wrote the content of its first success ("medium size, centered") as a convention
-# and repeated it for every image (NOTES.md). Seeing 5 different images at once is meant to make a lesson hold across images.
+# and repeated it for every image (results/stage1/README.md). Seeing 5 different images at once is meant to make a lesson hold across images.
 #   python -m emergent.runner.run --config configs/stage1_reflect5_qwen.yaml --seeds 0 --output-dir runs/stage1_reflect5_seed0
 experiment:
   name: stage1-reflect5-qwen

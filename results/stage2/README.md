@@ -104,7 +104,7 @@ Each seed folder holds:
 
 The re-runs go to new folders, `05_scores_notes_v2/` and `06_outcome_images_v2/`, so that the runner does not skip the finished v1 seeds still on Drive. 03 and 04 are kept as a record of the failure.
 
-## Next: the 5-token limit (07, 08)
+## Why the 5-token limit (07, 08)
 
 The runs above put no pressure on the language: picking 1 photo out of 40 needs about 5.3 bits, and Tx sends about 46 tokens of fluent English. Kharitonov et al. (2020) find that a protocol only moves towards the minimum information the task needs when the channel is a real bottleneck. Mordatch & Abbeel (2018) find that structure forms "out of necessity". So the next pair puts a 5-token limit on the channel. Tx is told about the limit; the channel enforces it.
 - **07, the control:** the limit alone, with no feedback and no notes, 1 round. Without notes nothing carries over between rounds, so a second round would only repeat the measurement.
@@ -206,7 +206,7 @@ These runs used commit `62e7e2f` on a Colab T4, on 9–10 Dec 2026. The channel 
 
 **In short:** a soft cost makes the 7B model try non-English codes (emoji, Chinese), the first behaviour in this project that was not present without pressure. But the codes are not shared with Rx, do not save tokens and are not refined: over 160 episodes per seed, neither the messages nor the notes respond to the numbers. As with the 5-token limit, the model does not use scalar feedback to change how it communicates.
 
-## Next: the score table and the loop stop (11, 12)
+## Why the score table and the loop stop (11, 12)
 
 In 09–10 the agents saw only the numbers of the previous episode, plus their own notes. The notes never mentioned the cost. The next runs add two things:
 
@@ -282,7 +282,7 @@ These runs used commit `cd4031a` on a Colab T4, on 10 Dec 2026.
 - In one seed it produced a stable convention, a fixed "➡️" prefix. It comes from Tx copying the shape of its own recent messages, carries no information, and is not shared with Rx.
 - Nothing shows the agents reasoning about the numbers: the notes never mention them, and the messages do not keep improving over the rounds.
 
-## Next: the 5-token limit with the score table (13, 14)
+## Why the 5-token limit with the score table (13, 14)
 
 Under the cost (11) the table shortened the messages, but there was nothing useful to learn: any reasonable description works. Under the 5-token limit, the first words decide success, so a table that shows which 5-token messages worked gives Tx something to learn from. Both runs are run 08 (limit + notes + outcome images) with these changes:
 

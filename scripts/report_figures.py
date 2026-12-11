@@ -139,22 +139,47 @@ def s2_zipf(wb) -> None:
     save(fig, "s2_zipf.png")
 
 
-def s2_rounds_entropy(wb) -> None:
-    data = rows(wb["S2 Rounds"], 5, [1, 2, 3, 6])
+def s2_rounds(wb, col: int, scale: float, ylim: tuple[float, float] | None, ylabel: str, title: str, name: str) -> None:
+    data = rows(wb["S2 Rounds"], 5, [1, 2, 3, col])
     runs = list(dict.fromkeys(d[0] for d in data))
     label = {d[0]: d[1] for d in data}
     fig, ax = plt.subplots(figsize=(6, 4.6))
     for k, run in enumerate(runs):
-        pts = [(d[2], d[3]) for d in data if d[0] == run]
+        pts = [(d[2], d[3] * scale) for d in data if d[0] == run]
         ax.plot([p[0] for p in pts], [p[1] for p in pts], color=SERIES[k], linewidth=2, marker="o", markersize=6,
                 markeredgecolor="white", label=f"Run {run}: {label[run]}")
     ax.set_xticks([1, 2, 3, 4])
-    ax.set_ylim(6, 7.6)
+    if ylim:
+        ax.set_ylim(*ylim)
     ax.set_xlabel("Pass")
-    ax.set_ylabel("Bits per word (N = 200)")
+    ax.set_ylabel(ylabel)
     ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
-    style(ax, "Stage 2: entropy per word per pass")
-    save(fig, "s2_rounds_entropy.png")
+    style(ax, title)
+    save(fig, name)
+
+
+def grouped_bars(ws, first: int, id_col: int, cols: list[int], labels: list[str], scale: float, ylabel: str, title: str,
+                 name: str, skip: tuple[str, ...] = (), ref: tuple[float, str] | None = None, ylim: tuple[float, float] | None = None,
+                 colours: list[str] | None = None, width: float = 7) -> None:
+    data = [d for d in rows(ws, first, [id_col] + cols) if str(d[0]) not in skip and isinstance(d[1], (int, float))]
+    ids = [str(d[0]) for d in data]
+    x = np.arange(len(ids))
+    n = len(cols)
+    w = 0.8 / n
+    fig, ax = plt.subplots(figsize=(width, 3.8))
+    for k in range(n):
+        vals = [(d[k + 1] or 0) * scale for d in data]
+        ax.bar(x + (k - (n - 1) / 2) * w, vals, w * 0.94, color=(colours or SERIES)[k], label=labels[k])
+    if ref:
+        ax.axhline(ref[0], color=MUTED, linestyle="--", linewidth=1, label=ref[1])
+    ax.set_xticks(x, ids)
+    if ylim:
+        ax.set_ylim(*ylim)
+    ax.set_ylabel(ylabel)
+    if n > 1 or ref:
+        ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=min(n + bool(ref), 5))
+    style(ax, title)
+    save(fig, name)
 
 
 def main() -> None:
@@ -163,7 +188,26 @@ def main() -> None:
     s1_success_by_pass(wb)
     s2_entropy(wb)
     s2_zipf(wb)
-    s2_rounds_entropy(wb)
+    s2_rounds(wb, 6, 1, (6, 7.6), "Bits per word (N = 200)", "Stage 2: entropy per word per pass", "s2_rounds_entropy.png")
+    s2_rounds(wb, 4, 100, (0, 80), "Success (%)", "Stage 2: success per pass", "s2_rounds_success.png")
+    s2_rounds(wb, 8, 1, (0, 600), "Different words per pass (mean over seeds)", "Stage 2: active vocabulary per pass", "s2_rounds_vocab.png")
+    grouped_bars(wb["S1 Performance"], 5, 1, [7, 8, 9, 10, 6], ["Shape", "Colour", "Position", "Size", "Success"], 100,
+                 "Accuracy (%)", "Stage 1: accuracy per attribute", "s1_accuracy.png", ylim=(0, 100),
+                 colours=[SERIES[0], SERIES[1], SERIES[2], SERIES[3], SERIES[6]])
+    grouped_bars(wb["S1 Language"], 6, 1, [8, 9], ["Agents", "General English"], 1, "Bits per token (N = 300)",
+                 "Stage 1: entropy per token", "s1_entropy_token.png", skip=("T", "Template"), ref=(4.43, "Same-content template"), ylim=(0, 9))
+    grouped_bars(wb["S1 Language"], 6, 1, [11, 12], ["Agents", "General English"], 1, "Bits per message",
+                 "Stage 1: bits per message", "s1_bits_message.png", skip=("T", "Template"), ref=(np.log2(180), "$H_{min}$ = 7.49 bits"))
+    grouped_bars(wb["S2 Performance"], 6, 1, [7], ["Success"], 100, "Success (DINOv2 rank 1, %)", "Stage 2: success per run",
+                 "s2_success.png", ref=(2.5, "Chance (2.5%)"), ylim=(0, 80))
+    grouped_bars(wb["S2 Entropy"], 6, 1, [5, 6], ["Agents", "General English"], 1, "Bits per word (N = 400)",
+                 "Stage 2: entropy per word", "s2_entropy_word.png", skip=("Cap",), ref=(7.20, "Same-content captions"), ylim=(0, 9))
+    grouped_bars(wb["S2 Entropy"], 6, 1, [9, 10], ["Agents", "General English"], 1, "Bits per token (N = 500)",
+                 "Stage 2: entropy per token", "s2_entropy_token.png", skip=("Cap",), ref=(7.71, "Same-content captions"), ylim=(0, 9))
+    grouped_bars(wb["S2 Compression"], 5, 1, [5, 6], ["Agents", "General English"], 1, "lzma bits per character",
+                 "Stage 2: compressed size (lzma)", "s2_compression.png", skip=("Cap",))
+    grouped_bars(wb["S2 Symbols"], 5, 1, [3, 5], ["With emoji", "With Chinese"], 1, "Messages", "Stage 2: messages with emoji or Chinese",
+                 "s2_symbols.png", colours=[SERIES[3], SERIES[4]])
 
 
 if __name__ == "__main__":

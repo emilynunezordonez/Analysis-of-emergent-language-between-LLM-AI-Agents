@@ -1,9 +1,7 @@
 % ============================================================================
 % RESULTS
 % Packages: graphicx, booktabs, amsmath, xcolor[table] (headerpurple, rowpurple)
-% Figures: every figure is a chart in results_metrics.xlsx. In Excel,
-% right-click the chart > "Save as Picture..." and use the file name given
-% in the comment above each figure.
+% Figures: report/figures/, made by scripts/report_figures.py
 % ============================================================================
 
 \section{Results}
@@ -100,8 +98,6 @@ Ceiling & 30 & 63.3\% & -- & -- & -- & 90.0\% & 73.3\% & -- \\
 \end{tabular}
 \end{table}
 
-% >>> EXCEL: sheet "S1 Performance", chart "Stage 1: accuracy per attribute"
-% >>> save as figures/s1_accuracy.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s1_accuracy.png}
@@ -155,8 +151,6 @@ Template & 11.0 & 14.7 & 4.43 & -- & 65.1 & -- & 8.7 & 22 & -- & 1.11 & -- \\
 \end{tabular}
 \end{table}
 
-% >>> EXCEL: sheet "S1 Language", chart "Stage 1: entropy per token, agents vs English"
-% >>> save as figures/s1_entropy_token.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s1_entropy_token.png}
@@ -165,8 +159,6 @@ same-content template has 4.43 bits per token.}
 \label{fig:s1-entropy}
 \end{figure}
 
-% >>> EXCEL: sheet "S1 Language", chart "Stage 1: bits per message"
-% >>> save as figures/s1_bits_message.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s1_bits_message.png}
@@ -219,8 +211,6 @@ F  & 2 & 41.1\% & 64.4\% & 53.3\% & 7.2 & 5.03 & 46.0 \\
 \end{tabular}
 \end{table}
 
-% >>> EXCEL: sheet "S1 Rounds", chart "Stage 1: success by pass"
-% >>> save as figures/s1_success_by_pass.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.7\linewidth]{figures/s1_success_by_pass.png}
@@ -310,8 +300,6 @@ median length written by the transmitter.}
 \end{tabular}
 \end{table}
 
-% >>> EXCEL: sheet "S2 Performance", chart "Stage 2: success per run"
-% >>> save as figures/s2_success.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_success.png}
@@ -340,8 +328,6 @@ words in the channel.
 
 \subsubsection{Information per message}
 
-% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: bits per message (log scale)"
-% >>> save as figures/s2_bits_message.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_bits_message.png}
@@ -350,8 +336,6 @@ scale). $H_{\min} = 5.32$ bits.}
 \label{fig:s2-bits}
 \end{figure}
 
-% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: bits per message vs success"
-% >>> save as figures/s2_bits_vs_success.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_bits_vs_success.png}
@@ -408,8 +392,6 @@ Captions & 11.2 & 13.7 & 7.20 & -- & -- & 7.71 & -- & -- & 106.5 & -- & 5.32 \\
 \end{tabular}
 \end{table}
 
-% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: entropy per word, agents vs English"
-% >>> save as figures/s2_entropy_word.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_entropy_word.png}
@@ -418,8 +400,6 @@ captions of the same photos have 7.20 bits per word.}
 \label{fig:s2-entropy-word}
 \end{figure}
 
-% >>> EXCEL: sheet "S2 Entropy", chart "Stage 2: entropy per token, agents vs English"
-% >>> save as figures/s2_entropy_token.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_entropy_token.png}
@@ -479,8 +459,6 @@ Captions & 40 & -- & 4.07 & -- & 222 & $-0.77$ \\
 \end{tabular}
 \end{table}
 
-% >>> EXCEL: sheet "S2 Compression", chart "Stage 2: compressed size (lzma)"
-% >>> save as figures/s2_compression.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_compression.png}
@@ -489,8 +467,6 @@ general English.}
 \label{fig:s2-compression}
 \end{figure}
 
-% >>> EXCEL: sheet "S2 Zipf", chart "Stage 2: word rank-frequency (Zipf)"
-% >>> save as figures/s2_zipf.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_zipf.png}
@@ -537,8 +513,6 @@ success. Runs without them are omitted.}
 \end{tabular}
 \end{table}
 
-% >>> EXCEL: sheet "S2 Symbols", chart "Stage 2: messages with emoji or Chinese"
-% >>> save as figures/s2_symbols.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/s2_symbols.png}
@@ -559,8 +533,6 @@ limit no emoji appeared.
 
 \subsubsection{Passes}
 
-% >>> EXCEL: sheet "S2 Rounds", chart "Stage 2: success per round"
-% >>> save as figures/s2_rounds_success.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_rounds_success.png}
@@ -568,8 +540,6 @@ limit no emoji appeared.
 \label{fig:s2-rounds-success}
 \end{figure}
 
-% >>> EXCEL: sheet "S2 Rounds", chart "Stage 2: active vocabulary per round"
-% >>> save as figures/s2_rounds_vocab.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_rounds_vocab.png}
@@ -577,8 +547,6 @@ limit no emoji appeared.
 \label{fig:s2-rounds-vocab}
 \end{figure}
 
-% >>> EXCEL: sheet "S2 Rounds", chart "Stage 2: entropy per word per round"
-% >>> save as figures/s2_rounds_entropy.png
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/s2_rounds_entropy.png}
