@@ -1,0 +1,3 @@
+# TX memory (version 32)
+
+The receiver tends to focus on the main subject while often omitting background details. They frequently capture the primary elements of the scene but may miss smaller or less prominent features. This approach results in successful reconstructions when the main subject is clearly defined, but can lead to failures when the background or additional elements are significant. The receiver's tendency to prioritize the main subject over the surrounding context suggests a strong emphasis on identifying the core elements of the image, which can be both effective and limiting depending on the specific requirements of the task.

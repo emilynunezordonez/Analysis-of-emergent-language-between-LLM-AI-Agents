@@ -24,7 +24,7 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `10_cost_notes/` | `stage2_cost_notes_qwen.yaml`: as 09 + scores + free notes + outcome images, 4 rounds | 3 × 160 | valid (memory working) |
 | `11_cost_table_notes/` | `stage2_cost_table_notes_qwen.yaml`: as 10 + table of each agent's last 10 episodes with numbers + loop stop | 3 × 160 | valid (memory working) |
 | `12_cost_table/` | `stage2_cost_table_qwen.yaml`: as 11 without notes | 1 × 129 | **partial**: seed 0 only, stopped at episode 129 of 160 |
-| `13_limit5_table/` | `stage2_limit5_table_qwen.yaml`: 5-token limit + "detail within the limit" + table with pointer + notes, 4 rounds | 3 × 160 | running |
+| `13_limit5_table/` | `stage2_limit5_table_qwen.yaml`: 5-token limit + "detail within the limit" + table with pointer + notes, 4 rounds | 3 × 160 | valid (memory working) |
 | `14_limit5_table_reason/` | `stage2_limit5_table_reason_qwen.yaml`: as 13 + private reasoning before the message | 3 × 160 | valid (memory working) |
 | `15_limit5_table_partner/` | `stage2_limit5_table_partner_qwen.yaml`: as 13 + the receiver's prompt in Tx's table ("what the receiver understood") | 3 × 160 | planned |
 

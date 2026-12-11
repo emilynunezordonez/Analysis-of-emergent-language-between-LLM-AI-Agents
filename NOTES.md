@@ -416,3 +416,25 @@ Details in `results/stage2/README.md`. Run 14 = 5-token limit + "detail within t
 Run 14 and the earlier runs suggest that most changes come from the model's defaults or from copying itself, not from adapting to the partner. Tx's table showed what reached the receiver and the numbers, but not how the receiver read the message. Run 15 adds that column (`feedback.table_shows_partner`: the receiver's prompt per episode, in Tx's table only). Otherwise it is identical to run 13 (4 rounds × 3 seeds), so 13 vs 15 isolates the effect of seeing the partner's interpretation.
 
 What to look for: Tx words that change after the receiver misreads them; the receiver's prompts reusing Tx's words more often; and whether success or rank improves across rounds more than in 13.
+
+### Results of run 13 (2026-12-11)
+
+Run 13 is the 5-token limit with the "detail within the limit" wording, the score table with the pointer, notes and outcome images, over 4 rounds and 3 seeds (480 episodes).
+
+| Run | Success | Seeds | Median Tx tokens | Words that arrive | Messages that fit in 5 tokens |
+|---|---|---|---|---|---|
+| 07 limit only | 0.58 | 0.62 / 0.62 / 0.50 | 10 | 3.9 | 4% |
+| 08 limit + notes | 0.56 | 0.57 / 0.60 / 0.50 | 18 | 3.9 | 0% |
+| 13 wording + table + pointer + notes | 0.50 | 0.48 / 0.49 / 0.51 | 7 | 3.4 | 32% |
+| 14 as 13 + private reasoning | 0.48 | 0.45 / 0.49 / 0.49 | 8 | 3.2 | 10% |
+
+- **The wording shortened the messages, but success did not rise.** Telling Tx about the limit cut the median from 10–18 tokens to 7. Yet success fell to 0.50 (from 0.58 in 07), and messages that fit in 5 tokens did no better than the ones cut by the channel (0.46 vs 0.52).
+- **There was no learning across rounds.** Success by round was 0.49, 0.47, 0.52 and 0.51, flat in every seed.
+- **Each seed settled on a format from episode 0 and kept it.**
+  - Seed 0 wrote short space-separated lists, such as "bicycle beach rocks" (median 4 tokens; 134 of 160 fit).
+  - Seeds 1 and 2 wrote comma lists of about 8 tokens, which the channel cuts, often leaving a dangling comma.
+  - Success was about the same in all three seeds, so the format that fits is not better.
+- **Tx changed its message for the same photo regardless of the outcome.** Across the 4 rounds, Tx almost never repeated a message. In seed 0, Tx kept the message 9 of 57 times after a success and 6 of 63 after a failure. No convention formed.
+- **The notes ignore the table and the limit.** No Tx snapshot (480) mentions the table or tokens. The final notes describe the receiver in general terms ("tends to focus on the main subject") without changing Tx's strategy.
+- **Rx falls into fixed endings.** In seed 0, 122 of 160 prompts end with "on a sunny day".
+- **Conclusion:** neither the table with the pointer nor the reasoning (14) produced adaptation. The format depends on the seed and the wording, which points to model defaults rather than learning between the agents. Run 15 tests whether showing Tx what the receiver understood changes this.
