@@ -17,7 +17,7 @@ import statistics
 from pathlib import Path
 
 from openpyxl import Workbook
-from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.chart import BarChart, LineChart, Reference, ScatterChart, Series
 from openpyxl.drawing.image import Image
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
@@ -141,6 +141,7 @@ def guide(wb: Workbook) -> None:
         ["S2 Compression", "Stage 2: redundancy, compression, vocabulary, Zipf slope and conditional entropy."],
         ["S2 Rounds", "Stage 2: success, entropy and active vocabulary in each pass over the 40 photos (4-pass runs)."],
         ["S2 Symbols", "Stage 2: messages that contain emoji or Chinese characters, their success, and emoji use per pass."],
+        ["S2 Zipf", "Stage 2: word rank-frequency data and log-log chart."],
         ["Figures", "The figures used in the report (PNG)."],
         [],
         ["Metric", "Definition"],
@@ -223,7 +224,16 @@ def stage1(wb: Workbook) -> None:
     title(ws, "Stage 1: by pass over the 30 images", "Runs O, R5 and F made 2 passes per seed. Entropy per word on samples of 200 words.")
     headers = ["Id", "Condition", "Round", "Success", "Position", "Size", "Words/msg", "H/word (N=200)", "Active vocabulary (per seed)"]
     data = [[r["group"], r["label"], int(r["round"]), num(r["success"]), num(r["position_accuracy"]), num(r["size_accuracy"]), num(r["mean_words"]), num(r["H_word_rarefied"]), num(r["active_vocab_per_seed"])] for r in rounds]
-    table(ws, 4, headers, data, [None, None, "0", "0.0%", "0.0%", "0.0%", "0.0", "0.00", "0.0"], [6, 40, 8, 10, 10, 10, 11, 12, 14])
+    first, last = table(ws, 4, headers, data, [None, None, "0", "0.0%", "0.0%", "0.0%", "0.0", "0.00", "0.0"], [6, 40, 8, 10, 10, 10, 11, 12, 14])
+    top = last + 3
+    ws.cell(top, 1, "Success by pass (from the table above)").font = Font(name=FONT, bold=True, size=10)
+    groups = []
+    for r in rounds:
+        if r["group"] not in groups:
+            groups.append(r["group"])
+    pivot = [[g, *[f"=D{first + i}" for i, r in enumerate(rounds) if r["group"] == g]] for g in groups]
+    p_first, p_last = table(ws, top + 1, ["Id", "Pass 1", "Pass 2"], pivot, [None, "0.0%", "0.0%"])
+    ws.add_chart(bar_chart("Stage 1: success by pass", "Success (all four attributes)", ws, (1,), [2, 3], top + 1, (p_first, p_last), None, [SERIES[0], SERIES[1]]), f"E{top}")
 
 
 def stage2(wb: Workbook) -> None:
@@ -263,7 +273,61 @@ def stage2(wb: Workbook) -> None:
     f2 = "0.00"
     first, last = table(ws, 5, headers, data, [None, None, "0.0", "0.0", f2, f2, "+0.00;-0.00", f2, f2, f2, "+0.00;-0.00", f2, f2, f2, f2, "0.0", "0.0", "0.0", f2, "0.0%"],
                         [6, 30] + [11] * 18, highlight={len(data) - 1})
-    note(ws, last + 1, "Run 09 has messages that repeat a phrase many times (no loop stop before run 11), which lowers its token entropy artificially.")
+    note(ws, last + 1, "Runs 09 and 10 have messages that repeat one emoji until the 400-token cap (no loop stop before run 11), which lowers their token entropy artificially.")
+    ws.cell(5, 21, "Success").font = Font(name=FONT, bold=True, color="FFFFFF", size=10)
+    ws.cell(5, 21).fill = HEADER_FILL
+    ws.cell(5, 21).alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    ws.column_dimensions["U"].width = 10
+    for i in range(first, last):
+        ws.cell(i, 21, f"='S2 Performance'!G{i}").number_format = "0.0%"
+        ws.cell(i, 21).font = Font(name=FONT, size=10)
+    chart = bar_chart("Stage 2: bits per message (log scale)", "Bits per message", ws, (1,), [16, 17], 5, (first, last - 1), None, [SERIES[0], SERIES[1]])
+    chart.y_axis.scaling.logBase = 10
+    chart.y_axis.scaling.min = 1
+    chart.y_axis.scaling.max = 1000
+    ws.add_chart(chart, f"A{last + 21}")
+    # Scatter: bits per message vs success, one series per kind of pressure.
+    top = last + 3
+    ws.cell(top, 22, "Bits/msg vs success, grouped by pressure").font = Font(name=FONT, bold=True, size=10)
+    order = [("None", ["02"]), ("Token cost", ["09", "10", "11", "12"]), ("5-token limit", ["07", "08", "13", "14", "15"])]
+    row_of = {r["run"]: first + i for i, r in enumerate(agents)}
+    sc = ScatterChart()
+    sc.title = "Stage 2: bits per message vs success"
+    sc.style = 13
+    sc.x_axis.title = "Bits per message (log scale)"
+    sc.y_axis.title = "Success (DINOv2 rank 1)"
+    r0 = top + 1
+    for k, (kind, runs_) in enumerate(order):
+        ws.cell(r0, 22, kind).font = Font(name=FONT, bold=True, size=10)
+        ws.cell(r0, 23, "Bits/msg").font = Font(name=FONT, bold=True, size=10)
+        ws.cell(r0, 24, "Success").font = Font(name=FONT, bold=True, size=10)
+        for j, run in enumerate(runs_):
+            ws.cell(r0 + 1 + j, 22, run)
+            ws.cell(r0 + 1 + j, 23, f"=P{row_of[run]}").number_format = "0.0"
+            ws.cell(r0 + 1 + j, 24, f"=U{row_of[run]}").number_format = "0.0%"
+        xs = Reference(ws, min_col=23, min_row=r0 + 1, max_row=r0 + len(runs_))
+        ys = Reference(ws, min_col=24, min_row=r0 + 1, max_row=r0 + len(runs_))
+        series = Series(ys, xs, title=kind)
+        series.marker.symbol = "circle"
+        series.marker.size = 9
+        series.marker.graphicalProperties.solidFill = SERIES[k]
+        series.marker.graphicalProperties.line.solidFill = SERIES[k]
+        series.graphicalProperties.line.noFill = True
+        sc.series.append(series)
+        r0 += len(runs_) + 2
+    sc.x_axis.scaling.logBase = 10
+    sc.x_axis.scaling.min = 10
+    sc.x_axis.scaling.max = 1000
+    sc.y_axis.scaling.min = 0
+    sc.y_axis.scaling.max = 0.8
+    sc.roundedCorners = False
+    sc.height, sc.width = 8.5, 16
+    sc.x_axis.delete = False
+    sc.y_axis.delete = False
+    sc.legend.position = "b"
+    sc.legend.overlay = False
+    sc.title.overlay = False
+    ws.add_chart(sc, f"K{last + 21}")
     ws.add_chart(bar_chart("Stage 2: entropy per word, agents vs English", "Bits per word (N = 400)", ws, (1,), [5, 6], 5, (first, last - 1), None, [SERIES[0], SERIES[1]]), f"A{last + 3}")
     ws.add_chart(bar_chart("Stage 2: entropy per token, agents vs English", "Bits per token (N = 500)", ws, (1,), [9, 10], 5, (first, last - 1), None, [SERIES[0], SERIES[1]]), f"K{last + 3}")
 
@@ -292,8 +356,8 @@ def stage2(wb: Workbook) -> None:
     first, last = table(ws, 4, headers, data, [None, None, "0", "0.0%", "0.0", "0.00", "0.00", "0.0", "0.0", "0.00"], [6, 30, 8, 10, 10, 11, 11, 13, 11, 9])
     # Pivot (round x run) built with formulas, for the line charts.
     runs = sorted({r["run"] for r in rounds})
-    for block, (col_src, name, fmt) in enumerate([(4, "Success", "0.0%"), (8, "Active vocabulary", "0.0")]):
-        top = last + 3 + block * 8
+    for block, (col_src, name, fmt) in enumerate([(4, "Success", "0.0%"), (8, "Active vocabulary", "0.0"), (6, "Entropy per word", "0.00")]):
+        top = last + 3 + block * 18
         ws.cell(top, 12, name).font = Font(name=FONT, bold=True, size=10)
         ws.cell(top + 1, 12, "Round").font = Font(name=FONT, bold=True, size=10)
         for j, run in enumerate(runs):
@@ -354,6 +418,57 @@ def symbols(wb: Workbook) -> None:
     ws.add_chart(bar_chart("Stage 2: messages with emoji or Chinese", "Messages", ws, (1,), [3, 5], 4, (first, last), None, [SERIES[3], SERIES[4]]), f"A{last + 3}")
 
 
+def zipf(wb: Workbook) -> None:
+    from collections import Counter
+
+    from emergent.analysis.descriptive import words
+    from emergent.analysis.stage2_info import alice_windows, alice_words
+
+    def corpus(folder: str) -> list[str]:
+        return [json.loads(line)["channel"]["received_message"] or "" for f in sorted(glob.glob(f"results/stage2/{folder}/*/episodes.jsonl")) for line in open(f, encoding="utf-8") if line.strip()]
+
+    base = corpus("02_baseline")
+    caps = [item["caption"] for item in json.loads(Path("data/stage2/metadata.json").read_text(encoding="utf-8"))]
+    alice = alice_windows(alice_words(), [len(words(t)) for t in base], seed=2)
+    sets = [("02 Baseline", base), ("09 Cost", corpus("09_cost_control")), ("13 Limit 5 + table + notes", corpus("13_limit5_table")), ("English (Alice, matched to 02)", alice), ("English captions", caps)]
+    freqs = []
+    for _, texts in sets:
+        counts = sorted(Counter(w for t in texts for w in words(t)).values(), reverse=True)
+        total = sum(counts)
+        freqs.append([c / total for c in counts])
+    ws = wb.create_sheet("S2 Zipf")
+    title(ws, "Stage 2: word rank-frequency (Zipf)", "Relative frequency of each word against its rank, for three runs and the two English references. Plot on log-log axes.")
+    n = max(len(f) for f in freqs)
+    data = [[rank, *[f[rank - 1] if rank <= len(f) else None for f in freqs]] for rank in range(1, n + 1)]
+    first, last = table(ws, 4, ["Rank", *[name for name, _ in sets]], data, ["0", *["0.00000"] * len(sets)], [8] + [16] * len(sets))
+    sc = ScatterChart()
+    sc.title = "Stage 2: word rank-frequency (Zipf)"
+    sc.x_axis.title = "Rank (log scale)"
+    sc.y_axis.title = "Relative frequency (log scale)"
+    colours = [SERIES[0], SERIES[4], SERIES[3], SERIES[1], SERIES[2]]
+    for k, (name, _) in enumerate(sets):
+        m = len(freqs[k])
+        series = Series(Reference(ws, min_col=2 + k, min_row=first, max_row=first + m - 1), Reference(ws, min_col=1, min_row=first, max_row=first + m - 1), title=name)
+        series.marker.symbol = "none"
+        series.graphicalProperties.line.solidFill = colours[k]
+        series.graphicalProperties.line.width = 22000
+        series.smooth = False
+        sc.series.append(series)
+    sc.x_axis.scaling.logBase = 10
+    sc.y_axis.scaling.logBase = 10
+    sc.x_axis.scaling.min = 1
+    sc.y_axis.scaling.min = 0.0001
+    sc.y_axis.scaling.max = 0.1
+    sc.roundedCorners = False
+    sc.height, sc.width = 9, 16
+    sc.x_axis.delete = False
+    sc.y_axis.delete = False
+    sc.legend.position = "b"
+    sc.legend.overlay = False
+    sc.title.overlay = False
+    ws.add_chart(sc, "H4")
+
+
 def figures(wb: Workbook) -> None:
     ws = wb.create_sheet("Figures")
     title(ws, "Figures used in the report", "Files in report/figures/.")
@@ -378,6 +493,7 @@ def main() -> None:
     stage1(wb)
     stage2(wb)
     symbols(wb)
+    zipf(wb)
     figures(wb)
     for ws in wb.worksheets:
         ws.sheet_view.showGridLines = False
