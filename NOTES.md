@@ -400,3 +400,13 @@ Agreed with Emily: run 08's setup plus four changes.
 - **4 rounds,** with the notes kept.
 
 Run 14 adds private reasoning (`tx.reason_first`). 13 and 14 are meant to run in parallel on two Colab accounts. Several changes at once: a gain over 08 shows that the combination works, not which part. The professor should still confirm the wording change.
+
+### Results of run 14 (2026-12-11)
+
+Details in `results/stage2/README.md`. Run 14 = 5-token limit + "detail within the limit" + table with pointer + notes + private reasoning, 4 rounds.
+- **Success fell to 0.48,** against 0.56–0.58 in 07–08.
+- **Tx adapted to the limit for the first time.** The median message is 8 tokens (18 in 08), written as a comma-separated list starting with the subject.
+- **The commas eat the budget.** Only 3.2 words arrive (4.0 before), and 30% of the arrived messages end in a dangling comma.
+- **Rx settled into a fixed generic ending per seed** ("detailed textures, realistic lighting, 512x512").
+- **The reasoning describes the photo or the receiver,** almost never the table.
+- **Run 13 (the same without reasoning) is still to be run,** to separate the causes.

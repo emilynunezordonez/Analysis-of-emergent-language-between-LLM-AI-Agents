@@ -1,0 +1,14 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-5__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__table-10/seed2/ep0000",
+  "timestamp_utc": "2026-12-11T00:44:40.173326+00:00",
+  "version": 0,
+  "token_count": 0,
+  "content": {
+    "conventions": [],
+    "worked": [],
+    "failed": [],
+    "notes": []
+  },
+  "rendered": ""
+}

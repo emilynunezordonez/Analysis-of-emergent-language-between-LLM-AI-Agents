@@ -1,0 +1,19 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-5__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__table-10/seed2/ep0031",
+  "timestamp_utc": "2026-12-11T00:55:16.779459+00:00",
+  "version": 6,
+  "token_count": 55,
+  "content": {
+    "conventions": [],
+    "worked": [],
+    "failed": [],
+    "notes": [
+      {
+        "text": "The receiver tends to simplify descriptions, often omitting specific details like the background or additional objects. This results in reconstructions that are less detailed and less similar to the original images compared to the intended messages. The receiver focuses on key elements but may lose context or minor details.",
+        "added_version": 3
+      }
+    ]
+  },
+  "rendered": "The receiver tends to simplify descriptions, often omitting specific details like the background or additional objects. This results in reconstructions that are less detailed and less similar to the original images compared to the intended messages. The receiver focuses on key elements but may lose context or minor details."
+}

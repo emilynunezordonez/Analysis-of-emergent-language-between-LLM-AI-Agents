@@ -25,7 +25,7 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `11_cost_table_notes/` | `stage2_cost_table_notes_qwen.yaml`: as 10 + table of each agent's last 10 episodes with numbers + loop stop | 3 × 160 | valid (memory working) |
 | `12_cost_table/` | `stage2_cost_table_qwen.yaml`: as 11 without notes | 1 × 129 | **partial**: seed 0 only, stopped at episode 129 of 160 |
 | `13_limit5_table/` | `stage2_limit5_table_qwen.yaml`: 5-token limit + "detail within the limit" + table with pointer + notes, 4 rounds | 3 × 160 | planned |
-| `14_limit5_table_reason/` | `stage2_limit5_table_reason_qwen.yaml`: as 13 + private reasoning before the message | 3 × 160 | planned |
+| `14_limit5_table_reason/` | `stage2_limit5_table_reason_qwen.yaml`: as 13 + private reasoning before the message | 3 × 160 | valid (memory working) |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;
@@ -296,3 +296,48 @@ Under the cost (11) the table shortened the messages, but there was nothing usef
    - Without a `MESSAGE:` line, Tx is asked once more; after that, its last line is sent.
 
 These are several changes at once. A difference from 08 shows that the combination works, not which change caused it. What 14 shows beyond 13 is the effect of the reasoning step.
+
+## Results: the 5-token limit with table, pointer and private reasoning (14)
+
+Run 14 ran on Colab on 10–11 Dec 2026: 3 seeds × 160 episodes, all 192 note updates successful, no failures and no loops. Tx always wrote a `MESSAGE:` line; no retry was needed. Run 13 (the same without the reasoning) has not been run yet, so the effect of the reasoning cannot be separated from that of the wording and the table.
+
+| Condition | n | Success (DINOv2) | CLIP rank 1 | Mean rank | Right category | Tx tokens sent, median | Messages cut | Words that arrive, mean | Tx / Rx / judge score | s / episode |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 07: limit only | 120 | 0.58 | 0.66 | 2.94 | 0.94 | 10 | 96% | 3.97 | 7.63 / 7.63 / 7.60 | 10 |
+| 08: limit + notes | 240 | 0.56 | 0.61 | 3.50 | 0.95 | 18 | 100% | 3.96 | 7.65 / 7.60 / 7.58 | 16 |
+| 14: + wording + table with pointer + private reasoning, round 1 | 120 | 0.48 | – | – | – | 8 | – | – | – | – |
+| 14: round 2 | 120 | 0.49 | – | – | – | 8 | – | – | – | – |
+| 14: round 3 | 120 | 0.48 | – | – | – | 8 | – | – | – | – |
+| 14: round 4 | 120 | 0.45 | – | – | – | 7 | – | – | – | – |
+| 14: all rounds | 480 | **0.48** | 0.56 | 4.64 | 0.94 | 8 | 90% | 3.20 | 7.59 / 7.42 / 7.55 | 22 |
+
+**Success per seed:** 14: 0.45 / 0.49 / 0.49. **Per category:** animal 0.69, flower 0.52, bike 0.45, house 0.43, car 0.29 (08: 0.83, 0.60, 0.35, 0.52, 0.48).
+
+### Findings
+
+1. **Tx did adapt to the limit, for the first time.**
+   - The median message fell from 18 tokens (08) and 10 (07) to 8, and 49 of 480 messages fit in 5 tokens; in 07 and 08, 5 of 360 did.
+   - The style changed completely: 93% of messages are a comma-separated list that starts with the subject ("Yellow car, white roof, autumn leaves.", "Stone house, thatched roof, red door."). None start with an article.
+   - In 08 Tx wrote fluent sentences that were cut.
+2. **But success fell, from 0.56–0.58 to 0.48.** The standard error is about 2–3 points, so the drop is real. Success is flat or slightly falling over the rounds (0.48, 0.49, 0.48, 0.45).
+3. **The list format wastes the 5 tokens on commas.**
+   - Every comma is a token. In 14 only 3.2 words arrive on average, against 4.0 in 07 and 08.
+   - 30% of the messages that arrive end in a dangling comma ("Blue car, bags,", "Old car, gray,"), against 13% in 07–08.
+   - Fewer content words means less to tell 40 photos apart. Cars suffer most (0.29), since telling them apart needs make, colour and setting.
+   - When the same photo got exactly the same 5 tokens in 08 and 14 (35 cases), success was about the same (0.65 against 0.63). So the drop comes from what Tx sends, not from Rx.
+4. **Rx settled into a fixed ending per seed.**
+   - Seed 0 ends 70 of the 80 prompts in rounds 3–4 with "detailed textures, realistic lighting, 512x512", and puts "512x512" in all 160 prompts.
+   - Seed 1 ends with "close-up, detailed textures, realistic depiction". Seed 2 ends with "natural outdoor setting, daylight, realistic details".
+   - This is the same self-imitation through the table as the "➡️" prefix in run 11. On identical messages it did not change success measurably.
+5. **The private reasoning shows what Tx thinks, and it is not reading the table.**
+   - 207 of 480 reasonings start by describing the photo ("The image shows…").
+   - 189 explain the receiver ("The receiver tends to simplify details…").
+   - Only 24 mention correct or incorrect messages, only 12 mention the limit or the 5 tokens, and none mention the table.
+   - When the pointer is followed, the lesson Tx draws is vague: "The previous correct messages focused on the main subject and its surroundings".
+6. **The notes still blame the receiver** ("The receiver tends to simplify details…"), as in 08, 10 and 11.
+7. **Run time:** 22 s per episode. Tx writes about 65 tokens per episode (reasoning + message).
+
+**In short:**
+- With the new wording, the table, the pointer and private reasoning, Tx finally shortens its messages to the limit and puts the subject first.
+- But the telegraphic list it chooses spends tokens on punctuation, so fewer content words arrive, and success drops.
+- The reasoning shows that Tx thinks about the receiver and the photo, not about which of its past messages succeeded. Run 13 (same, without the reasoning) is needed to tell which change caused what.
