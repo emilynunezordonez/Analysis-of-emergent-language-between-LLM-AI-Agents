@@ -1,124 +1,170 @@
-"""Figures for the report: dataset samples (stage 1 and 2) and an example episode from run 13.
+"""Draw report figures as PNG files from report/results_metrics.xlsx.
 
-    python scripts/report_figures.py   # writes report/figures/*.png
+The workbook must have cached values (run the xlsx recalc after building it).
+The PNGs are written to report/figures/ and embedded in the workbook by
+scripts/build_results_workbook.py, next to the native Excel charts.
 """
 from __future__ import annotations
 
-import json
-import textwrap
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from PIL import Image
+import numpy as np
+import openpyxl
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "report" / "figures"
-RUN13 = ROOT / "results/stage2/13_limit5_table/stage2_limit5_table_seed0"
+BOOK = Path("report/results_metrics.xlsx")
+OUT = Path("report/figures")
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+INK, MUTED, GRID = "#191919", "#666666", "#e5e5e5"
+H_MIN = np.log2(40)
+# Label positions for the scatter (x factor, y shift in points of success, alignment).
+OFFSETS = {"07": (1.08, 0.8, "left"), "08": (1.08, -1.0, "left"), "13": (1.08, 1.2, "left"), "14": (1.08, -1.6, "left"),
+           "15": (0.92, 0.4, "right"), "02": (1.08, 1.6, "left"), "11": (1.0, -3.0, "center"), "12": (0.92, 0.5, "right"),
+           "10": (1.08, 0, "left"), "09": (1.08, 0, "left")}
 
 
-def stage2_samples() -> None:
-    meta = {m["image_id"]: m for m in json.loads((ROOT / "data/stage2/metadata.json").read_text())}
-    ids = ["car_01", "bike_05", "house_02", "flower_04", "animal_03"]
-    fig, axes = plt.subplots(1, 5, figsize=(12.5, 3.1))
-    for ax, i in zip(axes, ids):
-        ax.imshow(Image.open(ROOT / "data/stage2" / meta[i]["file"]))
-        ax.set_title(meta[i]["category"], fontsize=12)
-        ax.axis("off")
+def style(ax, title: str) -> None:
+    ax.set_title(title, fontsize=10, color=INK)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(MUTED)
+    ax.tick_params(colors=MUTED, labelsize=8)
+    ax.yaxis.label.set_color(INK)
+    ax.xaxis.label.set_color(INK)
+    ax.grid(True, axis="y", color=GRID, linewidth=0.7)
+    ax.set_axisbelow(True)
+
+
+def save(fig, name: str) -> None:
     fig.tight_layout()
-    fig.savefig(OUT / "stage2_dataset_samples.png", dpi=200, bbox_inches="tight")
+    fig.savefig(OUT / name, dpi=200)
     plt.close(fig)
+    print(OUT / name)
 
 
-def stage1_samples() -> None:
-    meta = json.loads((ROOT / "data/stage1/metadata.json").read_text())[:5]
-    fig, axes = plt.subplots(1, 5, figsize=(12.5, 3.3))
-    for ax, m in zip(axes, meta):
-        ax.imshow(Image.open(ROOT / "data/stage1/images" / f"{m['image_id']}.png"))
-        o = m["objects"][0]
-        ax.set_title(f"{o['size']} {o['colour']} {o['shape']}\n{o['position']}", fontsize=10)
-        ax.set_xticks([]), ax.set_yticks([])  # keep the frame: the images have a white background
-    fig.tight_layout()
-    fig.savefig(OUT / "stage1_dataset_samples.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+def rows(ws, first: int, cols: list[int]) -> list[list]:
+    out = []
+    r = first
+    while ws.cell(r, 1).value not in (None, ""):
+        out.append([ws.cell(r, c).value for c in cols])
+        r += 1
+    return out
 
 
-def episode_example() -> None:
-    episodes = [json.loads(line) for line in (RUN13 / "episodes.jsonl").open()]
-    rows = [episodes[0], episodes[1]]  # one success, one failure
-    fig, axes = plt.subplots(len(rows), 3, figsize=(12, 4.2 * len(rows)), gridspec_kw={"width_ratios": [1, 1.25, 1]})
-    for r, e in enumerate(rows):
-        src = Image.open(ROOT / "data/stage2/images" / f"{e['image_id']}.jpg")
-        recon_name = Path(e["rx"]["reconstruction_path"]).with_suffix(".jpg").name
-        recon = Image.open(next((RUN13 / "images").rglob(recon_name)))
-        axes[r, 0].imshow(src)
-        axes[r, 0].set_title("Source photo (seen by Tx)", fontsize=11)
-        axes[r, 2].imshow(recon)
-        ok = "success" if e["metrics"]["success"] else "failure"
-        axes[r, 2].set_title(f"Reconstruction: rank {e['metrics']['similarity_rank']} of 40 ({ok})", fontsize=11)
-        for c in (0, 2):
-            axes[r, c].axis("off")
-        wrap = lambda s, w=44: "\n".join(textwrap.wrap(s, w))
-        text = (f"Tx message:\n\"{wrap(e['tx']['message'])}\"\n\n"
-                f"Received by Rx (first 5 tokens):\n\"{wrap(e['channel']['received_message'])}\"\n\n"
-                f"Rx prompt to the image generator:\n\"{wrap(e['rx']['reconstruction'])}\"")
-        axes[r, 1].text(0.02, 0.5, text, va="center", ha="left", fontsize=10.5, family="DejaVu Sans")
-        axes[r, 1].axis("off")
-    fig.tight_layout()
-    fig.savefig(OUT / "episode_example_run13.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+def s1_success_by_pass(wb) -> None:
+    data = rows(wb["S1 Rounds"], 5, [1, 3, 4])
+    ids = list(dict.fromkeys(d[0] for d in data))
+    val = {(d[0], d[1]): d[2] * 100 for d in data}
+    x = np.arange(len(ids))
+    w = 0.36
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    for k, p in enumerate((1, 2)):
+        v = [val[(i, p)] for i in ids]
+        bars = ax.bar(x + (k - 0.5) * (w + 0.02), v, w, color=SERIES[k], label=f"Pass {p}")
+        for b, y in zip(bars, v):
+            ax.text(b.get_x() + b.get_width() / 2, y + 0.8, f"{y:.1f}%", ha="center", fontsize=8, color=INK)
+    ax.set_xticks(x, ids)
+    ax.set_ylabel("Success (all four attributes, %)")
+    ax.set_ylim(0, 50)
+    ax.legend(frameon=False, loc="upper left", fontsize=8)
+    style(ax, "Stage 1: success by pass")
+    save(fig, "s1_success_by_pass.png")
 
 
-def _json_card(image: Image.Image, record: dict, title: str, out: Path, framed: bool = False) -> None:
-    """One image with its metadata record printed beside it."""
-    text = json.dumps(record, indent=2, ensure_ascii=False)
-    text = "\n".join(textwrap.fill(line, 58, subsequent_indent=" " * (len(line) - len(line.lstrip()) + 2)) for line in text.splitlines())
-    fig, (ax_img, ax_txt) = plt.subplots(1, 2, figsize=(9.6, 4.6), gridspec_kw={"width_ratios": [1, 1.0]})
-    ax_img.imshow(image)
-    ax_img.set_title(title, fontsize=12)
-    if framed:
-        ax_img.set_xticks([]), ax_img.set_yticks([])
-    else:
-        ax_img.axis("off")
-    ax_txt.text(0.0, 0.5, text, va="center", ha="left", fontsize=9.5, family="DejaVu Sans Mono")
-    ax_txt.axis("off")
-    fig.tight_layout()
-    fig.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    out.with_suffix(".json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+def s2_entropy(wb) -> None:
+    ws = wb["S2 Entropy"]
+    data = [d for d in rows(ws, 6, [1, 16, 17, 21]) if d[0] != "Cap" and isinstance(d[2], (int, float))]
+    runs = [d[0] for d in data]
+    x = np.arange(len(runs))
+    w = 0.38
+    fig, ax = plt.subplots(figsize=(7, 3.8))
+    ax.bar(x - w / 2 - 0.01, [d[1] for d in data], w, color=SERIES[0], label="Agents")
+    ax.bar(x + w / 2 + 0.01, [d[2] for d in data], w, color=SERIES[1], label="General English")
+    ax.axhline(H_MIN, color=MUTED, linestyle="--", linewidth=1)
+    ax.text(len(runs) - 0.5, H_MIN * 0.62, f"$H_{{min}}$ = {H_MIN:.2f} bits", ha="right", va="center", fontsize=8, color=INK,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    ax.set_yscale("log")
+    ax.set_ylim(1, 1000)
+    ax.set_xticks(x, runs)
+    ax.set_xlabel("Run")
+    ax.set_ylabel("Bits per message (log scale)")
+    ax.legend(frameon=False, loc="upper center", ncol=2, fontsize=8)
+    style(ax, "Stage 2: bits per message (log scale)")
+    save(fig, "s2_bits_message.png")
+
+    groups = [("None", ["02"]), ("Token cost", ["09", "10", "11", "12"]), ("5-token limit", ["07", "08", "13", "14", "15"])]
+    by_run = {d[0]: d for d in data}
+    fig, ax = plt.subplots(figsize=(6, 4))
+    for k, (name, rs) in enumerate(groups):
+        xs = [by_run[r][1] for r in rs]
+        ys = [by_run[r][3] * 100 for r in rs]
+        ax.scatter(xs, ys, s=60, color=SERIES[k], edgecolor="white", linewidth=1.5, label=name, zorder=3)
+        for r, xv, yv in zip(rs, xs, ys):
+            fx, dy, ha = OFFSETS.get(r, (1.08, 0, "left"))
+            ax.text(xv * fx, yv + dy, r, fontsize=8, color=INK, ha=ha, va="center")
+    ax.set_xscale("log")
+    ax.set_xlim(10, 1000)
+    ax.set_ylim(0, 80)
+    ax.set_xlabel("Bits per message (log scale)")
+    ax.set_ylabel("Success (DINOv2 rank 1, %)")
+    ax.legend(frameon=False, loc="lower right", fontsize=8)
+    style(ax, "Stage 2: bits per message vs success")
+    ax.grid(True, axis="x", color=GRID, linewidth=0.7)
+    save(fig, "s2_bits_vs_success.png")
 
 
-STAGE2_IDS = ["car_01", "bike_05", "house_02", "flower_04", "animal_03"]
+def s2_zipf(wb) -> None:
+    ws = wb["S2 Zipf"]
+    names = [ws.cell(4, c).value for c in range(2, 7)]
+    fig, ax = plt.subplots(figsize=(6, 4))
+    for k, name in enumerate(names):
+        pts = []
+        r = 5
+        while ws.cell(r, 1).value is not None:
+            v = ws.cell(r, k + 2).value
+            if v:
+                pts.append((ws.cell(r, 1).value, v))
+            r += 1
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=SERIES[k], linewidth=2, label=name)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("Rank (log scale)")
+    ax.set_ylabel("Relative frequency (log scale)")
+    ax.legend(frameon=False, fontsize=8)
+    style(ax, "Stage 2: word rank-frequency (Zipf)")
+    save(fig, "s2_zipf.png")
 
 
-def stage2_cards() -> None:
-    meta = {m["image_id"]: m for m in json.loads((ROOT / "data/stage2/metadata.json").read_text())}
-    out = OUT / "stage2_samples"
-    out.mkdir(exist_ok=True)
-    for i in STAGE2_IDS:
-        m = meta[i]
-        record = {"image_id": m["image_id"], "category": m["category"], "attributes": m["attributes"], "caption": m["caption"],
-                  "source": {"author": m["source"]["author"], "license": m["source"]["license"], "page_url": m["source"]["page_url"]}}
-        image = Image.open(ROOT / "data/stage2" / m["file"])
-        _json_card(image, record, f"{m['category']}: {m['caption']}" if len(m["caption"]) < 45 else m["category"], out / i)
+def s2_rounds_entropy(wb) -> None:
+    data = rows(wb["S2 Rounds"], 5, [1, 2, 3, 6])
+    runs = list(dict.fromkeys(d[0] for d in data))
+    label = {d[0]: d[1] for d in data}
+    fig, ax = plt.subplots(figsize=(6, 4.6))
+    for k, run in enumerate(runs):
+        pts = [(d[2], d[3]) for d in data if d[0] == run]
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=SERIES[k], linewidth=2, marker="o", markersize=6,
+                markeredgecolor="white", label=f"Run {run}: {label[run]}")
+    ax.set_xticks([1, 2, 3, 4])
+    ax.set_ylim(6, 7.6)
+    ax.set_xlabel("Pass")
+    ax.set_ylabel("Bits per word (N = 200)")
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+    style(ax, "Stage 2: entropy per word per pass")
+    save(fig, "s2_rounds_entropy.png")
 
 
-def stage1_cards() -> None:
-    out = OUT / "stage1_samples"
-    out.mkdir(exist_ok=True)
-    for m in json.loads((ROOT / "data/stage1/metadata.json").read_text())[:5]:
-        o = m["objects"][0]
-        image = Image.open(ROOT / "data/stage1/images" / f"{m['image_id']}.png")
-        _json_card(image, m, f"{o['size']} {o['colour']} {o['shape']}, {o['position']}", out / m["image_id"], framed=True)
+def main() -> None:
+    wb = openpyxl.load_workbook(BOOK, data_only=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    s1_success_by_pass(wb)
+    s2_entropy(wb)
+    s2_zipf(wb)
+    s2_rounds_entropy(wb)
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    stage2_samples()
-    stage1_samples()
-    episode_example()
-    stage2_cards()
-    stage1_cards()
-    print("written to", OUT)
+    main()

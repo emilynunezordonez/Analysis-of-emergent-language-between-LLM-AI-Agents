@@ -487,6 +487,25 @@ def figures(wb: Workbook) -> None:
         row += 2 + int(img.height / 20) + 1
 
 
+def report_pngs(wb: Workbook) -> None:
+    """Embed the PNG version of some report figures next to their native charts."""
+    items = [("S1 Rounds", "A32", "s1_success_by_pass.png"), ("S2 Entropy", "A56", "s2_bits_message.png"),
+             ("S2 Entropy", "K56", "s2_bits_vs_success.png"), ("S2 Zipf", "H25", "s2_zipf.png"),
+             ("S2 Rounds", "AC63", "s2_rounds_entropy.png")]
+    for sheet, cell, name in items:
+        path = Path("report/figures") / name
+        if not path.exists():
+            continue
+        ws = wb[sheet]
+        ws[cell] = f"Picture for the report: figures/{name} (made by scripts/report_figures.py)"
+        ws[cell].font = Font(name=FONT, bold=True, size=10)
+        img = Image(str(path))
+        scale = 560 / img.width
+        img.width, img.height = int(img.width * scale), int(img.height * scale)
+        row = ws[cell].row + 1
+        ws.add_image(img, f"{ws[cell].column_letter}{row}")
+
+
 def main() -> None:
     wb = Workbook()
     guide(wb)
@@ -494,6 +513,7 @@ def main() -> None:
     stage2(wb)
     symbols(wb)
     zipf(wb)
+    report_pngs(wb)
     figures(wb)
     for ws in wb.worksheets:
         ws.sheet_view.showGridLines = False
