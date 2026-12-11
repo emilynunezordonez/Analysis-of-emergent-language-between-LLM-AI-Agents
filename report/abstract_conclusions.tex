@@ -32,60 +32,47 @@ a more compact language.
 
 \section{Conclusions}
 
-In conclusion, the two agents communicated successfully, but the language
-they developed was English, not a new code. In stage~2 the receiver picked
-the right photograph out of 40 in up to 70\% of the episodes, against 2.5\%
-by chance. In stage~1 it recovered all four attributes in up to 41\%. Over
-4{,}149 episodes, the agents never invented new words or a private
-convention. They shortened, repeated and simplified ordinary English.
+The two agents communicated well, but in English. In stage~2 the receiver
+found the right photograph among 40 in up to 70\% of the episodes, against
+2.5\% by chance; in stage~1 it recovered all four attributes in up to 41\%.
+In 4{,}149 episodes the agents never invented new words or a private code.
+They only shortened and simplified ordinary English.
 
-The answer to our question is yes, but only under constraint. The agents'
-language had lower entropy than standard English, for two reasons. In
-stage~1 the domain was small: English describing the same shapes was just as
-predictable. In stage~2 the cause was the channel. Only the 5-token limit
-pushed entropy 0.6--1.1 bits per word below English with the same content.
-It also halved the compressed size and raised redundancy. Without that limit,
-entropy, word distribution and compression matched natural English.
+Their language had lower entropy than standard English, but only when
+something forced it. In stage~1 the cause was the small domain: English
+describing the same shapes was just as predictable. In stage~2 the cause was
+the 5-token limit, which lowered entropy by 0.6--1.1 bits per word below
+English with the same content. Without that limit, the agents' entropy,
+word distribution and compression were the same as those of English.
 
-A lower entropy did not mean a more efficient language. The messages always
-carried far more information than the task needs: 4 to 10 times $H_{\min}$
-in stage~1, and about 6 times even under the 5-token limit. Fewer bits cost
-12 to 22 points of success, because the words that tell similar photographs
-apart were the first to be cut. Once the images can be distinguished, what
-matters is which details reach the receiver, not how many bits are sent.
+Lower entropy did not make the language more efficient. Messages always
+carried several times the minimum information the task needs, and the
+5-token limit cost 12 to 22 points of success, because the details that
+separate similar photographs were the first to be cut. The language also did
+not improve with practice: success, vocabulary and entropy stayed the same
+across passes. The only new behaviour was the use of emoji and Chinese
+characters under a token cost, and it lowered success.
 
-The language did not change with practice. Over two to four passes, success,
-vocabulary and entropy stayed within sampling noise. Mordatch and
-Abbeel~\cite{mordatch2018} and Kharitonov et al.~\cite{kharitonov2020}
-observed compact codes and a pressure toward minimal entropy. Both studies
-used agents trained with gradient updates. Ours only kept written notes, and
-those notes were not enough to build a shared code. The only spontaneous
-departure from English was the use of emoji and Chinese characters under a
-token cost. It reduced success and saved no tokens.
+This work has some limitations. First, the agents were never trained: the
+model's weights stayed fixed, and the agents could only adapt through the
+scores and notes in their prompt. The agents of Mordatch and
+Abbeel~\cite{mordatch2018} and Kharitonov et al.~\cite{kharitonov2020} start
+without a language and update their weights over thousands of episodes,
+which is how their codes appear. Ours may not have built a new code simply
+because they had no way to change. Second, both agents were the same model,
+pretrained on natural language, with English instructions; in stage~2 the
+receiver also had to write an English prompt for the image generator. This
+setup favours English. Third, success also depends on perception and on the
+image models: the transmitter alone read all attributes in only 63\% of the
+stage-1 images, and stage~2 reaches at most 78\% without a receiver. Fourth,
+each run has only three seeds and 120 to 480 messages, so the absolute
+entropies are underestimated and only comparisons at equal sample size are
+reliable. Fifth, our significance tests treat episodes as independent,
+although episodes of the same seed share notes; the real $p$-values are
+somewhat larger. Last, we used a single model, one length limit, one token
+cost and a noiseless channel.
 
-Finally, this project has some limitations. First, the agents were not
-trained on the task. They could only adapt by writing notes for themselves,
-over two to four passes. The compact codes reported by Mordatch and
-Abbeel~\cite{mordatch2018} and Kharitonov et al.~\cite{kharitonov2020} appear
-only after thousands of training updates, so our agents may simply not have
-had the means to build a new code. Second, both agents were the same model,
-Qwen2.5-VL-7B, which was pretrained on natural language. Their instructions
-were in English, and in stage~2 the receiver had to write an English prompt
-for the image generator. We never told the agents how to talk, but this setup
-favours English. Third, task success measures more than the language. In
-stage~1 the transmitter alone read all four attributes in only 63\% of the
-images. In stage~2 success also depends on the image generator and on the
-model that compares images, and it reaches at most 78\% without a receiver.
-Fourth, each run has only three seeds and 120 to 480 messages. With so little
-text, entropy is underestimated, so only comparisons between corpora of the
-same size are reliable, not the absolute values. Fifth, our significance
-tests treat every episode as independent. Episodes of the same seed share the
-same notes, so they are correlated and the $p$-values are smaller than they
-should be. Last, we tested only one length limit (five tokens), one token
-cost, and a channel without noise.
-
-Future work could train the agents directly on the task, let them use
-discrete symbols instead of words, try several length limits, and add noise
-to the channel. These experiments would show whether agents can build a
-genuinely new communication system instead of reusing the English they
-already know.
+Future work could train the agents on the task, let them use discrete
+symbols instead of words, test several length limits and add noise to the
+channel. This would show whether agents can build a new communication system
+instead of reusing the English they already know.
