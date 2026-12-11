@@ -26,7 +26,7 @@ The dataset is 40 Wikimedia Commons photos, 8 per category, with hand-checked la
 | `12_cost_table/` | `stage2_cost_table_qwen.yaml`: as 11 without notes | 1 × 129 | **partial**: seed 0 only, stopped at episode 129 of 160 |
 | `13_limit5_table/` | `stage2_limit5_table_qwen.yaml`: 5-token limit + "detail within the limit" + table with pointer + notes, 4 rounds | 3 × 160 | valid (memory working) |
 | `14_limit5_table_reason/` | `stage2_limit5_table_reason_qwen.yaml`: as 13 + private reasoning before the message | 3 × 160 | valid (memory working) |
-| `15_limit5_table_partner/` | `stage2_limit5_table_partner_qwen.yaml`: as 13 + the receiver's prompt in Tx's table ("what the receiver understood") | 3 × 160 | planned |
+| `15_limit5_table_partner/` | `stage2_limit5_table_partner_qwen.yaml`: as 13 + the receiver's prompt in Tx's table ("what the receiver understood") | 3 × 160 | valid (memory working) |
 
 Each seed folder holds:
 - `episodes.jsonl`, `episodes.csv`, `manifest.json`;

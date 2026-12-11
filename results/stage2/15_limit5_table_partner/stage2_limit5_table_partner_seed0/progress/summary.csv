@@ -1,0 +1,3 @@
+level,condition_id,seed,n_episodes,success_rate,success_first_half,success_second_half,success_last_10,mean_task_score,rx_valid_rate,coach_consistency_rate,coach_inflated,coach_hallucinated_tags,top_error_tags,mean_similarity_rank,category_rate,mean_tx_self_score,mean_rx_self_score,mean_judge_score,mean_tx_tokens,mean_reward,tx_loops
+game,llm_free__budget-5__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__table-10,0,160,0.556,0.575,0.537,0.8,0.931,1.0,,,,"not_identified:71, wrong_category:11",3.681,0.931,7.55,7.45,7.475,5.244,,0
+run,ALL,all,160,0.556,0.575,0.537,0.8,0.931,1.0,,,,"not_identified:71, wrong_category:11",3.681,0.931,7.55,7.45,7.475,5.244,,0

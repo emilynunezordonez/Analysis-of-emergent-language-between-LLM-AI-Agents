@@ -438,3 +438,20 @@ Run 13 is the 5-token limit with the "detail within the limit" wording, the scor
 - **The notes ignore the table and the limit.** No Tx snapshot (480) mentions the table or tokens. The final notes describe the receiver in general terms ("tends to focus on the main subject") without changing Tx's strategy.
 - **Rx falls into fixed endings.** In seed 0, 122 of 160 prompts end with "on a sunny day".
 - **Conclusion:** neither the table with the pointer nor the reasoning (14) produced adaptation. The format depends on the seed and the wording, which points to model defaults rather than learning between the agents. Run 15 tests whether showing Tx what the receiver understood changes this.
+
+### Results of run 15 (2026-12-11)
+
+Run 15 is run 13 plus one column in Tx's score table: "what the receiver understood" (the receiver's prompt). Tx saw the column in 159 of 160 episodes per seed (the first episode has no table); the receiver never saw it. 3 seeds × 160 episodes.
+
+| Run | Success | Seeds | Rounds | Median Tx tokens | Fit in 5 tokens |
+|---|---|---|---|---|---|
+| 13 (table + pointer) | 0.496 | 0.48 / 0.49 / 0.51 | 0.49 / 0.47 / 0.52 / 0.51 | 7 | 33% |
+| 15 (as 13 + receiver's prompt) | 0.494 | 0.56 / 0.47 / 0.46 | 0.54 / 0.49 / 0.45 / 0.49 | 6 | 36% |
+
+- **Seeing how the receiver read the messages did not change the outcome.** Success is the same as in 13 (0.494 vs 0.496) and does not rise across rounds. Seed 0 did better (0.56 vs 0.48), but seeds 1 and 2 did slightly worse.
+- **No sign of adaptation to the partner.**
+  - Tx did not borrow the receiver's words: 5–7% of the words in its messages had appeared in the receiver's recent prompts but not in its own recent messages, against 5–10% in run 13.
+  - It did not keep messages that worked more often than in 13 (after a success, the same message for the same photo in the next round: 12/66, 1/56, 6/56 in 15; 9/57, 2/58, 4/62 in 13).
+  - The notes never mention the table or tokens. They describe the receiver in general terms ("tends to focus on the main subject").
+- **The photo and the seed decide most messages.** Runs 13 and 15 use the same seeds, so each seed sees the photos in the same order with the same sampling seed. Although Tx's prompt differs from episode 1 or 4 onwards (the extra column), 175 of the 480 messages (36%) are word for word the same in both runs, and the format of each seed is the same (seed 0: short lists without commas; seeds 1 and 2: comma lists of about 8 tokens).
+- **Conclusion for the report:** with feedback in the prompt (numbers, outcome images, notes, a table with a pointer, private reasoning, and now the receiver's interpretation), the messages are shaped by the image and the model's defaults, not by the interaction between the agents.

@@ -1,0 +1,3 @@
+# TX memory (version 32)
+
+The receiver tends to focus on the main subject and key elements of the image, often omitting minor details or specific attributes. Despite this, they manage to capture the essence of the scene accurately. The receiver's prompts are concise, typically containing just a few key words that convey the main subject and context. This approach allows for a successful reconstruction when the receiver's understanding aligns closely with the intended image. However, there are instances where the receiver's interpretation diverges significantly from the original, leading to reconstruction failures. These discrepancies suggest that the receiver may prioritize the core elements over finer details, which can result in less accurate reconstructions.

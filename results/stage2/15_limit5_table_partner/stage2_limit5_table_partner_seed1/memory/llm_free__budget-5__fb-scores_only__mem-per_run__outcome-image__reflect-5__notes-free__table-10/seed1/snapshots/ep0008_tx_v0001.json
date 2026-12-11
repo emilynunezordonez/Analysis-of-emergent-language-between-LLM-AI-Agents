@@ -1,0 +1,19 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-5__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__table-10/seed1/ep0008",
+  "timestamp_utc": "2026-12-11T13:29:27.494638+00:00",
+  "version": 1,
+  "token_count": 46,
+  "content": {
+    "conventions": [],
+    "worked": [],
+    "failed": [],
+    "notes": [
+      {
+        "text": "The receiver consistently focuses on the main subject of the image while ignoring minor details. They tend to describe the primary object accurately but may miss specific features or context elements. This suggests a tendency to prioritize the core subject over additional details.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "The receiver consistently focuses on the main subject of the image while ignoring minor details. They tend to describe the primary object accurately but may miss specific features or context elements. This suggests a tendency to prioritize the core subject over additional details."
+}
