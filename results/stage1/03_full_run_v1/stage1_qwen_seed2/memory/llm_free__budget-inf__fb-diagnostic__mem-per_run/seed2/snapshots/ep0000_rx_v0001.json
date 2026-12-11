@@ -1,0 +1,34 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0000",
+  "timestamp_utc": "2026-12-08T03:23:53.302804+00:00",
+  "version": 1,
+  "token_count": 74,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use 'shape', 'size', 'color', 'position' keywords for clarity.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Be explicit about the size when describing shapes.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Misinterpretation of size due to lack of explicit clarification.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Communicate clearly to avoid misunderstandings.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use 'shape', 'size', 'color', 'position' keywords for clarity.\n\n## What worked\n- Be explicit about the size when describing shapes.\n\n## What failed\n- Misinterpretation of size due to lack of explicit clarification.\n\n## Other notes\n- Communicate clearly to avoid misunderstandings."
+}

@@ -1,0 +1,657 @@
+run,condition_id,seed,round,episode_index,image_id,success,task_score,text,message,tokens,chars,words,unique_words,type_token_ratio,mean_word_length,sentences,lines,digits,punctuation,repeated_bigrams,new_words,jaccard_with_previous,identical_to_previous,group
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,0,image_016,False,0.75,tx,"Red square, medium size, centered",7,33,5,5,1.0,5.4,0,1,0,2,0,5,,,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,1,image_012,True,1.0,tx,"Red square, small size, positioned towards the right-center of the image.",15,73,11,10,0.9091,5.455,1,1,0,4,0,7,0.25,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,2,image_018,False,0.75,tx,"Blue triangle, medium size, centered",7,36,5,5,1.0,6.0,0,1,0,2,0,2,0.07142857142857142,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,3,image_011,False,0.75,tx,"Shape: Circle
+Colour: Red
+Size: Large
+Position: Center",15,54,8,8,1.0,5.375,0,4,0,4,0,6,0.08333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,4,image_001,False,0.5,tx,"shape: triangle
+color: yellow
+size: medium
+position: centered",15,61,8,8,1.0,6.25,0,4,0,4,0,2,0.23076923076923078,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,5,image_019,False,0.5,tx,"shape=square
+color=yellow
+size=medium
+position=centered",15,55,8,8,1.0,6.0,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,6,image_022,True,1.0,tx,"shape=circle, color=blue, size=medium, position=centered",15,56,8,8,1.0,5.75,0,1,0,7,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,7,image_009,False,0.75,tx,"shape=triangle, color=green, size=medium, position=centered",15,59,8,8,1.0,6.125,0,1,0,7,0,1,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,8,image_021,True,1.0,tx,"shape=circle, color=blue, size=medium, position=centered",15,56,8,8,1.0,5.75,0,1,0,7,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,9,image_014,False,0.5,tx,"shape=square
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,10,image_004,False,0.5,tx,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,8,8,1.0,6.0,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,11,image_029,False,0.75,tx,"shape: square
+color: red
+size: medium
+position: centered",15,56,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,12,image_002,False,0.75,tx,"shape=square
+color=green
+size=medium
+position=centered",15,54,8,8,1.0,5.875,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,13,image_006,False,0.75,tx,"shape=triangle
+color=red
+size=medium
+position=centered",15,54,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,14,image_028,False,0.5,tx,"shape=circle, color=blue, size=medium, position=centered",15,56,8,8,1.0,5.75,0,1,0,7,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,15,image_013,False,0.75,tx,"shape=red circle, color=red, size=medium, position=centered",16,59,9,8,0.8889,5.333,0,1,0,7,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,16,image_005,False,0.0,tx,"shape: circle
+color: red
+size: medium
+position: bottom-center",16,61,8,8,1.0,6.25,0,4,0,5,0,1,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,17,image_020,False,0.75,tx,"shape=circle
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,18,image_025,True,1.0,tx,"shape: triangle
+color: green
+size: medium
+position: centered",15,60,8,8,1.0,6.125,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,19,image_027,False,0.75,tx,"shape=circle
+color=blue
+size=medium
+position=center",14,51,8,8,1.0,5.5,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,20,image_024,False,0.75,tx,"shape=circle
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,21,image_017,True,1.0,tx,"shape: circle
+color: red
+size: medium
+position: centered",15,56,8,8,1.0,5.625,0,4,0,4,0,0,1.0,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,22,image_015,False,0.75,tx,"shape: square
+color: red
+size: medium
+position: centered",15,56,8,8,1.0,5.625,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,23,image_023,True,1.0,tx,"shape: triangle
+color: green
+size: medium
+position: centered",15,60,8,8,1.0,6.125,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,24,image_007,False,0.5,tx,"shape: triangle  
+color: blue  
+size: medium  
+position: centered",15,65,8,8,1.0,6.0,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,25,image_026,False,0.5,tx,"shape: triangle
+color: gold
+size: medium
+position: centered",15,59,8,8,1.0,6.0,0,4,0,4,0,1,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,26,image_010,False,0.5,tx,"shape: square
+color: blue
+size: medium
+position: centered",15,57,8,8,1.0,5.75,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,27,image_000,False,0.5,tx,"shape=square
+color=yellow
+size=medium
+position=centered",15,55,8,8,1.0,6.0,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,28,image_003,False,0.5,tx,"shape: triangle
+color: red
+size: medium
+position: centered",15,58,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,29,image_008,False,0.5,tx,"shape=square
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,30,image_003,False,0.5,tx,"shape: triangle
+color: red
+size: medium
+position: centered",15,58,8,8,1.0,5.875,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,31,image_025,True,1.0,tx,"shape: triangle
+color: green
+size: medium
+position: centered",15,60,8,8,1.0,6.125,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,32,image_027,False,0.75,tx,"shape=circle
+color=blue
+size=medium
+position=centered",15,53,8,8,1.0,5.75,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,33,image_017,True,1.0,tx,"shape: circle
+color: red
+size: medium
+position: center",15,54,8,8,1.0,5.375,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,34,image_006,False,0.75,tx,"shape: triangle
+color: red
+size: medium
+position: centered",15,58,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,35,image_000,False,0.5,tx,"shape=square, color=yellow, size=medium, position=centered",15,58,8,8,1.0,6.0,0,1,0,7,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,36,image_022,True,1.0,tx,"shape: circle
+color: blue
+size: medium
+position: center",15,55,8,8,1.0,5.5,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,37,image_023,True,1.0,tx,"shape: triangle
+color: green
+size: medium
+position: center",15,58,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,38,image_015,False,0.75,tx,"shape: square
+color: red
+size: medium
+position: center",15,54,8,8,1.0,5.375,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,39,image_011,True,1.0,tx,"shape: circle
+color: red
+size: medium
+position: center",15,54,8,8,1.0,5.375,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,40,image_001,False,0.5,tx,"shape: triangle
+color: gold
+size: medium
+position: centered",15,59,8,8,1.0,6.0,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,41,image_002,False,0.75,tx,"shape=square
+color=green
+size=medium
+position=centered",15,54,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,42,image_013,False,0.75,tx,"shape=circle
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,43,image_021,True,1.0,tx,"shape=circle
+color=blue
+size=medium
+position=centered",15,53,8,8,1.0,5.75,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,44,image_026,False,0.5,tx,"shape: triangle
+color: yellow
+size: medium
+position: centered",15,61,8,8,1.0,6.25,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,45,image_019,False,0.5,tx,"shape=square
+color=yellow
+size=medium
+position=centered",15,55,8,8,1.0,6.0,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,46,image_020,False,0.0,tx,"shape: circle
+color: red
+size: medium
+position: bottom-center",16,61,8,8,1.0,6.25,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,47,image_007,False,0.5,tx,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,8,8,1.0,6.0,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,48,image_012,False,0.5,tx,"shape=square
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,49,image_028,False,0.75,tx,"shape: circle
+color: blue
+size: medium
+position: bottom right",16,61,9,9,1.0,5.444,0,4,0,4,0,2,0.4166666666666667,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,50,image_004,False,0.5,tx,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,8,8,1.0,6.0,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,51,image_009,False,0.75,tx,"shape: triangle
+color: green
+size: medium
+position: center",15,58,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,52,image_008,False,0.5,tx,"shape=square
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,53,image_024,False,0.75,tx,"shape=circle, color=red, size=medium, position=centered",15,55,8,8,1.0,5.625,0,1,0,7,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,54,image_014,False,0.5,tx,"shape=square
+color=red
+size=medium
+position=centered",15,52,8,8,1.0,5.625,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,55,image_010,False,0.5,tx,"shape: square
+color: blue
+size: medium
+position: center",15,55,8,8,1.0,5.5,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,56,image_018,False,0.75,tx,"shape: triangle
+color: blue
+size: medium
+position: centered",15,59,8,8,1.0,6.0,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,57,image_016,False,0.75,tx,"shape=square, color=red, size=medium, position=centered",15,55,8,8,1.0,5.625,0,1,0,7,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,58,image_005,False,0.0,tx,"- shape: circle
+- color: red
+- size: medium
+- position: bottom-center",20,69,8,8,1.0,6.25,0,4,0,9,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed0,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,59,image_029,False,0.75,tx,"shape: square
+color: red
+size: medium
+position: centered",15,56,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,0,image_013,False,0.75,tx,"Red circle, medium size, top-center.",9,36,5,5,1.0,5.8,1,1,0,4,0,5,,,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,1,image_024,True,1.0,tx,"Red circle, small, centered",6,27,4,4,1.0,5.5,0,1,0,2,0,2,0.2857142857142857,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,2,image_004,False,0.75,tx,"Shape: Triangle
+Colour: Blue
+Size: Small
+Position: Center-bottom",16,64,8,8,1.0,6.625,0,4,0,5,0,6,0.09090909090909091,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,3,image_016,True,1.0,tx,"Red square, small, centered",6,27,4,4,1.0,5.5,0,1,0,2,0,1,0.09090909090909091,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,4,image_025,False,0.75,tx,"Shape: Triangle
+Colour: Green
+Size: Small
+Position: Center",15,58,8,8,1.0,5.875,0,4,0,4,0,2,0.09090909090909091,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,5,image_002,True,1.0,tx,"Shape: Square  
+Colour: Green  
+Size: Small  
+Position: Centered",16,64,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,6,image_003,False,0.0,tx,"Shape: Triangle
+Colour: Red
+Size: Medium
+Position: Bottom-Center",17,64,8,8,1.0,6.625,0,4,0,5,0,1,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,7,image_006,False,0.0,tx,"Shape: Triangle
+Colour: Red
+Size: Small
+Position: Top-Center",17,60,8,8,1.0,6.125,0,4,0,5,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,8,image_012,True,1.0,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Right",15,53,8,8,1.0,5.25,0,4,0,4,0,1,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,9,image_008,False,0.75,tx,"Shape: Square
+Colour: Red
+Size: Large
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,1,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,10,image_007,False,0.5,tx,"Shape: Triangle
+Colour: Blue
+Size: Small
+Position: Centered",16,59,8,8,1.0,6.0,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,11,image_022,False,0.75,tx,"Shape: Circle  
+Colour: Blue  
+Size: Small  
+Position: Center",15,61,8,8,1.0,5.5,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,12,image_001,False,0.0,tx,"Shape: Triangle
+Colour: Gold
+Size: Medium
+Position: Top-Center",17,62,8,8,1.0,6.375,0,4,0,5,0,1,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,13,image_017,False,0.75,tx,"Shape: Circle
+Colour: Red
+Size: Large
+Position: Center",15,54,8,8,1.0,5.375,0,4,0,4,0,0,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,14,image_011,False,0.75,tx,"Shape: Circle
+Colour: Red
+Size: Small
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,15,image_021,False,0.75,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Centered",16,57,8,8,1.0,5.75,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,16,image_009,False,0.5,tx,"Shape: Triangle
+Colour: Green
+Size: Small
+Position: Centered",16,60,8,8,1.0,6.125,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,17,image_019,False,0.75,tx,"Shape: Square
+Colour: Yellow
+Size: Small
+Position: Center",15,57,8,8,1.0,5.75,0,4,0,4,0,1,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,18,image_027,False,0.5,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Centered",16,57,8,8,1.0,5.75,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,19,image_028,False,0.75,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Center-Right",17,61,8,8,1.0,6.25,0,4,0,5,0,1,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,20,image_020,False,0.0,tx,"Shape: Circle
+Colour: Red
+Size: Small
+Position: Bottom-Center",17,61,8,8,1.0,6.25,0,4,0,5,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,21,image_026,False,0.0,tx,"Shape: Triangle
+Colour: Gold
+Size: Large
+Position: Top-Center",17,61,8,8,1.0,6.25,0,4,0,5,0,0,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,22,image_005,False,0.75,tx,"Shape: Circle
+Colour: Red
+Size: Small
+Position: Center-Bottom",17,61,8,8,1.0,6.25,0,4,0,5,0,0,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,23,image_000,False,0.5,tx,"Shape: Square
+Colour: Mustard
+Size: Small
+Position: Centered",17,60,8,8,1.0,6.125,0,4,0,4,0,1,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,24,image_015,False,0.0,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Top-Center",17,58,8,8,1.0,5.875,0,4,0,5,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,25,image_014,False,0.0,tx,"Shape: Square
+Colour: Red
+Size: Large
+Position: Bottom-Center",17,61,8,8,1.0,6.25,0,4,0,5,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,26,image_010,False,0.75,tx,"Shape: Square
+Colour: Blue
+Size: Large
+Position: Centered",16,57,8,8,1.0,5.75,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,27,image_018,False,0.0,tx,"Shape: Triangle
+Colour: Blue
+Size: Small
+Position: Top-Center",17,61,8,8,1.0,6.25,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,28,image_029,False,0.0,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Bottom-Center",17,61,8,8,1.0,6.25,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,0,29,image_023,False,0.75,tx,"Shape: Triangle
+Colour: Green
+Size: Small
+Position: Centered",16,60,8,8,1.0,6.125,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,30,image_028,False,0.0,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Bottom-Center",17,62,8,8,1.0,6.375,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,31,image_013,False,0.0,tx,"Shape: Circle  
+Colour: Red  
+Size: Large  
+Position: Top-Center",17,64,8,8,1.0,5.875,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,32,image_006,False,0.0,tx,"Shape: Triangle  
+Colour: Red  
+Size: Small  
+Position: Top-Center",17,66,8,8,1.0,6.125,0,4,0,5,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,33,image_021,False,0.75,tx,"Shape: Circle  
+Colour: Blue  
+Size: Small  
+Position: Centered",16,63,8,8,1.0,5.75,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,34,image_025,False,0.75,tx,"Triangle
+Green
+Small
+Centered",8,29,4,4,1.0,6.5,0,4,0,0,0,0,0.2,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,35,image_029,False,0.5,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,0,0.2,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,36,image_017,False,0.75,tx,"Shape: Circle
+Colour: Red
+Size: Small
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,37,image_019,False,0.0,tx,"Shape: Square
+Colour: Yellow
+Size: Small
+Position: Top-Center",17,61,8,8,1.0,6.25,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,38,image_005,False,0.0,tx,"Shape: Circle  
+Colour: Red  
+Size: Small  
+Position: Bottom-Center",17,67,8,8,1.0,6.25,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,39,image_015,False,0.5,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,40,image_022,False,0.75,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Centered",16,57,8,8,1.0,5.75,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,41,image_026,False,0.75,tx,"Shape: Triangle  
+Colour: Yellow  
+Size: Large  
+Position: Top-Centered",17,71,8,8,1.0,6.75,0,4,0,5,0,1,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,42,image_009,False,0.5,tx,"Shape: Triangle
+Colour: Green
+Size: Small
+Position: Centered",16,60,8,8,1.0,6.125,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,43,image_000,False,0.0,tx,"Shape: Square
+Colour: Yellow
+Size: Small
+Position: Bottom-Center",17,64,8,8,1.0,6.625,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,44,image_010,False,0.0,tx,"Shape: Square
+Colour: Blue
+Size: Large
+Position: Top-Center",17,59,8,8,1.0,6.0,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,45,image_008,False,0.75,tx,"Shape: Square
+Colour: Red
+Size: Large
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,46,image_011,False,0.75,tx,"Shape: Circle  
+Colour: Red  
+Size: Small  
+Position: Centered",16,62,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,47,image_003,False,0.0,tx,"Shape: Triangle
+Colour: Red
+Size: Large
+Position: Bottom-Center",17,63,8,8,1.0,6.5,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,48,image_018,False,0.5,tx,"Shape: Triangle
+Colour: Blue
+Size: Small
+Position: Top-Centered",17,63,8,8,1.0,6.5,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,49,image_014,False,0.0,tx,"Shape: Square
+Colour: Red
+Size: Large
+Position: Bottom-Centered",17,63,8,8,1.0,6.5,0,4,0,5,0,1,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,50,image_004,False,0.5,tx,"Shape: Triangle  
+Colour: Blue  
+Size: Small  
+Position: Centered",16,65,8,8,1.0,6.0,0,4,0,4,0,0,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,51,image_001,False,0.5,tx,"Shape: Triangle
+Colour: Yellow
+Size: Small
+Position: Centered",16,61,8,8,1.0,6.25,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,52,image_020,False,0.0,tx,"Shape: Circle  
+Colour: Red  
+Size: Small  
+Position: Bottom-Center",17,67,8,8,1.0,6.25,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,53,image_027,False,0.0,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Bottom-Center",17,62,8,8,1.0,6.375,0,4,0,5,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,54,image_007,False,0.75,tx,"Shape: Triangle  
+Colour: Blue  
+Size: Large  
+Position: Centered",16,65,8,8,1.0,6.0,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,55,image_016,True,1.0,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,56,image_012,False,0.75,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Top-Centered",17,60,8,8,1.0,6.125,0,4,0,5,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,57,image_023,False,0.75,tx,"Shape: Triangle
+Colour: Green
+Size: Small
+Position: Centered",16,60,8,8,1.0,6.125,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,58,image_024,True,1.0,tx,"Shape: Circle
+Colour: Red
+Size: Small
+Position: Centered",16,56,8,8,1.0,5.625,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed1,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,1,1,59,image_002,True,1.0,tx,"Shape: Square
+Colour: Green
+Size: Small
+Position: Centered",16,58,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,0,image_007,False,0.75,tx,"Blue triangle, medium size, bottom left corner.",10,47,7,7,1.0,5.429,1,1,0,3,0,7,,,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,1,image_022,False,0.75,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Center",15,55,8,8,1.0,5.5,0,4,0,4,0,6,0.15384615384615385,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,2,image_005,True,1.0,tx,"Red circle, small size, bottom right corner",9,43,7,7,1.0,5.0,0,1,0,2,0,2,0.25,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,3,image_019,False,0.75,tx,"1 yellow square, small, centered",7,32,5,5,1.0,5.2,0,1,1,2,0,4,0.09090909090909091,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,4,image_004,False,0.75,tx,"Shape: Triangle
+Colour: Blue
+Size: Small
+Position: Bottom-left corner",17,69,9,9,1.0,6.333,0,4,0,5,0,1,0.07692307692307693,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,5,image_008,False,0.75,tx,"Shape: Square
+Colour: Red
+Size: Large
+Position: Center",15,54,8,8,1.0,5.375,0,4,0,4,0,1,0.3076923076923077,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,6,image_020,False,0.0,tx,"Shape: circle  
+Colour: red  
+Size: medium  
+Position: bottom center",16,68,9,9,1.0,5.556,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,7,image_015,False,0.75,tx,"Shape: Square  
+Colour: Red  
+Size: Large  
+Position: Top right",16,63,9,9,1.0,5.0,0,4,0,4,0,1,0.38461538461538464,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,8,image_014,False,0.75,tx,"Shape: Square
+Colour: Red
+Size: Small
+Position: Bottom left",16,59,9,9,1.0,5.222,0,4,0,4,0,0,0.5,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,9,image_011,False,0.75,tx,"Shape: Circle
+Colour: Red
+Size: Small
+Position: Center",15,54,8,8,1.0,5.375,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,10,image_000,True,1.0,tx,"Shape: Square
+Colour: Yellow
+Size: Large
+Position: Bottom right",16,63,9,9,1.0,5.667,0,4,0,4,0,0,0.3076923076923077,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,11,image_013,False,0.0,tx,"Shape: circle
+Colour: red
+Size: medium
+Position: top-center",16,59,8,8,1.0,6.0,0,4,0,5,0,1,0.3076923076923077,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,12,image_018,False,0.0,tx,"Shape: Triangle  
+Colour: Blue  
+Size: Small  
+Position: Top-center",16,67,8,8,1.0,6.25,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,13,image_027,False,0.75,tx,"Shape: circle
+Colour: blue
+Size: small
+Position: bottom left",16,60,9,9,1.0,5.333,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,14,image_017,False,0.75,tx,"Shape: Circle  
+Colour: Red  
+Size: Small  
+Position: Center",15,60,8,8,1.0,5.375,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,15,image_001,False,0.5,tx,"Triangle, yellow, medium, centered",7,34,4,4,1.0,7.0,0,1,0,3,0,0,0.0,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,16,image_029,False,0.75,tx,"Shape: square
+Colour: red
+Size: small
+Position: bottom left",16,59,9,9,1.0,5.222,0,4,0,4,0,0,0.0,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,17,image_002,True,1.0,tx,"Shape: square
+Colour: green
+Size: small
+Position: center",15,56,8,8,1.0,5.625,0,4,0,4,0,1,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,18,image_026,True,1.0,tx,"Shape: Triangle
+Colour: Yellow
+Size: Large
+Position: Top-left",16,61,8,8,1.0,6.25,0,4,0,5,0,1,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,19,image_023,False,0.75,tx,"Triangle, Green, Small, Center",7,30,4,4,1.0,6.0,0,1,0,3,0,0,0.09090909090909091,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,20,image_021,False,0.75,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Center",15,55,8,8,1.0,5.5,0,4,0,4,0,0,0.2,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,21,image_009,False,0.0,tx,"Shape: Triangle
+Colour: Green
+Size: Small
+Position: Bottom center",16,65,9,9,1.0,5.889,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,22,image_024,True,1.0,tx,"Shape: Circle
+Colour: Red
+Size: Small
+Position: Center",15,54,8,8,1.0,5.375,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,23,image_010,False,0.75,tx,"Shape: Square
+Colour: Blue
+Size: Large
+Position: Center",15,55,8,8,1.0,5.5,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,24,image_025,False,0.75,tx,"Shape: Triangle
+Colour: Green
+Size: Small
+Position: Center",15,58,8,8,1.0,5.875,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,25,image_028,True,1.0,tx,"Shape: Circle
+Colour: Blue
+Size: Small
+Position: Bottom right",16,61,9,9,1.0,5.444,0,4,0,4,0,0,0.4166666666666667,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,26,image_016,True,1.0,tx,"Shape: square  
+Colour: red  
+Size: small  
+Position: centered",15,62,8,8,1.0,5.625,0,4,0,4,0,0,0.4166666666666667,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,27,image_012,True,1.0,tx,"Shape: Square  
+Colour: Red  
+Size: Small  
+Position: Top right",16,63,9,9,1.0,5.0,0,4,0,4,0,0,0.7,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,28,image_006,False,0.75,tx,"Shape: Triangle  
+Colour: Red  
+Size: Small  
+Position: Center-top",16,66,8,8,1.0,6.125,0,4,0,5,0,1,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,0,29,image_003,False,0.75,tx,"Shape: Triangle  
+Colour: Red  
+Size: Small  
+Position: Bottom right",16,68,9,9,1.0,5.556,0,4,0,4,0,0,0.7,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,30,image_015,False,0.75,tx,"Shape: square  
+Colour: red  
+Size: large  
+Position: right-center",16,66,8,8,1.0,6.125,0,4,0,5,0,1,0.4166666666666667,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,31,image_000,False,0.5,tx,"Shape: Square  
+Colour: Gold  
+Size: Small  
+Position: Center right",16,67,9,9,1.0,5.444,0,4,0,4,0,1,0.4166666666666667,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,32,image_007,False,0.75,tx,"Shape: Triangle
+Colour: Blue
+Size: Small
+Position: Bottom left",16,62,9,9,1.0,5.556,0,4,0,4,0,0,0.38461538461538464,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,33,image_021,False,0.75,tx,"Shape: Circle  
+Colour: Blue  
+Size: Small  
+Position: Center",15,61,8,8,1.0,5.5,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,34,image_020,False,0.75,tx,"Shape: Circle  
+Colour: Red  
+Size: Small  
+Position: Bottom left",16,65,9,9,1.0,5.222,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,35,image_010,True,1.0,tx,"Shape: Square  
+Colour: Blue  
+Position: Top right  
+Size: Large",16,64,9,9,1.0,5.111,0,4,0,4,0,0,0.2857142857142857,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,36,image_026,True,1.0,tx,"Triangle, Yellow, Large, Top-left",8,33,4,4,1.0,6.75,0,1,0,4,0,0,0.08333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,37,image_022,False,0.75,tx,"Shape: circle
+Colour: blue
+Position: center
+Size: small",15,55,8,8,1.0,5.5,0,4,0,4,0,0,0.0,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,38,image_027,True,1.0,tx,"Shape: Circle
+Colour: Blue
+Position: Bottom left",12,48,7,7,1.0,5.571,0,3,0,3,0,0,0.5,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,39,image_016,True,1.0,tx,"Shape: Square  
+Colour: Red  
+Position: Center  
+Size: Small",15,60,8,8,1.0,5.375,0,4,0,4,0,0,0.25,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,40,image_013,False,0.75,tx,"Shape: Circle  
+Colour: Red  
+Position: Top left  
+Size: Small",16,62,9,9,1.0,4.889,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,41,image_011,True,1.0,tx,"Shape: circle
+Colour: red
+Position: center
+Size: medium",15,55,8,8,1.0,5.5,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,42,image_028,True,1.0,tx,"Shape: Circle
+Colour: Blue
+Position: Bottom right corner
+Size: Small",17,68,10,10,1.0,5.5,0,4,0,4,0,0,0.38461538461538464,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,43,image_018,False,0.75,tx,"Shape: Triangle  
+Colour: Blue  
+Position: Top left corner  
+Size: Small",17,72,10,10,1.0,5.3,0,4,0,4,0,0,0.5384615384615384,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,44,image_001,True,1.0,tx,"Shape: Triangle
+Colour: Yellow
+Position: Top left corner of the image
+Size: Large",20,81,13,13,1.0,5.0,0,4,0,4,0,3,0.5333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,45,image_006,False,0.5,tx,"Shape: Triangle  
+Colour: Red  
+Size: Small  
+Position: Center",15,62,8,8,1.0,5.625,0,4,0,4,0,0,0.3125,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,46,image_005,False,0.75,tx,"Shape: Circle
+Colour: Red
+Position: Bottom right corner",13,55,8,8,1.0,5.625,0,3,0,3,0,0,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,47,image_003,False,0.5,tx,"Shape: Triangle  
+Colour: Red  
+Position: Center-bottom  
+Size: Medium",16,70,8,8,1.0,6.625,0,4,0,5,0,1,0.3333333333333333,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,48,image_017,False,0.75,tx,"Shape: Circle
+Colour: Red
+Position: Center
+Size: Small",15,54,8,8,1.0,5.375,0,4,0,4,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,49,image_019,True,1.0,tx,"Shape: square
+Colour: yellow
+Position: top left corner
+Size: small",17,66,10,10,1.0,5.3,0,4,0,4,0,0,0.38461538461538464,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,50,image_009,False,0.75,tx,"Shape: Triangle  
+Colour: Green  
+Position: Bottom left  
+Size: Small",16,69,9,9,1.0,5.667,0,4,0,4,0,0,0.46153846153846156,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,51,image_012,False,0.75,tx,"Shape: Square
+Colour: Red
+Position: Top right",12,45,7,7,1.0,5.143,0,3,0,3,0,0,0.23076923076923078,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,52,image_024,True,1.0,tx,"Shape: Circle  
+Colour: Red  
+Position: Center  
+Size: Small",15,60,8,8,1.0,5.375,0,4,0,4,0,0,0.36363636363636365,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,53,image_025,False,0.75,tx,"Shape: Triangle
+Colour: Green
+Position: Center
+Size: Small",15,58,8,8,1.0,5.875,0,4,0,4,0,0,0.6,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,54,image_029,True,1.0,tx,"Shape: Square
+Colour: Red
+Position: Lower left corner",13,53,8,8,1.0,5.375,0,3,0,3,0,1,0.23076923076923078,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,55,image_014,True,1.0,tx,"Shape: Square
+Colour: Red
+Position: Bottom left
+Size: Large",16,59,9,9,1.0,5.222,0,4,0,4,0,0,0.5454545454545454,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,56,image_008,False,0.75,tx,"Shape: Square
+Colour: Red
+Size: Medium
+Position: Top right",16,58,9,9,1.0,5.111,0,4,0,4,0,0,0.5,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,57,image_023,False,0.75,tx,"Shape: Triangle  
+Colour: Green  
+Position: Center  
+Size: Small",15,64,8,8,1.0,5.875,0,4,0,4,0,0,0.3076923076923077,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,58,image_002,True,1.0,tx,"Shape: Square  
+Colour: Green  
+Position: Center  
+Size: Small",15,62,8,8,1.0,5.625,0,4,0,4,0,0,0.7777777777777778,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5
+stage1_reflect5_seed2,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,2,1,59,image_004,False,0.75,tx,"Shape: Triangle
+Colour: Blue
+Position: Center-bottom
+Size: Small",16,64,8,8,1.0,6.625,0,4,0,5,0,0,0.45454545454545453,False,llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5

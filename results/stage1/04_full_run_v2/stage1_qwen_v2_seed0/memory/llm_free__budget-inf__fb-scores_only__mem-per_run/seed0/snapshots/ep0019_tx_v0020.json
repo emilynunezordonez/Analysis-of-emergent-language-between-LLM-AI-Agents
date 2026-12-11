@@ -1,0 +1,50 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0019",
+  "timestamp_utc": "2026-12-08T10:28:44.117491+00:00",
+  "version": 20,
+  "token_count": 97,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use concise descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Focus on key features like shape, color, size, and position.",
+        "added_version": 1
+      },
+      {
+        "text": "Communicate effectively to achieve successful reconstructions.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Be specific about the size and position of elements.",
+        "added_version": 1
+      },
+      {
+        "text": "Use clear language for accurate reconstructions.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Avoid ambiguous descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Ensure all features are accurately conveyed.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Communicate effectively to achieve successful reconstructions.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use concise descriptions.\n- Focus on key features like shape, color, size, and position.\n- Communicate effectively to achieve successful reconstructions.\n\n## What worked\n- Be specific about the size and position of elements.\n- Use clear language for accurate reconstructions.\n\n## What failed\n- Avoid ambiguous descriptions.\n- Ensure all features are accurately conveyed.\n\n## Other notes\n- Communicate effectively to achieve successful reconstructions."
+}

@@ -1,0 +1,210 @@
+{
+  "agent": "tx",
+  "version": 30,
+  "updated_utc": "2026-12-08T03:14:22.342528+00:00",
+  "last_episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0029",
+  "token_count": 116,
+  "max_tokens": 400,
+  "sections": {
+    "conventions": [
+      {
+        "text": "Use concise descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Focus on key features like color, size, and position.",
+        "added_version": 1
+      },
+      {
+        "text": "Communicate effectively by being precise yet concise.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid specifying exact coordinates or sizes.",
+        "added_version": 1
+      },
+      {
+        "text": "Mention the overall context or scene if necessary.",
+        "added_version": 3
+      }
+    ],
+    "worked": [
+      {
+        "text": "Clear and direct communication works well.",
+        "added_version": 1
+      },
+      {
+        "text": "Less is more when describing shapes.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Ambiguity can lead to incorrect reconstructions.",
+        "added_version": 1
+      },
+      {
+        "text": "More specific details can help avoid confusion.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Communicate effectively by being precise yet concise.",
+        "added_version": 1
+      }
+    ]
+  },
+  "history": [
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0000",
+      "version": 1
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0001",
+      "version": 2
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0002",
+      "version": 3
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0003",
+      "version": 4
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0004",
+      "version": 5
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0005",
+      "version": 6
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0006",
+      "version": 7
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0007",
+      "version": 8
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0008",
+      "version": 9
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0009",
+      "version": 10
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0010",
+      "version": 11
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0011",
+      "version": 12
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0012",
+      "version": 13
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0013",
+      "version": 14
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0014",
+      "version": 15
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0015",
+      "version": 16
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0016",
+      "version": 17
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0017",
+      "version": 18
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0018",
+      "version": 19
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0019",
+      "version": 20
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0020",
+      "version": 21
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0021",
+      "version": 22
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0022",
+      "version": 23
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0023",
+      "version": 24
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0024",
+      "version": 25
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0025",
+      "version": 26
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0026",
+      "version": 27
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0027",
+      "version": 28
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0028",
+      "version": 29
+    },
+    {
+      "run_id": "stage1-qwen-20261208T030149Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0029",
+      "version": 30
+    }
+  ]
+}

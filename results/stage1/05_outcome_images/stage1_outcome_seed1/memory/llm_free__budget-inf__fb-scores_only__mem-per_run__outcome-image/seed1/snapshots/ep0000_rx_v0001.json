@@ -1,0 +1,37 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed1/ep0000",
+  "timestamp_utc": "2026-12-08T15:45:41.945264+00:00",
+  "version": 1,
+  "token_count": 48,
+  "content": {
+    "conventions": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "square",
+        "added_version": 1
+      },
+      {
+        "text": "top right corner",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "correctly interpreted the spatial description",
+        "added_version": 1
+      }
+    ],
+    "failed": [],
+    "notes": [
+      {
+        "text": "Spatial descriptions can be directly translated into shapes.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- large\n- square\n- top right corner\n\n## What worked\n- correctly interpreted the spatial description\n\n## Other notes\n- Spatial descriptions can be directly translated into shapes."
+}

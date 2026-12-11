@@ -1,0 +1,53 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed1/ep0021",
+  "timestamp_utc": "2026-12-08T02:54:53.462356+00:00",
+  "version": 14,
+  "token_count": 103,
+  "content": {
+    "conventions": [
+      {
+        "text": "@shape",
+        "added_version": 10
+      },
+      {
+        "text": "@size",
+        "added_version": 10
+      },
+      {
+        "text": "@position",
+        "added_version": 10
+      },
+      {
+        "text": "@color",
+        "added_version": 10
+      }
+    ],
+    "worked": [
+      {
+        "text": "@shape accurately identifies the shape.",
+        "added_version": 6
+      },
+      {
+        "text": "@size accurately clarifies the size.",
+        "added_version": 6
+      },
+      {
+        "text": "@position precisely specifies the exact location.",
+        "added_version": 6
+      },
+      {
+        "text": "@color correctly identifies the color.",
+        "added_version": 6
+      }
+    ],
+    "failed": [],
+    "notes": [
+      {
+        "text": "Always include all four conventions (@shape, @size, @position, @color) for a complete description. Be more specific about the location when describing shapes.",
+        "added_version": 11
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- @shape\n- @size\n- @position\n- @color\n\n## What worked\n- @shape accurately identifies the shape.\n- @size accurately clarifies the size.\n- @position precisely specifies the exact location.\n- @color correctly identifies the color.\n\n## Other notes\n- Always include all four conventions (@shape, @size, @position, @color) for a complete description. Be more specific about the location when describing shapes."
+}

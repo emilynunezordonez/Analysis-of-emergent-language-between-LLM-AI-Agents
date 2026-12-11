@@ -1,0 +1,206 @@
+{
+  "agent": "tx",
+  "version": 30,
+  "updated_utc": "2026-12-08T12:19:38.361874+00:00",
+  "last_episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0029",
+  "token_count": 89,
+  "max_tokens": 400,
+  "sections": {
+    "conventions": [
+      {
+        "text": "Use specific size descriptors like 'small', 'medium', 'large'.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify exact positions using cardinal directions.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid ambiguous terms like 'center-left' for precise location.",
+        "added_version": 28
+      }
+    ],
+    "worked": [
+      {
+        "text": "Shape",
+        "added_version": 1
+      },
+      {
+        "text": "Color",
+        "added_version": 1
+      },
+      {
+        "text": "Position",
+        "added_version": 1
+      },
+      {
+        "text": "Size",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Size",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Ambiguity in size descriptions can lead to incorrect reconstructions.",
+        "added_version": 9
+      }
+    ]
+  },
+  "history": [
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0000",
+      "version": 1
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0001",
+      "version": 2
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0002",
+      "version": 3
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0003",
+      "version": 4
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0004",
+      "version": 5
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0005",
+      "version": 6
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0006",
+      "version": 7
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0007",
+      "version": 8
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0008",
+      "version": 9
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0009",
+      "version": 10
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0010",
+      "version": 11
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0011",
+      "version": 12
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0012",
+      "version": 13
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0013",
+      "version": 14
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0014",
+      "version": 15
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0015",
+      "version": 16
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0016",
+      "version": 17
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0017",
+      "version": 18
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0018",
+      "version": 19
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0019",
+      "version": 20
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0020",
+      "version": 21
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0021",
+      "version": 22
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0022",
+      "version": 23
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0023",
+      "version": 24
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0024",
+      "version": 25
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0025",
+      "version": 26
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0026",
+      "version": 27
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0027",
+      "version": 28
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0028",
+      "version": 29
+    },
+    {
+      "run_id": "stage1-qwen-20261208T114318Z",
+      "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0029",
+      "version": 30
+    }
+  ]
+}

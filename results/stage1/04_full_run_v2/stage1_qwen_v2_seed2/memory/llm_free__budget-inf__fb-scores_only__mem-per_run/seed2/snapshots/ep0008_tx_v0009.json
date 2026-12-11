@@ -1,0 +1,58 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed2/ep0008",
+  "timestamp_utc": "2026-12-08T11:48:31.438112+00:00",
+  "version": 9,
+  "token_count": 116,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use concise descriptions.",
+        "added_version": 1
+      },
+      {
+        "text": "Focus on key features like color, size, and position.",
+        "added_version": 1
+      },
+      {
+        "text": "Communicate effectively by being precise yet concise.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid specifying exact coordinates or sizes.",
+        "added_version": 1
+      },
+      {
+        "text": "Mention the overall context or scene if necessary.",
+        "added_version": 3
+      }
+    ],
+    "worked": [
+      {
+        "text": "Clear and direct communication works well.",
+        "added_version": 1
+      },
+      {
+        "text": "Less is more when describing shapes.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Ambiguity can lead to incorrect reconstructions.",
+        "added_version": 1
+      },
+      {
+        "text": "More specific details can help avoid confusion.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Communicate effectively by being precise yet concise.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use concise descriptions.\n- Focus on key features like color, size, and position.\n- Communicate effectively by being precise yet concise.\n- Avoid specifying exact coordinates or sizes.\n- Mention the overall context or scene if necessary.\n\n## What worked\n- Clear and direct communication works well.\n- Less is more when describing shapes.\n\n## What failed\n- Ambiguity can lead to incorrect reconstructions.\n- More specific details can help avoid confusion.\n\n## Other notes\n- Communicate effectively by being precise yet concise."
+}

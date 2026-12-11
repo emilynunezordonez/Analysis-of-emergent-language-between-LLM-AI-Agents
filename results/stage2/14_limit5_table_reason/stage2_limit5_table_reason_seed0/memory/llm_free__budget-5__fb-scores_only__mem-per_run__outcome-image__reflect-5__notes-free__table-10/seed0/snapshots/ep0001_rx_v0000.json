@@ -1,0 +1,14 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-5__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__table-10/seed0/ep0001",
+  "timestamp_utc": "2026-12-10T22:47:34.257930+00:00",
+  "version": 0,
+  "token_count": 0,
+  "content": {
+    "conventions": [],
+    "worked": [],
+    "failed": [],
+    "notes": []
+  },
+  "rendered": ""
+}

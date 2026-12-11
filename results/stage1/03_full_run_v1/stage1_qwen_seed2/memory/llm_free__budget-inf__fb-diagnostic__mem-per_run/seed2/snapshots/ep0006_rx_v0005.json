@@ -1,0 +1,42 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0006",
+  "timestamp_utc": "2026-12-08T03:27:21.797376+00:00",
+  "version": 5,
+  "token_count": 97,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use 'shape', 'size', 'color', 'position' keywords for clarity.",
+        "added_version": 1
+      },
+      {
+        "text": "Be explicit about the size when describing shapes.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Communicate clearly to avoid misunderstandings.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify the size of the shape being described.",
+        "added_version": 4
+      }
+    ],
+    "failed": [
+      {
+        "text": "Misinterpretation of size or position due to lack of explicit clarification.",
+        "added_version": 5
+      }
+    ],
+    "notes": [
+      {
+        "text": "Be more specific about the exact size and position.",
+        "added_version": 5
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use 'shape', 'size', 'color', 'position' keywords for clarity.\n- Be explicit about the size when describing shapes.\n\n## What worked\n- Communicate clearly to avoid misunderstandings.\n- Specify the size of the shape being described.\n\n## What failed\n- Misinterpretation of size or position due to lack of explicit clarification.\n\n## Other notes\n- Be more specific about the exact size and position."
+}

@@ -1,0 +1,78 @@
+% ============================================================================
+% ABSTRACT
+% ============================================================================
+
+\begin{abstract}
+This project presents an information-theoretic analysis of the language that
+emerges between two LLM agents (Qwen2.5-VL-7B) communicating over a noiseless
+channel. A transmitter sees an image and writes a free-text message. A
+receiver must recover the image: in stage~1, the four attributes of a
+synthetic shape; in stage~2, a prompt from which an image generator redraws
+one of 40 photographs. The channel was either free, charged a cost per token,
+or cut messages to five tokens. Over 4{,}149 episodes we compared the agents'
+messages with English describing the same images and with general English. We
+measured Shannon entropy per word and per token, message length, bits per
+message, the distribution of tokens and words, redundancy, compression and
+task performance. In stage~1 the messages had 4.6--5.5 bits per token, 2 to
+3 bits below general English. However, a template describing the same shapes
+was just as low, so the small domain explains it. In stage~2 the agents wrote
+ordinary English, with about 7.5 bits per token, unless they were limited to
+five tokens. Under the limit, entropy fell 0.6--1.1 bits per word below
+English and below captions of the same photos. The messages compressed twice
+as well and redundancy rose from 0.51 to 0.60, but success dropped from 70\%
+to about 49\%. A token cost led the agents to use emoji and Chinese
+characters, which did not help. Messages always carried several times the
+minimum information the task required, and repeated practice never produced
+a more compact language.
+\end{abstract}
+
+% ============================================================================
+% CONCLUSIONS
+% ============================================================================
+
+\section{Conclusions}
+
+The two agents communicated well, but in English. In stage~2 the receiver
+found the right photograph among 40 in up to 70\% of the episodes, against
+2.5\% by chance; in stage~1 it recovered all four attributes in up to 41\%.
+In 4{,}149 episodes the agents never invented new words or a private code.
+They only shortened and simplified ordinary English.
+
+Their language had lower entropy than standard English, but only when
+something forced it. In stage~1 the cause was the small domain: English
+describing the same shapes was just as predictable. In stage~2 the cause was
+the 5-token limit, which lowered entropy by 0.6--1.1 bits per word below
+English with the same content. Without that limit, the agents' entropy,
+word distribution and compression were the same as those of English.
+
+Lower entropy did not make the language more efficient. Messages always
+carried several times the minimum information the task needs, and the
+5-token limit cost 12 to 22 points of success, because the details that
+separate similar photographs were the first to be cut. The language also did
+not improve with practice: success, vocabulary and entropy stayed the same
+across passes. The only new behaviour was the use of emoji and Chinese
+characters under a token cost, and it lowered success.
+
+This work has some limitations. First, the agents were never trained: the
+model's weights stayed fixed, and the agents could only adapt through the
+scores and notes in their prompt. The agents of Mordatch and
+Abbeel~\cite{mordatch2018} and Kharitonov et al.~\cite{kharitonov2020} start
+without a language and update their weights over thousands of episodes,
+which is how their codes appear. Ours may not have built a new code simply
+because they had no way to change. Second, both agents were the same model,
+pretrained on natural language, with English instructions; in stage~2 the
+receiver also had to write an English prompt for the image generator. This
+setup favours English. Third, success also depends on perception and on the
+image models: the transmitter alone read all attributes in only 63\% of the
+stage-1 images, and stage~2 reaches at most 78\% without a receiver. Fourth,
+each run has only three seeds and 120 to 480 messages, so the absolute
+entropies are underestimated and only comparisons at equal sample size are
+reliable. Fifth, our significance tests treat episodes as independent,
+although episodes of the same seed share notes; the real $p$-values are
+somewhat larger. Last, we used a single model, one length limit, one token
+cost and a noiseless channel.
+
+Future work could train the agents on the task, let them use discrete
+symbols instead of words, test several length limits and add noise to the
+channel. This would show whether agents can build a new communication system
+instead of reusing the English they already know.

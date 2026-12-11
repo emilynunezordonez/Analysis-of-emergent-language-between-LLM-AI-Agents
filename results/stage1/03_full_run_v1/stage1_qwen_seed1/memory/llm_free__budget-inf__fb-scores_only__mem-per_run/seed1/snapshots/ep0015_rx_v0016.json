@@ -1,0 +1,50 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed1/ep0015",
+  "timestamp_utc": "2026-12-08T02:24:28.178328+00:00",
+  "version": 16,
+  "token_count": 140,
+  "content": {
+    "conventions": [
+      {
+        "text": "Shapes should be described concisely using attributes (color, size, position) in a single sentence.",
+        "added_version": 2
+      },
+      {
+        "text": "Use '@' symbol for exact location.",
+        "added_version": 1
+      },
+      {
+        "text": "No need to specify 'medium' if the size is clear from context.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Shape descriptions should be concise but accurate.",
+        "added_version": 1
+      },
+      {
+        "text": "Position accuracy is crucial for successful reconstructions.",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Size descriptions should be specific (e.g., 'small', 'large', 'medium') to avoid ambiguity.",
+        "added_version": 2
+      },
+      {
+        "text": "Position descriptions should be precise using '@' for exact location.",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Focus on general rules for clarity and precision in future reconstructions.",
+        "added_version": 2
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Shapes should be described concisely using attributes (color, size, position) in a single sentence.\n- Use '@' symbol for exact location.\n- No need to specify 'medium' if the size is clear from context.\n\n## What worked\n- Shape descriptions should be concise but accurate.\n- Position accuracy is crucial for successful reconstructions.\n\n## What failed\n- Size descriptions should be specific (e.g., 'small', 'large', 'medium') to avoid ambiguity.\n- Position descriptions should be precise using '@' for exact location.\n\n## Other notes\n- Focus on general rules for clarity and precision in future reconstructions."
+}

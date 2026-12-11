@@ -1,0 +1,62 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed1/ep0025",
+  "timestamp_utc": "2026-12-08T15:53:52.520812+00:00",
+  "version": 26,
+  "token_count": 103,
+  "content": {
+    "conventions": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "small",
+        "added_version": 3
+      },
+      {
+        "text": "center",
+        "added_version": 18
+      },
+      {
+        "text": "top right corner",
+        "added_version": 1
+      },
+      {
+        "text": "bottom left",
+        "added_version": 3
+      }
+    ],
+    "worked": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "small",
+        "added_version": 3
+      }
+    ],
+    "failed": [
+      {
+        "text": "center",
+        "added_version": 18
+      },
+      {
+        "text": "top right corner",
+        "added_version": 1
+      },
+      {
+        "text": "bottom left",
+        "added_version": 3
+      }
+    ],
+    "notes": [
+      {
+        "text": "The receiver correctly interpreted 'large' and 'small' as referring to the size of the shape, but struggled with 'center', 'top right corner', and 'bottom left' which were not successfully conveyed.",
+        "added_version": 18
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- large\n- small\n- center\n- top right corner\n- bottom left\n\n## What worked\n- large\n- small\n\n## What failed\n- center\n- top right corner\n- bottom left\n\n## Other notes\n- The receiver correctly interpreted 'large' and 'small' as referring to the size of the shape, but struggled with 'center', 'top right corner', and 'bottom left' which were not successfully conveyed."
+}

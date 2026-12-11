@@ -1,0 +1,231 @@
+{
+  "run_id": "stage1-perception-qwen-20261207T010858Z",
+  "started_utc": "2026-12-07T01:08:58.722557+00:00",
+  "config": {
+    "experiment": {
+      "name": "stage1-perception-qwen",
+      "output_dir": "/content/drive/MyDrive/emergent_runs/stage1_perception_3B_784px",
+      "seeds": [
+        0
+      ],
+      "rounds": 1,
+      "shuffle": true,
+      "max_episodes": null,
+      "overwrite": true
+    },
+    "dataset": {
+      "name": "shapes",
+      "stage": 1,
+      "data_dir": "data/stage1",
+      "limit": null,
+      "generate": {
+        "count": 30,
+        "seed": 11,
+        "min_objects": 1,
+        "max_objects": 1,
+        "distinct_positions": true
+      }
+    },
+    "backend": {
+      "type": "qwen",
+      "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "device_map": "auto",
+      "torch_dtype": "float16",
+      "quantization": null,
+      "min_pixels": 614656,
+      "max_pixels": null,
+      "mock": {
+        "malformed_rate": 0.0
+      }
+    },
+    "tx": {
+      "modes": [
+        "json"
+      ],
+      "extractor": "backend",
+      "inform_budget": true,
+      "max_retries": 2,
+      "generation": {
+        "temperature": 0.0,
+        "top_p": 0.9,
+        "max_new_tokens": 256
+      }
+    },
+    "channel": {
+      "token_budgets": [
+        null
+      ],
+      "noise": {
+        "name": "identity",
+        "params": {}
+      }
+    },
+    "rx": {
+      "max_retries": 2,
+      "max_objects": 10,
+      "generation": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_new_tokens": 256
+      }
+    },
+    "feedback": {
+      "levels": [
+        "none"
+      ],
+      "show_last": true,
+      "rx_sees_ground_truth": false,
+      "tx_sees_reconstruction": false
+    },
+    "coach": {
+      "backend": null,
+      "max_retries": 2,
+      "sees_ground_truth_label": true,
+      "leak_policy": "redact",
+      "generation": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_new_tokens": 512
+      }
+    },
+    "memory": {
+      "modes": [
+        "none"
+      ],
+      "updater": "self",
+      "max_tokens": 400,
+      "prune": "summarize",
+      "store_dir": "memory_store",
+      "namespace": "default",
+      "reset": false,
+      "max_retries": 1,
+      "generation": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_new_tokens": 512
+      }
+    },
+    "history": {
+      "enabled": [
+        false
+      ],
+      "window": 5,
+      "tx_feedback": "score",
+      "rx_feedback": "ground_truth"
+    },
+    "evaluation": {
+      "llm_judge": false,
+      "judge_model_id": null
+    },
+    "logging": {
+      "save_images": -1
+    },
+    "analysis": {
+      "reference_corpus": "data/reference/carroll-alice.txt",
+      "bootstrap": 1000,
+      "baseline_messages": 200
+    }
+  },
+  "model": {
+    "backend": "qwen",
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "tokenizer": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "tokenizer_vocab_size": 151665,
+    "extra": {
+      "device_map": "auto",
+      "torch_dtype": "float16",
+      "quantization": null,
+      "min_pixels": 614656,
+      "max_pixels": null,
+      "mock": {
+        "malformed_rate": 0.0
+      }
+    }
+  },
+  "coach_model": null,
+  "task": {
+    "name": "shapes",
+    "stage": 1,
+    "error_tags": [
+      "wrong_shape",
+      "wrong_colour",
+      "wrong_position",
+      "wrong_size",
+      "wrong_count",
+      "ambiguous_message",
+      "malformed_output",
+      "none"
+    ],
+    "verifiable_tags": [
+      "wrong_shape",
+      "wrong_colour",
+      "wrong_position",
+      "wrong_size",
+      "wrong_count",
+      "malformed_output"
+    ]
+  },
+  "judge": null,
+  "dataset": {
+    "data_dir": "data/stage1",
+    "n_items": 30,
+    "item_ids": [
+      "image_000",
+      "image_001",
+      "image_002",
+      "image_003",
+      "image_004",
+      "image_005",
+      "image_006",
+      "image_007",
+      "image_008",
+      "image_009",
+      "image_010",
+      "image_011",
+      "image_012",
+      "image_013",
+      "image_014",
+      "image_015",
+      "image_016",
+      "image_017",
+      "image_018",
+      "image_019",
+      "image_020",
+      "image_021",
+      "image_022",
+      "image_023",
+      "image_024",
+      "image_025",
+      "image_026",
+      "image_027",
+      "image_028",
+      "image_029"
+    ]
+  },
+  "conditions": [
+    "json__budget-inf__fb-none__mem-none"
+  ],
+  "git_commit": "042321f95acc53be55b6b1addad06ddd972b2268",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.4.6",
+    "pillow": "11.3.0",
+    "scikit-image": "0.25.2",
+    "scipy": "1.16.3",
+    "pyyaml": "6.0.4",
+    "matplotlib": "3.10.0",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.51.3",
+    "qwen-vl-utils": "0.0.10",
+    "accelerate": "1.16.0"
+  },
+  "hardware": {
+    "model_device": "cuda:0",
+    "cuda_available": true,
+    "gpu": "Tesla T4",
+    "gpu_memory_gb": 15.6
+  },
+  "finished_utc": "2026-12-07T01:11:42.095215+00:00",
+  "n_episodes": 30
+}

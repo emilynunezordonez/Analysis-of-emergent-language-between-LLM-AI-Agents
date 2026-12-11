@@ -1,0 +1,22 @@
+# Stage 2, 5-token limit + score table + notes + private reasoning: stage2_limit5_table_qwen.yaml (run 13) plus
+# tx.reason_first: Tx first writes its reasoning after THINKING: (never sent, not part of the message), then its message
+# after MESSAGE:. Only the message goes through the channel and is counted. The reasoning is logged as tx.reasoning, so it
+# shows why Tx wrote what it did. Without a MESSAGE: line, Tx is asked once more, then its last line is sent.
+# Tx may write up to 400 tokens (reasoning + message). 4 rounds. Compare with run 13.
+#   python -m emergent.runner.seeds --config configs/stage2_limit5_table_reason_qwen.yaml --seeds 0 1 2 --out-root results/stage2/14_limit5_table_reason --name stage2_limit5_table_reason
+experiment:
+  name: stage2-limit5-table-reason-qwen
+  output_dir: runs/stage2_limit5_table_reason_qwen
+  seeds: [0, 1, 2]
+  rounds: 4
+  conditions:
+    - {name: "as 13 + Tx reasons privately before its message, 4 rounds", token_budget: 5, feedback_level: scores_only, memory_mode: per_run}
+dataset: {name: photos, stage: 2, data_dir: data/stage2}
+backend: {type: qwen, model_id: Qwen/Qwen2.5-VL-7B-Instruct, device_map: auto, torch_dtype: float16, quantization: 4bit, min_pixels: 614656, max_total_pixels: 2458624}
+tx: {modes: [llm_free], inform_budget: true, detail_within_limit: true, reason_first: true, generation: {temperature: 0.7, top_p: 0.9, max_new_tokens: 400, stop_loops: true}}
+rx: {mode: llm, max_retries: 2, generation: {temperature: 0.0, max_new_tokens: 160, stop_loops: true}}
+channel: {token_budgets: [5], noise: {name: identity}}
+imagegen: {type: diffusers, model_id: stabilityai/sd-turbo, steps: 4, guidance_scale: 0.0, torch_dtype: float16}
+evaluation: {similarity: [dinov2, clip], agent_scores: [tx, rx, judge], agent_score_every: 4, judge_model_id: null, agent_score_max_new_tokens: 96}
+feedback: {show_last: true, rx_sees_ground_truth: true, tx_sees_reconstruction: true, outcome_as: image, recent_table: 10, table_pointer: true}
+memory: {updater: self, reflect_every: 5, format: free, max_tokens: 400, prune: summarize, generation: {temperature: 0.0, max_new_tokens: 512}}

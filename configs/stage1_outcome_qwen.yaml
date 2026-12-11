@@ -1,0 +1,23 @@
+# Stage 1, outcome-image condition: the agents learn only from what happened, never from words they are given.
+#   - feedback scores_only: numbers only, no Coach (no third party proposes words);
+#   - memory per_run, written by each agent itself;
+#   - after every episode, while it rewrites its notes, Tx sees the source and the receiver's drawing,
+#     and Rx sees the true source. Images only, never the evaluator's labels (feedback.outcome_as: image).
+# 2 rounds: each of the 30 images appears twice per game (60 episodes), to give a convention time to form.
+# Compare with "2 memory only" of configs/stage1_qwen.yaml (same feedback and memory, no outcome images).
+#   python -m emergent.runner.run --config configs/stage1_outcome_qwen.yaml --seeds 0 --output-dir runs/stage1_outcome_seed0
+experiment:
+  name: stage1-outcome-qwen
+  output_dir: runs/stage1_outcome_qwen
+  seeds: [0, 1, 2]
+  rounds: 2
+  conditions:
+    - {name: "5 memory + outcome images", feedback_level: scores_only, memory_mode: per_run}
+dataset: {name: shapes, stage: 1, data_dir: data/stage1, generate: {count: 30, seed: 11, min_objects: 1, max_objects: 1, distinct_positions: true, size_radii: {small: 14, medium: 32, large: 60}}}
+backend: {type: qwen, model_id: Qwen/Qwen2.5-VL-7B-Instruct, device_map: auto, torch_dtype: auto, quantization: 4bit, min_pixels: 614656}
+tx: {modes: [llm_free], inform_budget: true, generation: {temperature: 0.7, top_p: 0.9, max_new_tokens: 256}}
+rx: {max_retries: 2, generation: {temperature: 0.0, max_new_tokens: 256}}
+channel: {token_budgets: [null], noise: {name: identity}}
+feedback: {show_last: true, rx_sees_ground_truth: true, tx_sees_reconstruction: true, outcome_as: image}
+coach: {backend: null, max_retries: 2, sees_ground_truth_label: true, leak_policy: redact, generation: {temperature: 0.0, max_new_tokens: 512}}
+memory: {updater: self, max_tokens: 400, prune: summarize, generation: {temperature: 0.0, max_new_tokens: 512}}

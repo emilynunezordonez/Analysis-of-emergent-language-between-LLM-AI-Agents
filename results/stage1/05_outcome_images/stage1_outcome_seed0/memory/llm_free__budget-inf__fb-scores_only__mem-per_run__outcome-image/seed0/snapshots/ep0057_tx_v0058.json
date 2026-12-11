@@ -1,0 +1,38 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed0/ep0057",
+  "timestamp_utc": "2026-12-08T15:43:06.792269+00:00",
+  "version": 58,
+  "token_count": 47,
+  "content": {
+    "conventions": [
+      {
+        "text": "medium size",
+        "added_version": 1
+      },
+      {
+        "text": "centered",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Blue circle",
+        "added_version": 51
+      }
+    ],
+    "failed": [
+      {
+        "text": "Red triangle",
+        "added_version": 3
+      }
+    ],
+    "notes": [
+      {
+        "text": "Ensure the shape matches the description.",
+        "added_version": 3
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- medium size\n- centered\n\n## What worked\n- Blue circle\n\n## What failed\n- Red triangle\n\n## Other notes\n- Ensure the shape matches the description."
+}

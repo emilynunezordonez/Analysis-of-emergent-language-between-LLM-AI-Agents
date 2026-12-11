@@ -47,7 +47,7 @@ def run(data_dir: str | Path, output_dir: str | Path, count: int = 20, seed: int
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", default="data")
-    parser.add_argument("--output-dir", default="results")
+    parser.add_argument("--output-dir", default="results/tx_baseline")
     parser.add_argument("--count", type=int, default=20)
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()

@@ -1,0 +1,10 @@
+# Stage 2 with the mock LLM, mock image generator and colour-histogram similarity: checks the pipeline on CPU in seconds.
+# Not a result. Needs data/stage2 (scripts/stage2_photos.py).
+#   python -m emergent.runner.run --config configs/stage2_mock.yaml --output-dir runs/stage2_mock --overwrite
+experiment: {name: stage2-mock, output_dir: runs/stage2_mock, seeds: [0], rounds: 1}
+dataset: {name: photos, stage: 2, data_dir: data/stage2}
+backend: {type: mock}
+feedback: {levels: [none, scores_only]}
+memory: {modes: [none, per_run], reflect_every: 5, format: free}
+imagegen: {type: mock}
+evaluation: {similarity: [colour], agent_scores: [tx, rx, judge]}

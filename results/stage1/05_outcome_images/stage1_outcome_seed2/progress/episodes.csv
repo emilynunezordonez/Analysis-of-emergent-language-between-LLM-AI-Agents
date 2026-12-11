@@ -1,0 +1,68 @@
+condition_id,seed,episode_index,round,image_id,success,task_score,shape_accuracy,colour_accuracy,position_accuracy,size_accuracy,count_correct,ssim,rx_valid,rx_attempts,evaluator_tags,coach_tags,coach_consistent,tx_message,reconstruction
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,0,0,image_011,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,1,0,image_025,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"green triangle, medium size, centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,2,0,image_001,False,0.5,1.0,1.0,0.0,0.0,True,0.914,True,1,wrong_position;wrong_size,,,"yellow triangle, medium size, centered",1 shape(s): medium yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,3,0,image_004,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,4,0,image_012,False,0.5,1.0,1.0,0.0,0.0,True,0.938,True,1,wrong_position;wrong_size,,,red square medium centered,1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,5,0,image_026,False,0.5,1.0,1.0,0.0,0.0,True,0.914,True,1,wrong_position;wrong_size,,,"medium yellow triangle, centered",1 shape(s): medium yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,6,0,image_017,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,7,0,image_008,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,"red square, medium size, centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,8,0,image_029,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,"- medium size
+- red square
+- centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,9,0,image_009,False,0.75,1.0,1.0,0.0,1.0,True,0.936,True,1,wrong_position,,,"green triangle, medium size, centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,10,0,image_020,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,1,wrong_position,,,"red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,11,0,image_018,False,0.75,1.0,1.0,0.0,1.0,True,0.939,True,1,wrong_position,,,"blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,12,0,image_023,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"green triangle, medium size, centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,13,0,image_027,False,0.75,1.0,1.0,0.0,1.0,True,0.926,True,1,wrong_position,,,"blue circle, medium size, centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,14,0,image_019,False,0.5,1.0,1.0,0.0,0.0,True,0.952,True,1,wrong_position;wrong_size,,,"- yellow square
+- medium size
+- centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,15,0,image_021,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"blue circle, medium size, centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,16,0,image_016,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"red square, medium size, centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,17,0,image_002,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"green square, medium, centered",1 shape(s): medium green square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,18,0,image_010,False,0.5,1.0,1.0,0.0,0.0,True,0.859,True,1,wrong_position;wrong_size,,,"Blue square, medium size, centered",1 shape(s): medium blue square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,19,0,image_000,False,0.5,1.0,1.0,0.0,0.0,True,0.887,True,1,wrong_position;wrong_size,,,"## Shape: Square
+## Color: Mustard
+## Size: Medium
+## Position: Centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,20,0,image_003,False,0.5,1.0,1.0,0.0,0.0,True,0.891,True,1,wrong_position;wrong_size,,,"Red triangle, medium size, centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,21,0,image_014,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,red square medium centered,1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,22,0,image_007,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"Blue triangle, medium size, centered.",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,23,0,image_005,False,0.75,1.0,1.0,0.0,1.0,True,0.975,True,1,wrong_position,,,"red circle, small, centered",1 shape(s): small red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,24,0,image_028,False,0.5,1.0,1.0,0.0,0.0,True,0.951,True,1,wrong_position;wrong_size,,,"Blue circle, medium size, centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,25,0,image_015,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,"red square, medium size, centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,26,0,image_006,False,0.75,1.0,1.0,0.0,1.0,True,0.937,True,1,wrong_position,,,"red triangle, medium size, centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,27,0,image_024,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,28,0,image_013,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,1,wrong_position,,,"red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,29,0,image_022,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"blue circle, medium size, centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,30,1,image_027,False,0.75,1.0,1.0,0.0,1.0,True,0.926,True,1,wrong_position,,,"Blue circle, medium size, centered.",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,31,1,image_026,False,0.75,1.0,1.0,0.0,1.0,True,0.88,True,1,wrong_position,,,"large yellow triangle, centered",1 shape(s): large yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,32,1,image_010,False,0.5,1.0,1.0,0.0,0.0,True,0.859,True,1,wrong_position;wrong_size,,,"Medium blue square, centered",1 shape(s): medium blue square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,33,1,image_013,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,1,wrong_position,,,"red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,34,1,image_029,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,medium red square centered,1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,35,1,image_025,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"green triangle, medium, centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,36,1,image_003,False,0.5,1.0,1.0,0.0,0.0,True,0.891,True,1,wrong_position;wrong_size,,,"red triangle, medium size, centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,37,1,image_005,False,0.5,1.0,1.0,0.0,0.0,True,0.947,True,1,wrong_position;wrong_size,,,"Red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,38,1,image_002,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"green square, medium size, centered",1 shape(s): medium green square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,39,1,image_001,False,0.5,1.0,1.0,0.0,0.0,True,0.914,True,1,wrong_position;wrong_size,,,"medium yellow triangle, centered",1 shape(s): medium yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,40,1,image_021,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"blue circle, medium size, centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,41,1,image_017,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,42,1,image_023,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,medium green triangle centered,1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,43,1,image_007,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,44,1,image_012,False,0.5,1.0,1.0,0.0,0.0,True,0.938,True,1,wrong_position;wrong_size,,,"red square, medium size, centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,45,1,image_024,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"red dot, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,46,1,image_015,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,"Red square, medium size, centered.",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,47,1,image_018,False,0.75,1.0,1.0,0.0,1.0,True,0.939,True,1,wrong_position,,,"Blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,48,1,image_009,False,0.5,1.0,1.0,0.0,0.0,True,0.957,True,1,wrong_position;wrong_size,,,"green triangle, small, centered",1 shape(s): small green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,49,1,image_004,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,50,1,image_000,False,0.5,1.0,1.0,0.0,0.0,True,0.887,True,1,wrong_position;wrong_size,,,"yellow square, medium size, centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,51,1,image_006,False,0.75,1.0,1.0,0.0,1.0,True,0.937,True,1,wrong_position,,,"red triangle, medium size, centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,52,1,image_020,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,1,wrong_position,,,"medium red circle, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,53,1,image_008,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,"red square, medium size, centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,54,1,image_016,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"red square, medium size, centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,55,1,image_011,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"red circle, medium size, centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,56,1,image_019,False,0.5,1.0,1.0,0.0,0.0,True,0.952,True,1,wrong_position;wrong_size,,,"yellow square, medium size, centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,57,1,image_028,False,0.0,0.0,0.0,0.0,0.0,False,0.988,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"circle, blue, medium, bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,58,1,image_022,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"Blue circle, medium size, centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image,2,59,1,image_014,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,red square medium centered,1 shape(s): medium red square @ centre

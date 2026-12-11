@@ -1,0 +1,19 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__reflect-5__notes-free/seed2/ep0021",
+  "timestamp_utc": "2026-12-09T18:04:00.569002+00:00",
+  "version": 4,
+  "token_count": 173,
+  "content": {
+    "conventions": [],
+    "worked": [],
+    "failed": [],
+    "notes": [
+      {
+        "text": "Burnt-out car with red/white caution tape, heavily damaged, missing panels, exposed interior, snowy wooded area, trees covered in snow, ground mix of dirt and snow.\nCattle egret standing on stone ledge, white and light brown plumage, slender pinkish legs, dark gray feet, long yellowish-orange beak, blurred green foliage with reddish-orange leaves.\nMountain bike leaning against moss-covered rock wall, beach background, sandy beach, ocean view, palm trees, greenery, overcast sky.\nWhite horse with long blonde mane, walking across grassy hilltop, range of mountains, partly cloudy blue sky, long white legs, dark halter, dry sparse grass.\nCalico cat with black, orange, and white fur, sitting on stone ledge, green eyes, wooden door, stone wall, front paws relaxed, looking left.",
+        "added_version": 2
+      }
+    ]
+  },
+  "rendered": "Burnt-out car with red/white caution tape, heavily damaged, missing panels, exposed interior, snowy wooded area, trees covered in snow, ground mix of dirt and snow.\nCattle egret standing on stone ledge, white and light brown plumage, slender pinkish legs, dark gray feet, long yellowish-orange beak, blurred green foliage with reddish-orange leaves.\nMountain bike leaning against moss-covered rock wall, beach background, sandy beach, ocean view, palm trees, greenery, overcast sky.\nWhite horse with long blonde mane, walking across grassy hilltop, range of mountains, partly cloudy blue sky, long white legs, dark halter, dry sparse grass.\nCalico cat with black, orange, and white fur, sitting on stone ledge, green eyes, wooden door, stone wall, front paws relaxed, looking left."
+}

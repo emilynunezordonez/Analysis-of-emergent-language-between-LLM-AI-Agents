@@ -1,0 +1,54 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-diagnostic__mem-per_run/seed2/ep0029",
+  "timestamp_utc": "2026-12-08T03:41:25.838458+00:00",
+  "version": 14,
+  "token_count": 89,
+  "content": {
+    "conventions": [
+      {
+        "text": "Use specific size descriptors like 'small', 'medium', 'large'.",
+        "added_version": 1
+      },
+      {
+        "text": "Specify exact positions using cardinal directions.",
+        "added_version": 1
+      },
+      {
+        "text": "Avoid ambiguous terms like 'bottom right corner' for precise location.",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "Shape",
+        "added_version": 1
+      },
+      {
+        "text": "Color",
+        "added_version": 1
+      },
+      {
+        "text": "Size",
+        "added_version": 1
+      },
+      {
+        "text": "Position",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "Size ambiguity",
+        "added_version": 14
+      }
+    ],
+    "notes": [
+      {
+        "text": "Size descriptions should be specific to avoid misinterpretation.",
+        "added_version": 14
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- Use specific size descriptors like 'small', 'medium', 'large'.\n- Specify exact positions using cardinal directions.\n- Avoid ambiguous terms like 'bottom right corner' for precise location.\n\n## What worked\n- Shape\n- Color\n- Size\n- Position\n\n## What failed\n- Size ambiguity\n\n## Other notes\n- Size descriptions should be specific to avoid misinterpretation."
+}

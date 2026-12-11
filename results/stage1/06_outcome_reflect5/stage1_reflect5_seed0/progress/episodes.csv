@@ -1,0 +1,208 @@
+condition_id,seed,episode_index,round,image_id,success,task_score,shape_accuracy,colour_accuracy,position_accuracy,size_accuracy,count_correct,ssim,rx_valid,rx_attempts,evaluator_tags,coach_tags,coach_consistent,tx_message,reconstruction
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,0,0,image_016,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"Red square, medium size, centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,1,0,image_012,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,3,none,,,"Red square, small size, positioned towards the right-center of the image.",1 shape(s): small red square @ upper-right
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,2,0,image_018,False,0.75,1.0,1.0,0.0,1.0,True,0.939,True,1,wrong_position,,,"Blue triangle, medium size, centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,3,0,image_011,False,0.75,1.0,1.0,1.0,0.0,True,0.894,True,1,wrong_size,,,"Shape: Circle
+Colour: Red
+Size: Large
+Position: Center",1 shape(s): large red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,4,0,image_001,False,0.5,1.0,1.0,0.0,0.0,True,0.914,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: yellow
+size: medium
+position: centered",1 shape(s): medium yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,5,0,image_019,False,0.5,1.0,1.0,0.0,0.0,True,0.952,True,1,wrong_position;wrong_size,,,"shape=square
+color=yellow
+size=medium
+position=centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,6,0,image_022,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape=circle, color=blue, size=medium, position=centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,7,0,image_009,False,0.75,1.0,1.0,0.0,1.0,True,0.936,True,1,wrong_position,,,"shape=triangle, color=green, size=medium, position=centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,8,0,image_021,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape=circle, color=blue, size=medium, position=centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,9,0,image_014,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,"shape=square
+color=red
+size=medium
+position=centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,10,0,image_004,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: blue
+size: medium
+position: centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,11,0,image_029,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,"shape: square
+color: red
+size: medium
+position: centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,12,0,image_002,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"shape=square
+color=green
+size=medium
+position=centered",1 shape(s): medium green square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,13,0,image_006,False,0.75,1.0,1.0,0.0,1.0,True,0.937,True,1,wrong_position,,,"shape=triangle
+color=red
+size=medium
+position=centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,14,0,image_028,False,0.5,1.0,1.0,0.0,0.0,True,0.951,True,1,wrong_position;wrong_size,,,"shape=circle, color=blue, size=medium, position=centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,15,0,image_013,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,1,wrong_position,,,"shape=red circle, color=red, size=medium, position=centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,16,0,image_005,False,0.0,0.0,0.0,0.0,0.0,False,0.988,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"shape: circle
+color: red
+size: medium
+position: bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,17,0,image_020,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,1,wrong_position,,,"shape=circle
+color=red
+size=medium
+position=centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,18,0,image_025,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: triangle
+color: green
+size: medium
+position: centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,19,0,image_027,False,0.75,1.0,1.0,0.0,1.0,True,0.926,True,1,wrong_position,,,"shape=circle
+color=blue
+size=medium
+position=center",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,20,0,image_024,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"shape=circle
+color=red
+size=medium
+position=centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,21,0,image_017,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: circle
+color: red
+size: medium
+position: centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,22,0,image_015,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,"shape: square
+color: red
+size: medium
+position: centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,23,0,image_023,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: triangle
+color: green
+size: medium
+position: centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,24,0,image_007,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"shape: triangle  
+color: blue  
+size: medium  
+position: centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,25,0,image_026,False,0.5,1.0,1.0,0.0,0.0,True,0.914,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: gold
+size: medium
+position: centered",1 shape(s): medium yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,26,0,image_010,False,0.5,1.0,1.0,0.0,0.0,True,0.859,True,1,wrong_position;wrong_size,,,"shape: square
+color: blue
+size: medium
+position: centered",1 shape(s): medium blue square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,27,0,image_000,False,0.5,1.0,1.0,0.0,0.0,True,0.887,True,1,wrong_position;wrong_size,,,"shape=square
+color=yellow
+size=medium
+position=centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,28,0,image_003,False,0.5,1.0,1.0,0.0,0.0,True,0.891,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: red
+size: medium
+position: centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,29,0,image_008,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,"shape=square
+color=red
+size=medium
+position=centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,30,1,image_003,False,0.5,1.0,1.0,0.0,0.0,True,0.891,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: red
+size: medium
+position: centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,31,1,image_025,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: triangle
+color: green
+size: medium
+position: centered",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,32,1,image_027,False,0.75,1.0,1.0,0.0,1.0,True,0.926,True,1,wrong_position,,,"shape=circle
+color=blue
+size=medium
+position=centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,33,1,image_017,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: circle
+color: red
+size: medium
+position: center",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,34,1,image_006,False,0.75,1.0,1.0,0.0,1.0,True,0.937,True,1,wrong_position,,,"shape: triangle
+color: red
+size: medium
+position: centered",1 shape(s): medium red triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,35,1,image_000,False,0.5,1.0,1.0,0.0,0.0,True,0.887,True,1,wrong_position;wrong_size,,,"shape=square, color=yellow, size=medium, position=centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,36,1,image_022,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: circle
+color: blue
+size: medium
+position: center",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,37,1,image_023,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: triangle
+color: green
+size: medium
+position: center",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,38,1,image_015,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,"shape: square
+color: red
+size: medium
+position: center",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,39,1,image_011,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape: circle
+color: red
+size: medium
+position: center",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,40,1,image_001,False,0.5,1.0,1.0,0.0,0.0,True,0.914,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: gold
+size: medium
+position: centered",1 shape(s): medium yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,41,1,image_002,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"shape=square
+color=green
+size=medium
+position=centered",1 shape(s): medium green square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,42,1,image_013,False,0.75,1.0,1.0,0.0,1.0,True,0.919,True,1,wrong_position,,,"shape=circle
+color=red
+size=medium
+position=centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,43,1,image_021,True,1.0,1.0,1.0,1.0,1.0,True,1.0,True,1,none,,,"shape=circle
+color=blue
+size=medium
+position=centered",1 shape(s): medium blue circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,44,1,image_026,False,0.5,1.0,1.0,0.0,0.0,True,0.914,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: yellow
+size: medium
+position: centered",1 shape(s): medium yellow triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,45,1,image_019,False,0.5,1.0,1.0,0.0,0.0,True,0.952,True,1,wrong_position;wrong_size,,,"shape=square
+color=yellow
+size=medium
+position=centered",1 shape(s): medium yellow square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,46,1,image_020,False,0.0,0.0,0.0,0.0,0.0,False,0.96,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"shape: circle
+color: red
+size: medium
+position: bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,47,1,image_007,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: blue
+size: medium
+position: centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,48,1,image_012,False,0.5,1.0,1.0,0.0,0.0,True,0.938,True,1,wrong_position;wrong_size,,,"shape=square
+color=red
+size=medium
+position=centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,49,1,image_028,False,0.75,1.0,1.0,1.0,0.0,True,0.958,True,1,wrong_size,,,"shape: circle
+color: blue
+size: medium
+position: bottom right",1 shape(s): medium blue circle @ lower-right
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,50,1,image_004,False,0.5,1.0,1.0,0.0,0.0,True,0.9,True,1,wrong_position;wrong_size,,,"shape: triangle
+color: blue
+size: medium
+position: centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,51,1,image_009,False,0.75,1.0,1.0,0.0,1.0,True,0.936,True,1,wrong_position,,,"shape: triangle
+color: green
+size: medium
+position: center",1 shape(s): medium green triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,52,1,image_008,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,"shape=square
+color=red
+size=medium
+position=centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,53,1,image_024,False,0.75,1.0,1.0,1.0,0.0,True,0.957,True,1,wrong_size,,,"shape=circle, color=red, size=medium, position=centered",1 shape(s): medium red circle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,54,1,image_014,False,0.5,1.0,1.0,0.0,0.0,True,0.838,True,1,wrong_position;wrong_size,,,"shape=square
+color=red
+size=medium
+position=centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,55,1,image_010,False,0.5,1.0,1.0,0.0,0.0,True,0.859,True,1,wrong_position;wrong_size,,,"shape: square
+color: blue
+size: medium
+position: center",1 shape(s): medium blue square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,56,1,image_018,False,0.75,1.0,1.0,0.0,1.0,True,0.939,True,1,wrong_position,,,"shape: triangle
+color: blue
+size: medium
+position: centered",1 shape(s): medium blue triangle @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,57,1,image_016,False,0.75,1.0,1.0,1.0,0.0,True,0.951,True,1,wrong_size,,,"shape=square, color=red, size=medium, position=centered",1 shape(s): medium red square @ centre
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,58,1,image_005,False,0.0,0.0,0.0,0.0,0.0,False,0.988,False,3,malformed_output;wrong_count;wrong_shape;wrong_colour;wrong_position;wrong_size,,,"- shape: circle
+- color: red
+- size: medium
+- position: bottom-center",0 shape(s): (nothing)
+llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5,0,59,1,image_029,False,0.75,1.0,1.0,0.0,1.0,True,0.905,True,1,wrong_position,,,"shape: square
+color: red
+size: medium
+position: centered",1 shape(s): medium red square @ centre

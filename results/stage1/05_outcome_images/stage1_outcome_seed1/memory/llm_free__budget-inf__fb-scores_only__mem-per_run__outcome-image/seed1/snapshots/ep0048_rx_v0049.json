@@ -1,0 +1,70 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image/seed1/ep0048",
+  "timestamp_utc": "2026-12-08T16:01:32.481982+00:00",
+  "version": 49,
+  "token_count": 89,
+  "content": {
+    "conventions": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "medium",
+        "added_version": 11
+      },
+      {
+        "text": "small",
+        "added_version": 6
+      },
+      {
+        "text": "centered",
+        "added_version": 33
+      },
+      {
+        "text": "top",
+        "added_version": 11
+      },
+      {
+        "text": "bottom",
+        "added_version": 11
+      },
+      {
+        "text": "left",
+        "added_version": 11
+      },
+      {
+        "text": "right",
+        "added_version": 11
+      },
+      {
+        "text": "corner",
+        "added_version": 4
+      }
+    ],
+    "worked": [
+      {
+        "text": "correctly interpreted 'centered'",
+        "added_version": 33
+      },
+      {
+        "text": "correctly interpreted 'corner'",
+        "added_version": 6
+      }
+    ],
+    "failed": [
+      {
+        "text": "misinterpreted 'bottom left' as 'corner'",
+        "added_version": 6
+      }
+    ],
+    "notes": [
+      {
+        "text": "'bottom left' should be clarified as distinct from 'corner'.",
+        "added_version": 19
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- large\n- medium\n- small\n- centered\n- top\n- bottom\n- left\n- right\n- corner\n\n## What worked\n- correctly interpreted 'centered'\n- correctly interpreted 'corner'\n\n## What failed\n- misinterpreted 'bottom left' as 'corner'\n\n## Other notes\n- 'bottom left' should be clarified as distinct from 'corner'."
+}

@@ -1,0 +1,182 @@
+{
+  "agent": "tx",
+  "version": 32,
+  "updated_utc": "2026-12-10T13:55:15.852402+00:00",
+  "last_episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0159",
+  "token_count": 69,
+  "max_tokens": 400,
+  "notes_format": "free",
+  "sections": {
+    "conventions": [],
+    "worked": [],
+    "failed": [],
+    "notes": [
+      {
+        "text": "The receiver demonstrates a high level of accuracy in interpreting and reconstructing the main subjects and environments depicted in the images. Despite minor variations in detail, the receiver's prompts are generally concise and descriptive, enabling faithful recreations. The feedback indicates that the receiver's understanding of the provided descriptions is robust, allowing for effective and contextually appropriate reconstructions.",
+        "added_version": 30
+      }
+    ]
+  },
+  "history": [
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0004",
+      "version": 1
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0009",
+      "version": 2
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0014",
+      "version": 3
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0019",
+      "version": 4
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0024",
+      "version": 5
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0029",
+      "version": 6
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0034",
+      "version": 7
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0039",
+      "version": 8
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0044",
+      "version": 9
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0049",
+      "version": 10
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0054",
+      "version": 11
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0059",
+      "version": 12
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0064",
+      "version": 13
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0069",
+      "version": 14
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0074",
+      "version": 15
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0079",
+      "version": 16
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0084",
+      "version": 17
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0089",
+      "version": 18
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0094",
+      "version": 19
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0099",
+      "version": 20
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0104",
+      "version": 21
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0109",
+      "version": 22
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0114",
+      "version": 23
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0119",
+      "version": 24
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0124",
+      "version": 25
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0129",
+      "version": 26
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0134",
+      "version": 27
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0139",
+      "version": 28
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0144",
+      "version": 29
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0149",
+      "version": 30
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0154",
+      "version": 31
+    },
+    {
+      "run_id": "stage2-cost-table-notes-qwen-20261210T125835Z",
+      "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5__notes-free__cost-0.01__table-10/seed0/ep0159",
+      "version": 32
+    }
+  ]
+}

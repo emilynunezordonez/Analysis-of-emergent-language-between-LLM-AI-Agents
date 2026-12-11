@@ -1,0 +1,10 @@
+# Direct dependencies; works on Python 3.10-3.13 (pip picks versions that match your Python).
+# Install: pip install -r requirements.txt && pip install -e . --no-deps
+# Exact versions from the Python 3.13 test machine: requirements-lock-py313.txt
+Pillow>=10.0
+numpy>=1.26
+scipy>=1.11
+scikit-image>=0.22
+PyYAML>=6.0
+matplotlib>=3.8
+pytest>=8.0

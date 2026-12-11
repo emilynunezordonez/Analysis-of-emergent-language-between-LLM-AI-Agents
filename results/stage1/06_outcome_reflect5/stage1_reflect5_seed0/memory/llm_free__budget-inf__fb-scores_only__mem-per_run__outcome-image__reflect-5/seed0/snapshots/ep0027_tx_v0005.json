@@ -1,0 +1,54 @@
+{
+  "agent": "tx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run__outcome-image__reflect-5/seed0/ep0027",
+  "timestamp_utc": "2026-12-08T19:27:09.925216+00:00",
+  "version": 5,
+  "token_count": 58,
+  "content": {
+    "conventions": [
+      {
+        "text": "shape",
+        "added_version": 1
+      },
+      {
+        "text": "color",
+        "added_version": 1
+      },
+      {
+        "text": "size",
+        "added_version": 1
+      },
+      {
+        "text": "position",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "medium size",
+        "added_version": 1
+      },
+      {
+        "text": "centered",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "large",
+        "added_version": 1
+      },
+      {
+        "text": "small",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "The receiver struggles with specifying exact sizes.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- shape\n- color\n- size\n- position\n\n## What worked\n- medium size\n- centered\n\n## What failed\n- large\n- small\n\n## Other notes\n- The receiver struggles with specifying exact sizes."
+}

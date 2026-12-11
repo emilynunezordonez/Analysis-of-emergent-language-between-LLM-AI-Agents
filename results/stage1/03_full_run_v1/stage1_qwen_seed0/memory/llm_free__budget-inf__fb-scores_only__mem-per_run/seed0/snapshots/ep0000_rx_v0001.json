@@ -1,0 +1,58 @@
+{
+  "agent": "rx",
+  "episode_id": "llm_free__budget-inf__fb-scores_only__mem-per_run/seed0/ep0000",
+  "timestamp_utc": "2026-12-08T01:36:54.555117+00:00",
+  "version": 1,
+  "token_count": 60,
+  "content": {
+    "conventions": [
+      {
+        "text": "triangle",
+        "added_version": 1
+      },
+      {
+        "text": "color",
+        "added_version": 1
+      },
+      {
+        "text": "size",
+        "added_version": 1
+      },
+      {
+        "text": "position",
+        "added_version": 1
+      }
+    ],
+    "worked": [
+      {
+        "text": "triangle",
+        "added_version": 1
+      },
+      {
+        "text": "color",
+        "added_version": 1
+      },
+      {
+        "text": "size",
+        "added_version": 1
+      },
+      {
+        "text": "position",
+        "added_version": 1
+      }
+    ],
+    "failed": [
+      {
+        "text": "malformed output",
+        "added_version": 1
+      }
+    ],
+    "notes": [
+      {
+        "text": "Ensure all messages are well-formed.",
+        "added_version": 1
+      }
+    ]
+  },
+  "rendered": "## Conventions (agreed codes, vocabulary, format)\n- triangle\n- color\n- size\n- position\n\n## What worked\n- triangle\n- color\n- size\n- position\n\n## What failed\n- malformed output\n\n## Other notes\n- Ensure all messages are well-formed."
+}

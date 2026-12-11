@@ -13,9 +13,10 @@ _POSITION_CENTRES = {"centre": (128, 128), "upper-left": (64, 64), "upper-right"
 _SIZE_RADIUS = {"small": 22, "medium": 38, "large": 55}
 
 
-def _draw_object(draw: ImageDraw.ImageDraw, obj: ShapeObject) -> None:
+def _draw_object(draw: ImageDraw.ImageDraw, obj: ShapeObject, radii: dict[str, int] | None = None) -> None:
+    """``radii`` maps size names to half-widths in pixels (default: the original 22/38/55)."""
     x, y = _POSITION_CENTRES[obj.position]
-    radius = _SIZE_RADIUS[obj.size]
+    radius = (radii or _SIZE_RADIUS)[obj.size]
     colour = _COLOUR_RGB[obj.colour]
     bounds = (x - radius, y - radius, x + radius, y + radius)
     if obj.shape == "circle":
