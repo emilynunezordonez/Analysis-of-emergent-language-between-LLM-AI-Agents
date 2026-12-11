@@ -1,0 +1,11 @@
+{
+  "image_id": "image_000",
+  "objects": [
+    {
+      "shape": "square",
+      "colour": "yellow",
+      "position": "lower-right",
+      "size": "large"
+    }
+  ]
+}

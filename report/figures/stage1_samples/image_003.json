@@ -1,0 +1,11 @@
+{
+  "image_id": "image_003",
+  "objects": [
+    {
+      "shape": "triangle",
+      "colour": "red",
+      "position": "lower-right",
+      "size": "large"
+    }
+  ]
+}

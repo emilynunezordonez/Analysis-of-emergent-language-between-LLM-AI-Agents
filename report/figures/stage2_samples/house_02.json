@@ -1,0 +1,15 @@
+{
+  "image_id": "house_02",
+  "category": "house",
+  "attributes": {
+    "material": "stone",
+    "storeys": "one",
+    "setting": "rural"
+  },
+  "caption": "low thatched stone cottage with a red door and a stone wall",
+  "source": {
+    "author": "Berthold Werner",
+    "license": "CC BY-SA 4.0",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Ireland_Molly_Gallivan%27s_Cottage_BW_2025-09-13_10-58-59.jpg"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "image_id": "bike_05",
+  "category": "bike",
+  "attributes": {
+    "colour": "black/yellow",
+    "setting": "outdoor",
+    "people": "no"
+  },
+  "caption": "black mountain bike with yellow details leaning on a low wall by a beach",
+  "source": {
+    "author": "iMahesh",
+    "license": "CC BY-SA 4.0",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Bicycle_parked_at_the_Lower_Agoda_Fort.jpg"
+  }
+}

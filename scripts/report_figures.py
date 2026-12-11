@@ -71,9 +71,54 @@ def episode_example() -> None:
     plt.close(fig)
 
 
+def _json_card(image: Image.Image, record: dict, title: str, out: Path, framed: bool = False) -> None:
+    """One image with its metadata record printed beside it."""
+    text = json.dumps(record, indent=2, ensure_ascii=False)
+    text = "\n".join(textwrap.fill(line, 58, subsequent_indent=" " * (len(line) - len(line.lstrip()) + 2)) for line in text.splitlines())
+    fig, (ax_img, ax_txt) = plt.subplots(1, 2, figsize=(9.6, 4.6), gridspec_kw={"width_ratios": [1, 1.0]})
+    ax_img.imshow(image)
+    ax_img.set_title(title, fontsize=12)
+    if framed:
+        ax_img.set_xticks([]), ax_img.set_yticks([])
+    else:
+        ax_img.axis("off")
+    ax_txt.text(0.0, 0.5, text, va="center", ha="left", fontsize=9.5, family="DejaVu Sans Mono")
+    ax_txt.axis("off")
+    fig.tight_layout()
+    fig.savefig(out.with_suffix(".png"), dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    out.with_suffix(".json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+
+
+STAGE2_IDS = ["car_01", "bike_05", "house_02", "flower_04", "animal_03"]
+
+
+def stage2_cards() -> None:
+    meta = {m["image_id"]: m for m in json.loads((ROOT / "data/stage2/metadata.json").read_text())}
+    out = OUT / "stage2_samples"
+    out.mkdir(exist_ok=True)
+    for i in STAGE2_IDS:
+        m = meta[i]
+        record = {"image_id": m["image_id"], "category": m["category"], "attributes": m["attributes"], "caption": m["caption"],
+                  "source": {"author": m["source"]["author"], "license": m["source"]["license"], "page_url": m["source"]["page_url"]}}
+        image = Image.open(ROOT / "data/stage2" / m["file"])
+        _json_card(image, record, f"{m['category']}: {m['caption']}" if len(m["caption"]) < 45 else m["category"], out / i)
+
+
+def stage1_cards() -> None:
+    out = OUT / "stage1_samples"
+    out.mkdir(exist_ok=True)
+    for m in json.loads((ROOT / "data/stage1/metadata.json").read_text())[:5]:
+        o = m["objects"][0]
+        image = Image.open(ROOT / "data/stage1/images" / f"{m['image_id']}.png")
+        _json_card(image, m, f"{o['size']} {o['colour']} {o['shape']}, {o['position']}", out / m["image_id"], framed=True)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     stage2_samples()
     stage1_samples()
     episode_example()
+    stage2_cards()
+    stage1_cards()
     print("written to", OUT)
