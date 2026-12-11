@@ -361,6 +361,12 @@ python -m emergent.runner.seeds --config configs/stage2_limit5_table_qwen.yaml -
 python -m emergent.runner.seeds --config configs/stage2_limit5_table_reason_qwen.yaml --seeds 0 1 2 --out-root results/stage2/14_limit5_table_reason --name stage2_limit5_table_reason
 ```
 
+Run 15 is run 13 plus a column in Tx's score table with the receiver's prompt ("what the receiver understood"):
+
+```bash
+python -m emergent.runner.seeds --config configs/stage2_limit5_table_partner_qwen.yaml --seeds 0 1 2 --out-root results/stage2/15_limit5_table_partner --name stage2_limit5_table_partner
+```
+
 On Colab, use [`notebooks/stage2_colab.ipynb`](https://colab.research.google.com/github/emilynunezordonez/Analysis-of-emergent-language-between-LLM-AI-Agents/blob/staging-Emily/notebooks/stage2_colab.ipynb).
 
 ### The photo dataset

@@ -410,3 +410,9 @@ Details in `results/stage2/README.md`. Run 14 = 5-token limit + "detail within t
 - **Rx settled into a fixed generic ending per seed** ("detailed textures, realistic lighting, 512x512").
 - **The reasoning describes the photo or the receiver,** almost never the table.
 - **Run 13 (the same without reasoning) is still to be run,** to separate the causes.
+
+## Stage 2, run 15: Tx sees what the receiver understood (set up 2026-12-11)
+
+Run 14 and the earlier runs suggest that most changes come from the model's defaults or from copying itself, not from adapting to the partner. Tx's table showed what reached the receiver and the numbers, but not how the receiver read the message. Run 15 adds that column (`feedback.table_shows_partner`: the receiver's prompt per episode, in Tx's table only). Otherwise it is identical to run 13 (4 rounds × 3 seeds), so 13 vs 15 isolates the effect of seeing the partner's interpretation.
+
+What to look for: Tx words that change after the receiver misreads them; the receiver's prompts reusing Tx's words more often; and whether success or rank improves across rounds more than in 13.

@@ -24,9 +24,10 @@ def _cell(text: str) -> str:
 class ScoreTable:
     """The last ``window`` episodes of one game; ``window`` 0 switches it off."""
 
-    def __init__(self, window: int = 0, n_candidates: int | None = None) -> None:
+    def __init__(self, window: int = 0, n_candidates: int | None = None, show_partner: bool = False) -> None:
         self.window = int(window)
         self.n_candidates = n_candidates
+        self.show_partner = bool(show_partner)  # Tx's table also shows the receiver's prompt
         self._rows: deque[dict[str, Any]] = deque(maxlen=max(self.window, 1))
 
     @property
@@ -56,11 +57,12 @@ class ScoreTable:
             return None
         cost = any(r["reward"] is not None for r in self._rows)
         cut = any(r["received"] != r["sent"] for r in self._rows)  # a token limit cut some messages: show what arrived too
-        head = "| episode | your message |" + (" what reached the receiver |" if cut else "") + " tokens | correct | rank | similarity |" + (" score |" if cost else "")
+        head = "| episode | your message |" + (" what reached the receiver |" if cut else "") + " tokens |" + (" what the receiver understood |" if self.show_partner else "") + " correct | rank | similarity |" + (" score |" if cost else "")
         lines = [head, "|" + "---|" * (head.count("|") - 1)]
         for r in self._rows:
             arrived = f" {_cell(r['received'])} |" if cut else ""
-            line = f"| {r['episode']} | {_cell(r['sent'])} |{arrived} {'–' if r['tokens'] is None else r['tokens']} | {'yes' if r['success'] else 'no'} | {self._rank(r)} | {self._sim(r)} |"
+            partner = f" {_cell(r['reconstruction'] or '')} |" if self.show_partner else ""
+            line = f"| {r['episode']} | {_cell(r['sent'])} |{arrived} {'–' if r['tokens'] is None else r['tokens']} |{partner} {'yes' if r['success'] else 'no'} | {self._rank(r)} | {self._sim(r)} |"
             if cost:
                 line += f" {'–' if r['reward'] is None else format(r['reward'], 'g')} |"
             lines.append(line)

@@ -38,7 +38,9 @@ DEFAULTS: dict[str, Any] = {
                  # recent_table: N = each agent sees its own last N episodes with the evaluator's numbers (0 = off)
                  "recent_table": 0,
                  # table_pointer: the table comes last in the prompt, with "compare the correct rows with the others" (episodes and reflections)
-                 "table_pointer": False},
+                 "table_pointer": False,
+                 # table_shows_partner: Tx's table adds the receiver's prompt ("what the receiver understood")
+                 "table_shows_partner": False},
     # backend: null = the shared Tx/Rx model; or a backend section, e.g. {type: qwen, model_id: ...}
     "coach": {"backend": None, "max_retries": 2, "sees_ground_truth_label": True, "leak_policy": "redact",
               "generation": {"temperature": 0.0, "top_p": 1.0, "max_new_tokens": 512}},

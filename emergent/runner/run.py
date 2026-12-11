@@ -235,6 +235,8 @@ def validate(cfg: dict[str, Any]) -> None:
         raise ValueError(f"feedback.recent_table must be a whole number >= 0 (rows; 0 = off), not {window!r}")
     if fb.get("table_pointer") and not window:
         raise ValueError("feedback.table_pointer points the agents at the score table; set feedback.recent_table > 0")
+    if fb.get("table_shows_partner") and not window:
+        raise ValueError("feedback.table_shows_partner adds a column to the score table; set feedback.recent_table > 0")
     if window and any(c[2] == "none" for c in conditions):
         raise ValueError("feedback.recent_table shows the evaluator's numbers, so it needs a feedback level other than none (e.g. scores_only)")
     ev = cfg["evaluation"]
@@ -285,6 +287,7 @@ def config_summary(cfg: dict[str, Any], task: Task, info: dict[str, Any], *, mod
         "token_cost": _token_cost(cfg),
         "recent_table": _table_window(cfg),
         "table_pointer": bool(cfg["feedback"].get("table_pointer")),
+        "table_shows_partner": bool(cfg["feedback"].get("table_shows_partner")),
         "detail_within_limit": bool(cfg["tx"].get("detail_within_limit")),
         "reason_first": bool(cfg["tx"].get("reason_first")),
         "stop_loops": {"tx": bool(cfg["tx"]["generation"].get("stop_loops", False)), "rx": bool(cfg["rx"]["generation"].get("stop_loops", False))},
@@ -412,7 +415,8 @@ def run_experiment(cfg: dict[str, Any], backend: LLMBackend | None = None, coach
                 seed = int(seed)
                 seed_everything(seed)
                 history = SharedMemory(bool(history_on), int(cfg["history"]["window"]), cfg["history"]["tx_feedback"], cfg["history"]["rx_feedback"])
-                table = ScoreTable(_table_window(cfg), len(dataset) if cfg["dataset"].get("name") == "photos" else None)
+                table = ScoreTable(_table_window(cfg), len(dataset) if cfg["dataset"].get("name") == "photos" else None,
+                                   show_partner=bool(cfg["feedback"].get("table_shows_partner")))
                 game_dir = out_dir / "memory" / cond / f"seed{seed}"
                 live_dir = memory_location(cfg, out_dir, cond, seed, memory_mode)
                 if memory_mode != "none":

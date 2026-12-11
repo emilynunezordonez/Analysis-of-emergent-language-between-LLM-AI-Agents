@@ -504,3 +504,23 @@ def test_reasoning_without_message_line_is_asked_again_then_falls_back(tmp_path)
     tx = LLMFreeTx(Scripted(["still thinking", "Calico\ncat on steps"]), system_prompt="sys", reason_first=True)
     out = tx.transmit(image, None, token_budget=5, memory=SharedMemory(), generation=GenerationConfig())
     assert out.message == "cat on steps" and "last line" in out.errors[-1]
+
+
+def test_table_shows_partner_column_and_config(tmp_path):
+    from emergent.score_table import ScoreTable
+
+    table = ScoreTable(2, 40, show_partner=True)
+    table.add(episode_index=0, sent="red car, street", received="red car,", reconstruction="a red sports car", tokens=4,
+              metrics={"success": False, "similarity_rank": 3, "similarity": 0.4})
+    tx = table.tx_text()
+    assert "what the receiver understood" in tx and "| 1 | red car, street | red car, | 4 | a red sports car | no | 3 of 40 | 0.40 |" in tx
+    assert "understood" not in table.rx_text() and "understood" not in ScoreTable(2, 40).tx_text() if ScoreTable(2, 40).tx_text() else True
+    cfg = load_config(Path("configs/stage2_limit5_table_partner_qwen.yaml"), [])
+    validate(cfg)
+    assert cfg["feedback"]["table_shows_partner"] and cfg["experiment"]["rounds"] == 4 and cfg["tx"]["detail_within_limit"] and not cfg["tx"]["reason_first"]
+    with pytest.raises(ValueError, match="table_shows_partner"):
+        validate(load_config(None, ["dataset.name=photos", "feedback.levels=[scores_only]", "feedback.table_shows_partner=true"]))
+    run = run_experiment(_photo_cfg(tmp_path, "feedback.levels=[scores_only]", "feedback.recent_table=3", "feedback.table_shows_partner=true"), MockBackend())
+    episodes = [json.loads(line) for line in (run / "episodes.jsonl").open()]
+    assert "what the receiver understood" in episodes[2]["tx"]["prompt"] and "understood" not in episodes[2]["rx"]["prompt"]
+    assert episodes[0]["config"]["table_shows_partner"] is True
