@@ -471,7 +471,7 @@ def zipf(wb: Workbook) -> None:
 
 def figures(wb: Workbook) -> None:
     ws = wb.create_sheet("Figures")
-    title(ws, "Figures used in the report", "Files in report/figures/.")
+    title(ws, "Figures used in the report", "PNG versions of the figures (made by the analysis scripts into report/figures/).")
     items = [("stage1_accuracy.png", "Stage 1: accuracy per attribute"), ("stage1_entropy_bits.png", "Stage 1: entropy and bits per message"),
              ("info_success.png", "Stage 2: success per run"), ("info_entropy_bits.png", "Stage 2: entropy and bits per message"),
              ("info_bits_vs_success.png", "Stage 2: bits per message vs success"), ("info_compression.png", "Stage 2: compression"),
@@ -479,6 +479,8 @@ def figures(wb: Workbook) -> None:
     row = 4
     for name, caption in items:
         path = Path("report/figures") / name
+        if not path.exists():
+            continue
         ws.cell(row, 1, caption).font = Font(name=FONT, bold=True, size=11)
         img = Image(str(path))
         scale = 760 / img.width

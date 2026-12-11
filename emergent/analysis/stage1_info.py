@@ -142,6 +142,7 @@ def write_markdown(rows: list[dict], round_rows: list[dict], path: Path) -> None
 
 
 def plot(rows: list[dict], out: Path) -> list[Path]:
+    out.mkdir(parents=True, exist_ok=True)
     import matplotlib
 
     matplotlib.use("Agg")

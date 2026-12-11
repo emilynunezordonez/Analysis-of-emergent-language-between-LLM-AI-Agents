@@ -164,7 +164,7 @@ python scripts/build_results_workbook.py
 python scripts/report_figures.py
 ```
 
-`report/results_metrics.xlsx` has one sheet per group of metrics, with explanations and a chart for each report figure. `report/results_section.tex` and `report/abstract_conclusions.tex` are the results, abstract and conclusions of the report; their figures are in `report/figures/`.
+`report/results_metrics.xlsx` has one sheet per group of metrics, with explanations and a chart for each report figure. `report/results_section.tex` and `report/abstract_conclusions.tex` are the results, abstract and conclusions of the report; the scripts above write their figures to `report/figures/` (not kept in the repository; the report's copies are in Overleaf).
 
 ## Configuration
 

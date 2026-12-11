@@ -39,6 +39,7 @@ def main() -> None:
     ax.legend(loc="upper center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, 1.0))
     fig.tight_layout()
     out = Path("report/figures/info_success.png")
+    out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=200)
     print(out)
 
