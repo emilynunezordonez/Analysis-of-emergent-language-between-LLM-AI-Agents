@@ -35,6 +35,8 @@ Each seed folder holds:
 
 `descriptive/` in each condition folder holds the message statistics (see `results/README.md`).
 
+`info_theory/` holds the information-theoretic analysis of runs 02 and 07–15, with English baselines: entropy per token, word and character, bits per message against H_min = log2 40, H(m), active vocabulary per round, redundancy, compression, Zipf and task performance. It is made by `python -m emergent.analysis.stage2_info`, which also draws `report/figures/info_*.png`.
+
 **Storage changes:** to keep the repository small, the reconstructions were converted from PNG to JPEG (quality 92). The per-episode copies of the source photos were removed, because they are byte-identical to `data/stage2/images/<image_id>.jpg`. The image paths inside `episodes.jsonl` still name the original Colab files. All metrics were computed on the original PNGs during the run.
 
 ## Summary
