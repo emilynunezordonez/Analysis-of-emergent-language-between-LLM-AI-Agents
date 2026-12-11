@@ -2,7 +2,7 @@
 
 These are the raw outputs of every stage-1 run reported in `NOTES.md`, exactly as the runs wrote them to Google Drive. Nothing was re-scored or edited. All runs used a Colab T4 GPU (float16).
 
-**Task.** Tx sees a 256 px image with one shape. The shape has one of 3 shapes, 5 colours, 5 positions and 3 sizes. Tx writes a free-text message (`llm_free`). Rx reads the message, answers a JSON reconstruction, and the reconstruction is drawn. Success means all four attributes are exact. The dataset is `data/stage1`: 30 images, generated with seed 11.
+**Task.** Tx sees a 256 px image with one shape. The shape has one of 3 shapes, 4 colours (red, blue, green, yellow; `transmitter/dataset/schema.py`), 5 positions and 3 sizes. Tx writes a free-text message (`llm_free`). Rx reads the message, answers a JSON reconstruction, and the reconstruction is drawn. Success means all four attributes are exact. The dataset is `data/stage1`: 30 images, generated with seed 11.
 
 **Stage 1 was closed with communication not yet reliable.** The summary of findings is at the end of this file and in `NOTES.md` ("Stage 1: summary of findings so far").
 
