@@ -9,7 +9,11 @@ ratios are Excel formulas.
 from __future__ import annotations
 
 import csv
+import glob
+import json
 import math
+import re
+import statistics
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -136,6 +140,7 @@ def guide(wb: Workbook) -> None:
         ["S2 Entropy", "Stage 2: entropy per word and per token, bits per message and H(m), against English."],
         ["S2 Compression", "Stage 2: redundancy, compression, vocabulary, Zipf slope and conditional entropy."],
         ["S2 Rounds", "Stage 2: success, entropy and active vocabulary in each pass over the 40 photos (4-pass runs)."],
+        ["S2 Symbols", "Stage 2: messages that contain emoji or Chinese characters, their success, and emoji use per pass."],
         ["Figures", "The figures used in the report (PNG)."],
         [],
         ["Metric", "Definition"],
@@ -322,6 +327,33 @@ def stage2(wb: Workbook) -> None:
         ws.add_chart(chart, f"{get_column_letter(13 + len(runs) + 1)}{top}")
 
 
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]")
+CJK = re.compile("[\u4e00-\u9fff]")
+S2_FOLDERS = ["02_baseline", "07_limit5_control", "08_limit5_notes", "09_cost_control", "10_cost_notes", "11_cost_table_notes",
+              "12_cost_table", "13_limit5_table", "14_limit5_table_reason", "15_limit5_table_partner"]
+
+
+def symbols(wb: Workbook) -> None:
+    ws = wb.create_sheet("S2 Symbols")
+    title(ws, "Stage 2: messages with emoji or Chinese", "Counted on the received messages. Emoji: any pictograph or symbol character; Chinese: any CJK ideograph.")
+    headers = ["Run", "Messages", "With emoji", "Emoji share", "In Chinese", "Chinese share", "At 400-token cap", "Success (emoji)", "Success (Chinese)", "Success (other)",
+               "Emoji pass 1", "Emoji pass 2", "Emoji pass 3", "Emoji pass 4"]
+    data = []
+    for folder in S2_FOLDERS:
+        eps = [json.loads(line) for f in sorted(glob.glob(f"results/stage2/{folder}/*/episodes.jsonl")) for line in open(f, encoding="utf-8") if line.strip()]
+        msg = [e["channel"]["received_message"] or "" for e in eps]
+        emo = [i for i, m in enumerate(msg) if EMOJI.search(m)]
+        cjk = [i for i, m in enumerate(msg) if CJK.search(m)]
+        other = [i for i in range(len(eps)) if i not in set(emo) | set(cjk)]
+        rate = lambda idx: statistics.fmean(float(eps[i]["metrics"]["success"]) for i in idx) if idx else None
+        passes = [sum(1 for i in emo if eps[i]["round"] == r) if r <= max(e["round"] for e in eps) else None for r in range(4)]
+        data.append([folder[:2], len(eps), len(emo), "=C{r}/B{r}", len(cjk), "=E{r}/B{r}", sum(e["channel"]["received_token_count"] >= 399 for e in eps),
+                     rate(emo), rate(cjk), rate(other), *passes])
+    first, last = table(ws, 4, headers, data, [None, "0", "0", "0.0%", "0", "0.0%", "0", "0%", "0%", "0%", "0", "0", "0", "0"], [6, 10, 10, 10, 10, 10, 11, 11, 11, 11, 9, 9, 9, 9])
+    note(ws, last + 1, "Emoji and Chinese appear only under a token cost (runs 09-11). In run 11, 120 of the 160 emoji messages come from seed 1.")
+    ws.add_chart(bar_chart("Stage 2: messages with emoji or Chinese", "Messages", ws, (1,), [3, 5], 4, (first, last), None, [SERIES[3], SERIES[4]]), f"A{last + 3}")
+
+
 def figures(wb: Workbook) -> None:
     ws = wb.create_sheet("Figures")
     title(ws, "Figures used in the report", "Files in report/figures/.")
@@ -345,6 +377,7 @@ def main() -> None:
     guide(wb)
     stage1(wb)
     stage2(wb)
+    symbols(wb)
     figures(wb)
     for ws in wb.worksheets:
         ws.sheet_view.showGridLines = False
