@@ -19,6 +19,8 @@ These are the raw outputs of every stage-1 run reported in `NOTES.md`, exactly a
 | `images/<condition>/seed<N>/` | Source image and reconstruction per episode |
 | `progress/` | Copy of the CSV written during the run, kept so a run cut off mid-way still has its rows |
 
+`info_theory/` holds the information-theoretic analysis (entropy, bits per message against H_min = log2 180, compression, English baselines), made by `python -m emergent.analysis.stage1_info`.
+
 Each experiment folder also has `descriptive/`: descriptive statistics of Tx's messages (length, vocabulary, word frequencies, repetition), computed afterwards by `emergent.analysis.descriptive`. See `results/README.md`.
 
 The condition id in folder names and in the `condition_id` column reads `<tx mode>__budget-<tokens>__fb-<feedback>__mem-<memory>`, plus `__outcome-image`, `__reflect-5` and `__notes-free` where they apply.

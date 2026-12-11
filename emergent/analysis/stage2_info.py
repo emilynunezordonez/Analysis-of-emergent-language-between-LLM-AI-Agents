@@ -154,7 +154,7 @@ def message_entropy(episodes: list[dict[str, Any]], field: str) -> dict[str, flo
     return {"H_message": statistics.fmean(values), "H_message_min": min(values), "distinct_message_rate": statistics.fmean(distinct), "n_passes": len(values)}
 
 
-def language_row(texts: Sequence[str], token_ids: Sequence[Sequence[int]] | None, n_boot: int, prefix_tokens: bool = True) -> dict[str, Any]:
+def language_row(texts: Sequence[str], token_ids: Sequence[Sequence[int]] | None, n_boot: int, n_words: int = RAREFY_WORDS, n_tokens: int = RAREFY_TOKENS) -> dict[str, Any]:
     """Word-, character- and (optionally) token-level measures for one corpus."""
     word_seqs = [words(t) for t in texts]
     base = describe(list(texts), word_seqs, None, n_boot)
@@ -166,7 +166,7 @@ def language_row(texts: Sequence[str], token_ids: Sequence[Sequence[int]] | None
             new = re.sub(rf"(?<![a-z]){old}(?![a-z])", repl, new)
         row[new] = value
     row["vocab_size_words"] = row.pop("vocab_size")
-    row["H_word_rarefied"], row["H_word_rarefied_lo"], row["H_word_rarefied_hi"] = rarefied_entropy(word_seqs, RAREFY_WORDS)
+    row["H_word_rarefied"], row["H_word_rarefied_lo"], row["H_word_rarefied_hi"] = rarefied_entropy(word_seqs, n_words)
     row["bits_per_message_word"] = row["H_word_mm"] * row["mean_words"]
     row["zipf_slope_word"] = zipf_slope(word_seqs)
     row["mean_chars"] = statistics.fmean(len(t) for t in texts) if texts else float("nan")
@@ -175,7 +175,7 @@ def language_row(texts: Sequence[str], token_ids: Sequence[Sequence[int]] | None
         for key in ("mean_tokens", "median_tokens", "vocab_size", "type_token_ratio", "H_token_plugin", "H_token_mm", "H_token_mm_boot_bc", "H_token_mm_ci_low", "H_token_mm_ci_high",
                     "H_token_cond_mm", "redundancy_token_observed", "redundancy_token_full_vocab", "est_bits_per_message_unigram"):
             row[key if key.startswith("H_token") or key.startswith("redundancy_token") else f"token_{key}" if not key.endswith("tokens") else key] = tok[key]
-        row["H_token_rarefied"], row["H_token_rarefied_lo"], row["H_token_rarefied_hi"] = rarefied_entropy(token_ids, RAREFY_TOKENS)
+        row["H_token_rarefied"], row["H_token_rarefied_lo"], row["H_token_rarefied_hi"] = rarefied_entropy(token_ids, n_tokens)
         row["bits_per_message_token"] = tok["est_bits_per_message_unigram"]
     return row
 
