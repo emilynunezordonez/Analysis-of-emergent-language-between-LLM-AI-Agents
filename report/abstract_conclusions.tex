@@ -1,0 +1,71 @@
+% ============================================================================
+% ABSTRACT
+% ============================================================================
+
+\begin{abstract}
+This project presents an information-theoretic analysis of the language that
+emerges between two LLM agents (Qwen2.5-VL-7B) communicating over a noiseless
+channel. A transmitter sees an image and writes a free-text message. A
+receiver must recover the image: in stage~1, the four attributes of a
+synthetic shape; in stage~2, a prompt from which an image generator redraws
+one of 40 photographs. The channel was either free, charged a cost per token,
+or cut messages to five tokens. Over 4{,}149 episodes we compared the agents'
+messages with English describing the same images and with general English. We
+measured Shannon entropy per word and per token, message length, bits per
+message, the distribution of tokens and words, redundancy, compression and
+task performance. In stage~1 the messages had 4.6--5.5 bits per token, 2 to
+3 bits below general English. However, a template describing the same shapes
+was just as low, so the small domain explains it. In stage~2 the agents wrote
+ordinary English, with about 7.5 bits per token, unless they were limited to
+five tokens. Under the limit, entropy fell 0.6--1.1 bits per word below
+English and below captions of the same photos. The messages compressed twice
+as well and redundancy rose from 0.51 to 0.60, but success dropped from 70\%
+to about 49\%. A token cost led the agents to use emoji and Chinese
+characters, which did not help. Messages always carried several times the
+minimum information the task required, and repeated practice never produced
+a more compact language.
+\end{abstract}
+
+% ============================================================================
+% CONCLUSIONS
+% ============================================================================
+
+\section{Conclusions}
+
+In conclusion, the two agents communicated successfully, but the language
+they developed was English, not a new code. In stage~2 the receiver picked
+the right photograph out of 40 in up to 70\% of the episodes, against 2.5\%
+by chance. In stage~1 it recovered all four attributes in up to 41\%. Over
+4{,}149 episodes, the agents never invented new words or a private
+convention. They shortened, repeated and simplified ordinary English.
+
+The answer to our question is yes, but only under constraint. The agents'
+language had lower entropy than standard English, for two reasons. In
+stage~1 the domain was small: English describing the same shapes was just as
+predictable. In stage~2 the cause was the channel. Only the 5-token limit
+pushed entropy 0.6--1.1 bits per word below English with the same content.
+It also halved the compressed size and raised redundancy. Without that limit,
+entropy, word distribution and compression matched natural English.
+
+A lower entropy did not mean a more efficient language. The messages always
+carried far more information than the task needs: 4 to 10 times $H_{\min}$
+in stage~1, and about 6 times even under the 5-token limit. Fewer bits cost
+12 to 22 points of success, because the words that tell similar photographs
+apart were the first to be cut. Once the images can be distinguished, what
+matters is which details reach the receiver, not how many bits are sent.
+
+The language did not change with practice. Over two to four passes, success,
+vocabulary and entropy stayed within sampling noise. Mordatch and
+Abbeel~\cite{mordatch2018} and Kharitonov et al.~\cite{kharitonov2020}
+observed compact codes and a pressure toward minimal entropy. Both studies
+used agents trained with gradient updates. Ours only kept written notes, and
+those notes were not enough to build a shared code. The only spontaneous
+departure from English was the use of emoji and Chinese characters under a
+token cost. It reduced success and saved no tokens.
+
+These conclusions have limits. We used a single model and a noiseless
+channel. Run~12 is incomplete. Our significance tests treat episodes as
+independent, although episodes within a seed are not. Training the agents on
+the task, using discrete symbols instead of text, and adding noise to the
+channel are the natural next steps to see whether a truly new language can
+emerge.
