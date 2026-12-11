@@ -63,9 +63,29 @@ those notes were not enough to build a shared code. The only spontaneous
 departure from English was the use of emoji and Chinese characters under a
 token cost. It reduced success and saved no tokens.
 
-These conclusions have limits. We used a single model and a noiseless
-channel. Run~12 is incomplete. Our significance tests treat episodes as
-independent, although episodes within a seed are not. Training the agents on
-the task, using discrete symbols instead of text, and adding noise to the
-channel are the natural next steps to see whether a truly new language can
-emerge.
+Finally, this project has some limitations. First, the agents were not
+trained on the task. They could only adapt by writing notes for themselves,
+over two to four passes. The compact codes reported by Mordatch and
+Abbeel~\cite{mordatch2018} and Kharitonov et al.~\cite{kharitonov2020} appear
+only after thousands of training updates, so our agents may simply not have
+had the means to build a new code. Second, both agents were the same model,
+Qwen2.5-VL-7B, which was pretrained on natural language. Their instructions
+were in English, and in stage~2 the receiver had to write an English prompt
+for the image generator. We never told the agents how to talk, but this setup
+favours English. Third, task success measures more than the language. In
+stage~1 the transmitter alone read all four attributes in only 63\% of the
+images. In stage~2 success also depends on the image generator and on the
+model that compares images, and it reaches at most 78\% without a receiver.
+Fourth, each run has only three seeds and 120 to 480 messages. With so little
+text, entropy is underestimated, so only comparisons between corpora of the
+same size are reliable, not the absolute values. Fifth, our significance
+tests treat every episode as independent. Episodes of the same seed share the
+same notes, so they are correlated and the $p$-values are smaller than they
+should be. Last, we tested only one length limit (five tokens), one token
+cost, and a channel without noise.
+
+Future work could train the agents directly on the task, let them use
+discrete symbols instead of words, try several length limits, and add noise
+to the channel. These experiments would show whether agents can build a
+genuinely new communication system instead of reusing the English they
+already know.
